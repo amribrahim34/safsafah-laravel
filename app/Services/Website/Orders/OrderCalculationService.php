@@ -3,6 +3,7 @@
 namespace App\Services\Website\Orders;
 
 use App\Models\PromoCode;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Collection;
 
@@ -50,6 +51,35 @@ class OrderCalculationService
         return min($discount, $subtotal);
     }
 
+    public function calculateProductDiscount(Collection $items): float
+    {
+        $productDiscount = 0;
+        foreach ($items as $item) {
+            if (!$item->product) {
+                throw new Exception('Product not found for cart item.');
+            }
+            if (!$item->product->discount) {
+                continue;
+            }
+            if ($item->product->discount < 0) {
+                throw new Exception('Product discount cannot be negative.');
+            }
+            if ($item->product->discount > $item->product->price) {
+                throw new Exception('Product discount cannot exceed product price.');
+            }
+            if ($item->quantity <= 0) {
+                throw new Exception('Product quantity must be greater than zero.');
+            }
+            if (Carbon::now()->lt($item->product->discount_starts_at) || Carbon::now()->gt($item->product->discount_ends_at)) {
+                continue;
+                
+            }
+            $productDiscount += $item->product->discount * $item->quantity;
+        }
+
+        return $productDiscount;
+    }
+
     public function calculate(Collection $items, ?PromoCode $promoCode = null): array
     {
         $subtotal = $this->calculateSubtotal($items);
@@ -58,6 +88,8 @@ class OrderCalculationService
         if ($promoCode) {
             $this->validatePromoCode($promoCode, $subtotal);
             $discount = $this->calculateDiscount($promoCode, $subtotal);
+        } else{
+             $discount = $this->calculateProductDiscount($items);
         }
 
         $tax = 0;

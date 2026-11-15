@@ -21,17 +21,16 @@ class GuestOrderService
 
     public function create(array $data): array
     {
-        return DB::transaction(function () use ($data) {
-            // 1. Find or create user by mobile
-            $user = User::firstOrCreate(
+        $order = null;
+        $user = User::firstOrCreate(
                 ['mobile' => $data['customerMobile']],
                 [
                     'name'     => $data['customerName'],
                     'email'    => $data['customerMobile'] . '@guest.safsafah.com',
                     'password' => Hash::make('safsafah123'),
                 ]
-            );
-
+        );
+        DB::transaction(function () use ($data , &$order , &$user) {
             // 2. Load products and build items collection for calculation
             $products = Product::whereIn('id', array_column($data['items'], 'product_id'))
                 ->get()
@@ -89,12 +88,9 @@ class GuestOrderService
             ]);
 
             $order = $order->load(['items.product', 'address', 'payment']);
-
-            OrderCreated::dispatch($order);
-
-            $token = $user->createToken('guest_token')->plainTextToken;
-
-            return ['user' => $user, 'order' => $order, 'token' => $token];
         });
+        $token = $user?->createToken('guest_token')->plainTextToken;
+        OrderCreated::dispatch($order);
+        return ['user' => $user, 'order' => $order, 'token' => $token];
     }
 }

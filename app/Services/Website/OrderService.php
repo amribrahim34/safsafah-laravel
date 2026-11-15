@@ -19,9 +19,10 @@ class OrderService
     {
     }
 
-    public function createOrder($user, array $data): Order
+    public function createOrder($user, array $data)
     {
-        return DB::transaction(function () use ($user, $data) {
+        $order = null;
+        DB::transaction(function () use ($user, $data , &$order) {
             // 1. Get User's Cart
             $cart = $user->cart()->with('items.product', 'promoCode')->first();
 
@@ -86,11 +87,9 @@ class OrderService
             $cart->update(['promo_code_id' => null]);
 
             $order = $order->load(['items.product', 'address', 'payment']);
-
-            OrderCreated::dispatch($order);
-
-            return $order;
         });
+        OrderCreated::dispatch($order);
+        return $order;
     }
 
     public function getOrderById(int $id, int $userId): Order
