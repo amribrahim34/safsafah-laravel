@@ -26,6 +26,10 @@ class BrandService
 
     public function createBrand($data)
     {
+        $data = sanitize_plain_fields($data, ['description_ar', 'description_en']);
+        if (empty($data['slug']) && !empty($data['name_en'])) {
+            $data['slug'] = unique_slug('brands', $data['name_en']);
+        }
         if (isset($data['logo'])) {
             $data['logo'] = $this->fileUploadService->upload($data['logo'], 'brands' , $data['name_en']);
         }
@@ -35,6 +39,12 @@ class BrandService
     public function updateBrand($id, $data)
     {
         $brand = Brand::findOrFail($id);
+        $data = sanitize_plain_fields($data, ['description_ar', 'description_en']);
+        if (array_key_exists('slug', $data) && empty($data['slug'])) {
+            $data['slug'] = unique_slug('brands', $data['name_en'] ?? $brand->name_en, $brand->id);
+        } elseif (!array_key_exists('slug', $data) && empty($brand->slug)) {
+            $data['slug'] = unique_slug('brands', $data['name_en'] ?? $brand->name_en, $brand->id);
+        }
         if (isset($data['logo'])) {
             $data['logo'] = $this->fileUploadService->updateImage($brand->logo, $data['logo'], 'brands', $data['name_en']);
         }

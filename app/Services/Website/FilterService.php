@@ -11,19 +11,23 @@ class FilterService
 {
     public function getCategories()
     {
-        $categories = Category::select('id', 'name_ar', 'name_en', 'parent_id')
-        ->with('children')
-        ->hasProducts()
-        ->get();
+        $categories = Category::with('children')
+            ->hasProducts()
+            ->get();
+
+        CategoryService::attachSubtreeCounts(
+            $categories->concat($categories->pluck('children')->flatten())
+        );
+
         return $categories;
     }
 
     public function getBrands()
     {
-        $brands = Brand::select('id', 'name_ar', 'name_en', 'logo')
-        ->hasProducts()
-        ->get();
-        return $brands;
+        return Brand::query()
+            ->withCount('products')
+            ->hasProducts()
+            ->get();
     }
 
     public function getSkinTypes()

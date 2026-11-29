@@ -32,7 +32,6 @@ class ProductFactory extends Factory
             'slug_en'        => Str::slug($nameEn),
             'description_ar' => $fakerAr->realText(200),
             'description_en' => $this->faker->paragraph(),
-            'category_id'    => Category::factory(),
             'brand_id'       => Brand::factory(),
             'price'          => $this->faker->randomFloat(2, 10, 1000),
             'image'          => $this->faker->imageUrl(),

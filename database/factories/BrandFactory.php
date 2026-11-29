@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Brand>
@@ -16,9 +17,12 @@ class BrandFactory extends Factory
      */
     public function definition(): array
     {
+        $nameEn = $this->faker->unique()->company();
+
         return [
             'name_ar' => $this->faker->company(),
-            'name_en' => $this->faker->company(),
+            'name_en' => $nameEn,
+            'slug' => Str::slug($nameEn),
             'logo' => $this->faker->imageUrl(),
         ];
     }

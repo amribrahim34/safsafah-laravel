@@ -56,6 +56,7 @@ class CategorySeeder extends Seeder
             $parent = Category::create([
                 'name_en' => $categoryData['en'],
                 'name_ar' => $categoryData['ar'],
+                'slug' => unique_slug('categories', $categoryData['en']),
                 'image' => Category::factory()->make()->image, // Use factory for random image
             ]);
 
@@ -64,6 +65,7 @@ class CategorySeeder extends Seeder
                     Category::create([
                         'name_en' => $childData['en'],
                         'name_ar' => $childData['ar'],
+                        'slug' => unique_slug('categories', $childData['en']),
                         'parent_id' => $parent->id,
                         'image' => Category::factory()->make()->image,
                     ]);

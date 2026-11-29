@@ -7,11 +7,25 @@ use App\Models\Product;
 class ProductService
 {
     /**
+     * Eager-load all relations required by Website\ProductResource without N+1 queries.
+     */
+    public static function catalogRelations(): array
+    {
+        return [
+            'brand' => fn ($q) => $q->withCount('products'),
+            'categories' => fn ($q) => $q->withCount('products'),
+            'skinTypes',
+            'activeIngredients',
+            'skinConcerns',
+        ];
+    }
+
+    /**
      * Create a new class instance.
      */
     public function getProducts(array $filters = [])
     {
-        $query = Product::query()->with(['skinTypes', 'activeIngredients']);
+        $query = Product::query()->with(static::catalogRelations());
 
         if (isset($filters['categoryIds'])) {
             $query->whereHas('categories', fn($q) => $q->whereIn('categories.id', $filters['categoryIds']));
@@ -108,7 +122,7 @@ class ProductService
 
     public function getProduct($selector)
     {
-        return Product::with(['skinTypes', 'activeIngredients', 'skinConcerns'])
+        return Product::with(static::catalogRelations())
             ->where('slug_ar', $selector)
             ->orWhere('slug_en', $selector)
             ->orWhere('id', $selector)

@@ -24,6 +24,13 @@ class StoreCategoryRequest extends FormRequest
         return [
             'name_ar' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:191|unique:categories,slug',
+            'description_ar' => 'nullable|string',
+            'description_en' => 'nullable|string',
+            'meta_title_ar' => 'nullable|string|max:255',
+            'meta_title_en' => 'nullable|string|max:255',
+            'meta_description_ar' => 'nullable|string|max:255',
+            'meta_description_en' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'parent_id' => 'nullable|exists:categories,id',
         ];

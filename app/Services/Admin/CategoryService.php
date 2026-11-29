@@ -37,6 +37,10 @@ class CategoryService
 
    public function makeCategory($data)
    {
+        $data = sanitize_plain_fields($data, ['description_ar', 'description_en']);
+        if (empty($data['slug']) && !empty($data['name_en'])) {
+            $data['slug'] = unique_slug('categories', $data['name_en']);
+        }
         if(isset($data['image'])){
              $data['image'] = $this->fileUploadService->upload($data['image'], 'categories' , $data['name_en']);
         }
@@ -46,6 +50,12 @@ class CategoryService
    public function updateCategory($id, $data)
    {
         $category = Category::findOrFail($id);
+        $data = sanitize_plain_fields($data, ['description_ar', 'description_en']);
+        if (array_key_exists('slug', $data) && empty($data['slug'])) {
+            $data['slug'] = unique_slug('categories', $data['name_en'] ?? $category->name_en, $category->id);
+        } elseif (!array_key_exists('slug', $data) && empty($category->slug)) {
+            $data['slug'] = unique_slug('categories', $data['name_en'] ?? $category->name_en, $category->id);
+        }
         if(isset($data['image'])){
             $data['image'] = $this->fileUploadService->updateImage($category->image, $data['image'], 'categories' , $data['name_en']);
         }

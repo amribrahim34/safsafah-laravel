@@ -5,7 +5,9 @@ use App\Http\Controllers\Website\BeautyProfileController;
 use App\Http\Controllers\Website\BeautyQuestionnaireController;
 use App\Http\Controllers\Website\BlogCategoryController;
 use App\Http\Controllers\Website\BlogController;
+use App\Http\Controllers\Website\BrandController;
 use App\Http\Controllers\Website\CartController;
+use App\Http\Controllers\Website\CategoryController;
 use App\Http\Controllers\Website\FiltersController;
 use App\Http\Controllers\Website\HomeController;
 use App\Http\Controllers\Website\OrderController;
@@ -26,6 +28,12 @@ Route::get('settings', [SettingController::class, 'show']);
 Route::get('blogs', [BlogController::class, 'index']);
 Route::get('blogs/{slug}', [BlogController::class, 'show']);
 Route::get('blog-categories', [BlogCategoryController::class, 'index']);
+
+Route::get('categories', [CategoryController::class, 'index']);
+Route::get('categories/{slug}', [CategoryController::class, 'show']);
+
+Route::get('brands', [BrandController::class, 'index']);
+Route::get('brands/{slug}', [BrandController::class, 'show']);
 
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product}', [ProductController::class, 'show']);

@@ -18,3 +18,49 @@ if (! function_exists('arabic_slug')) {
         return preg_replace('/-{2,}/', '-', $slug);
     }
 }
+
+if (! function_exists('unique_slug')) {
+    /**
+     * Generate a unique URL slug from English text using Str::slug with -2, -3 de-duplication.
+     */
+    function unique_slug(string $table, ?string $text, ?int $ignoreId = null): ?string
+    {
+        $base = substr(\Illuminate\Support\Str::slug((string) $text), 0, 191);
+
+        if ($base === '') {
+            return null;
+        }
+
+        $candidate = $base;
+        $counter = 2;
+
+        while (
+            \Illuminate\Support\Facades\DB::table($table)
+                ->where('slug', $candidate)
+                ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $suffix = '-' . $counter;
+            $candidate = substr($base, 0, 191 - strlen($suffix)) . $suffix;
+            $counter++;
+        }
+
+        return $candidate;
+    }
+}
+
+if (! function_exists('sanitize_plain_fields')) {
+    /**
+     * Strip HTML tags and trim plain-text input fields.
+     */
+    function sanitize_plain_fields(array $data, array $fields): array
+    {
+        foreach ($fields as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = trim(strip_tags($data[$field]));
+            }
+        }
+
+        return $data;
+    }
+}

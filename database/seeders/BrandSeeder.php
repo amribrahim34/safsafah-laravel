@@ -40,6 +40,7 @@ class BrandSeeder extends Seeder
             Brand::factory()->create([
                 'name_en' => $brand['en'],
                 'name_ar' => $brand['ar'],
+                'slug' => unique_slug('brands', $brand['en']),
             ]);
         }
     }

@@ -8,9 +8,17 @@ use Illuminate\Database\Eloquent\Model;
 class Brand extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'name_ar',
         'name_en',
+        'slug',
+        'description_ar',
+        'description_en',
+        'meta_title_ar',
+        'meta_title_en',
+        'meta_description_ar',
+        'meta_description_en',
         'logo',
     ];
 

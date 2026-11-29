@@ -18,7 +18,15 @@ class CategoryResource extends JsonResource
             'id' => $this->id,
             'nameAr' => $this->name_ar,
             'nameEn' => $this->name_en,
+            'slug' => $this->slug,
+            'descriptionAr' => $this->description_ar,
+            'descriptionEn' => $this->description_en,
+            'metaTitleAr' => $this->meta_title_ar,
+            'metaTitleEn' => $this->meta_title_en,
+            'metaDescriptionAr' => $this->meta_description_ar,
+            'metaDescriptionEn' => $this->meta_description_en,
             'image' => $this->image_url,
+            'productsCount' => (int) ($this->products_count ?? $this->products()->count()),
             'children' => CategoryResource::collection($this->whenLoaded('children')),
         ];
     }

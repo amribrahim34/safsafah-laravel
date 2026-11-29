@@ -24,12 +24,15 @@ class HomeService
 
     public function getNewArrivals()
     {
-        return Product::latest()->take(4)->get();
+        return Product::with(ProductService::catalogRelations())->latest()->take(4)->get();
     }
 
     public function getCategories()
     {
-        return Category::take(6)->get();
+        $categories = Category::take(6)->get();
+        CategoryService::attachSubtreeCounts($categories);
+
+        return $categories;
     }
 
     public function getBrands()
@@ -43,6 +46,6 @@ class HomeService
     public function getBestSellers()
     {
         // For now, returning featured products as best sellers
-        return Product::take(4)->get();
+        return Product::with(ProductService::catalogRelations())->take(4)->get();
     }
 }
