@@ -2,11 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Blog extends Model
 {
+    use HasFactory;
+
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_PUBLISHED = 'published';
+    public const DEFAULT_AUTHOR_NAME = 'Amr Ibrahim';
+
     protected $table = 'blogs';
+
+    protected $attributes = [
+        'author_name' => self::DEFAULT_AUTHOR_NAME,
+        'status'      => self::STATUS_DRAFT,
+    ];
 
     protected $fillable = [
         'title_ar',
@@ -14,7 +27,12 @@ class Blog extends Model
         'content_ar',
         'content_en',
         'slug',
+        'seo_title',
+        'meta_description',
+        'author_name',
+        'status',
         'featured_image',
+        'og_image',
         'read_time',
         'published_at',
     ];
@@ -23,13 +41,27 @@ class Blog extends Model
         'published_at' => 'datetime',
     ];
 
-    public function getFeaturedImageUrlAttribute()
+    private function resolveMediaUrl(?string $path): ?string
     {
-        if ($this->featured_image) {
-            return asset('storage/' . $this->featured_image);
+        if (! $path) {
+            return null;
         }
 
-        return null;
+        if (Str::startsWith($path, ['http://', 'https://', '/'])) {
+            return $path;
+        }
+
+        return asset('storage/' . $path);
+    }
+
+    public function getFeaturedImageUrlAttribute(): ?string
+    {
+        return $this->resolveMediaUrl($this->featured_image);
+    }
+
+    public function getOgImageUrlAttribute(): ?string
+    {
+        return $this->resolveMediaUrl($this->og_image) ?? $this->featured_image_url;
     }
 
     public function blogCategories()
@@ -39,6 +71,15 @@ class Blog extends Model
 
     public function scopePublished($query)
     {
-        return $query->whereNotNull('published_at')->where('published_at', '<=', now());
+        return $query->where('status', self::STATUS_PUBLISHED)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->status === self::STATUS_PUBLISHED
+            && $this->published_at !== null
+            && $this->published_at->lte(now());
     }
 }

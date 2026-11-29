@@ -15,7 +15,11 @@ class BlogController extends Controller
 
     public function index(Request $request)
     {
-        $blogs = $this->blogService->getAllBlogsPaginated($request->search);
+        $blogs = $this->blogService->getAllBlogsPaginated(
+            $request->search,
+            $request->category_id,
+            $request->status
+        );
         return BlogResource::collection($blogs);
     }
 

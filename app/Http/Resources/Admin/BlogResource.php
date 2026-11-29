@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Admin;
 
-use App\Http\Resources\Admin\BlogCategoryResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,7 +16,12 @@ class BlogResource extends JsonResource
             'content_ar'         => $this->content_ar,
             'content_en'         => $this->content_en,
             'slug'               => $this->slug,
+            'seo_title'          => $this->seo_title,
+            'meta_description'   => $this->meta_description,
+            'author_name'        => $this->author_name,
+            'status'             => $this->status,
             'featured_image_url' => $this->featured_image_url,
+            'og_image_url'       => $this->og_image_url,
             'read_time'          => $this->read_time,
             'published_at'       => $this->published_at,
             'categories'         => BlogCategoryResource::collection($this->whenLoaded('blogCategories')),
