@@ -41,6 +41,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('skin-concerns/select', [SkinConcernController::class, 'select']);
         Route::get('active-ingredients/select', [ActiveIngrediantController::class, 'select']);
 
+        Route::post('blogs/upload-image', [BlogController::class, 'uploadImage']);
         Route::apiResource('blogs', BlogController::class);
         Route::get('blog-categories/select', [BlogCategoryController::class, 'select']);
         Route::apiResource('blog-categories', BlogCategoryController::class);

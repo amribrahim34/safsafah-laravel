@@ -5,13 +5,25 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBlogRequest;
 use App\Http\Requests\Admin\UpdateBlogRequest;
+use App\Http\Requests\Admin\UploadBlogImageRequest;
 use App\Http\Resources\Admin\BlogResource;
 use App\Services\Admin\BlogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class BlogController extends Controller
 {
     public function __construct(private BlogService $blogService) {}
+
+    public function uploadImage(UploadBlogImageRequest $request): JsonResponse
+    {
+        $uploaded = $this->blogService->uploadContentImage($request->file('image'));
+
+        return response()->json([
+            'data' => $uploaded,
+            'url'  => $uploaded['url'],
+        ], 201);
+    }
 
     public function index(Request $request)
     {

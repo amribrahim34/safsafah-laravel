@@ -147,6 +147,34 @@ class BlogService
         return $blog->delete();
     }
 
+    public function uploadContentImage(UploadedFile $image): array
+    {
+        $dimensions = @getimagesize($image->getRealPath());
+        $width = is_array($dimensions) && isset($dimensions[0]) ? (int) $dimensions[0] : null;
+        $height = is_array($dimensions) && isset($dimensions[1]) ? (int) $dimensions[1] : null;
+
+        $baseName = pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
+        $slug = Str::slug($baseName);
+        $extension = strtolower($image->guessExtension() ?: $image->getClientOriginalExtension() ?: 'jpg');
+        if ($extension === 'jpeg') {
+            $extension = 'jpg';
+        }
+
+        $filename = ($slug !== '' ? $slug : 'blog-image') . '-' . Str::uuid() . '.' . $extension;
+        $path = Storage::disk('public')->putFileAs('blogs/content', $image, $filename);
+
+        if (! $path) {
+            throw new \RuntimeException('Failed to store uploaded blog image.');
+        }
+
+        return [
+            'url'    => asset('storage/' . $path),
+            'path'   => $path,
+            'width'  => $width,
+            'height' => $height,
+        ];
+    }
+
     private function resolveUploadLabel(?string $titleEn, ?string $titleAr, ?string $suffix = null): string
     {
         $base = Str::slug((string) ($titleEn ?: $titleAr));

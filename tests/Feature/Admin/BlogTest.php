@@ -3,6 +3,7 @@
 use App\Models\Admin;
 use App\Models\Blog;
 use App\Models\BlogCategory;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -339,4 +340,70 @@ test('admin can filter blogs by status, upload og_image, and delete stored media
     Storage::disk('public')->assertMissing($blog->featured_image);
     Storage::disk('public')->assertMissing($blog->og_image);
     $this->assertDatabaseMissing('blogs', ['id' => $blogId]);
+});
+
+test('blog image upload endpoint requires authenticated admin and validates jpg/png/webp up to 3MB', function () {
+    Storage::fake('public');
+
+    // Unauthenticated request -> 401
+    $this->postJson('/api/admin/blogs/upload-image', [
+        'image' => UploadedFile::fake()->image('photo.jpg', 640, 480),
+    ])->assertStatus(401);
+
+    // Non-admin user -> 403
+    $customer = User::factory()->create();
+    Sanctum::actingAs($customer, ['*']);
+    $this->postJson('/api/admin/blogs/upload-image', [
+        'image' => UploadedFile::fake()->image('photo.jpg', 640, 480),
+    ])->assertStatus(403);
+
+    // Authenticated admin
+    $admin = Admin::factory()->create();
+    Sanctum::actingAs($admin, ['*']);
+
+    // Missing image -> 422
+    $this->postJson('/api/admin/blogs/upload-image', [])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['image']);
+
+    // Unsupported file type (gif, svg, pdf) -> 422
+    $this->postJson('/api/admin/blogs/upload-image', [
+        'image' => UploadedFile::fake()->image('anim.gif', 100, 100),
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors(['image']);
+
+    $this->postJson('/api/admin/blogs/upload-image', [
+        'image' => UploadedFile::fake()->create('vector.svg', 50, 'image/svg+xml'),
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors(['image']);
+
+    // Exceeds 3MB (3072 KB) -> 422
+    $this->postJson('/api/admin/blogs/upload-image', [
+        'image' => UploadedFile::fake()->create('huge.jpg', 3073, 'image/jpeg'),
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors(['image']);
+
+    // Valid jpg, png, webp -> 201 + stored on public disk + public URL + dimensions
+    foreach ([
+        ['name' => 'skincare-guide.jpg', 'width' => 800, 'height' => 600],
+        ['name' => 'routine-chart.png', 'width' => 1024, 'height' => 512],
+        ['name' => 'صورة-عربية.webp', 'width' => 640, 'height' => 360],
+    ] as $case) {
+        $response = $this->post('/api/admin/blogs/upload-image', [
+            'image' => UploadedFile::fake()->image($case['name'], $case['width'], $case['height']),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.width', $case['width'])
+            ->assertJsonPath('data.height', $case['height']);
+
+        $path = $response->json('data.path');
+        $url = $response->json('data.url');
+
+        expect($path)->toStartWith('blogs/content/')
+            ->and($url)->toBe(asset('storage/' . $path))
+            ->and($response->json('url'))->toBe($url);
+
+        Storage::disk('public')->assertExists($path);
+    }
 });
