@@ -20,7 +20,7 @@ class WishlistService
     {
         $productIds = WishList::where('user_id', $this->user->id)->pluck('product_id');
 
-        return Product::with(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns'])
+        return Product::with(ProductService::catalogRelations())
             ->whereIn('id', $productIds)
             ->get();
     }

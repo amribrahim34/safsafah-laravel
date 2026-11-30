@@ -127,6 +127,27 @@ class Product extends Model
         return $this->hasMany(WishList::class);
     }
 
+    public function media()
+    {
+        return $this->hasMany(ProductMedia::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function images()
+    {
+        return $this->hasMany(ProductMedia::class)
+            ->where('type', ProductMedia::TYPE_IMAGE)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function videos()
+    {
+        return $this->hasMany(ProductMedia::class)
+            ->where('type', ProductMedia::TYPE_VIDEO)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
     public function scopeOnSale($query)
     {
         return $query->whereNotNull('discount')
@@ -151,7 +172,15 @@ class Product extends Model
 
     public function getImageUrlAttribute()
     {
-        return $this->image ? asset('storage/' . $this->image) : null;
+        if (! $this->image) {
+            return null;
+        }
+
+        if (preg_match('#^https?://#i', $this->image) === 1) {
+            return $this->image;
+        }
+
+        return asset('storage/' . ltrim($this->image, '/'));
     }
 
     public function getFinalPriceAttribute(): float

@@ -17,6 +17,7 @@ class ProductService
             'skinTypes',
             'activeIngredients',
             'skinConcerns',
+            'media',
         ];
     }
 

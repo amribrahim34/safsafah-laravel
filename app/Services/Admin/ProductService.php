@@ -3,14 +3,14 @@
 namespace App\Services\Admin;
 
 use App\Models\Product;
-use App\Services\FileUploadService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductService
 {
-    public function __construct(private FileUploadService $fileUploadService)
+    public function __construct(private ProductMediaService $productMediaService)
     {
     }
 
@@ -27,51 +27,67 @@ class ProductService
 
     public function getProductById($id)
     {
-        return Product::with(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns'])->findOrFail($id);
+        return Product::with(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media'])->findOrFail($id);
     }
 
     public function createProduct($data)
     {
-        if (isset($data['image'])) {
-            $data['image'] = $this->fileUploadService->upload($data['image'], 'products' , $data['name_en']);
-        }
+        $uploadedImage = ($data['image'] ?? null) instanceof UploadedFile ? $data['image'] : null;
+        unset($data['image']);
 
         $data['slug_ar'] = arabic_slug($data['name_ar']);
         $data['slug_en'] = Str::slug($data['name_en']);
 
-        $product = Product::create($data);
+        $product = DB::transaction(function () use ($data, $uploadedImage): Product {
+            $product = Product::create($data);
 
-        $this->syncRelations($product, $data);
+            $this->syncRelations($product, $data);
 
-        return $product;
+            if ($uploadedImage !== null) {
+                $this->productMediaService->setPrimaryImageFromUploadedFile($product, $uploadedImage);
+            }
+
+            return $product->refresh();
+        });
+
+        return $product->load(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media']);
     }
 
     public function updateProduct($id, $data)
     {
-        $product = Product::findOrFail($id);
-
-        if (isset($data['image'])) {
-            Log::info('Updating product image for product ID: ' . $id,['method' => __METHOD__]);
-            $data['image'] = $this->fileUploadService->updateImage($product->image, $data['image'], 'products' , $data['name_en']);
-        }
+        $uploadedImage = ($data['image'] ?? null) instanceof UploadedFile ? $data['image'] : null;
+        unset($data['image']);
 
         isset($data['name_ar']) ? $data['slug_ar'] = arabic_slug($data['name_ar']) : null;
         isset($data['name_en']) ? $data['slug_en'] = Str::slug($data['name_en']) : null;
 
-        $product->update($data);
+        $product = DB::transaction(function () use ($id, $data, $uploadedImage): Product {
+            $product = Product::findOrFail($id);
 
-        $this->syncRelations($product, $data);
+            $product->update($data);
 
-        return $product;
+            $this->syncRelations($product, $data);
+
+            if ($uploadedImage !== null) {
+                Log::info('Updating product image for product ID: ' . $id, ['method' => __METHOD__]);
+                $this->productMediaService->setPrimaryImageFromUploadedFile($product, $uploadedImage);
+            }
+
+            return $product->fresh();
+        });
+
+        return $product->load(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media']);
     }
 
     public function deleteProduct($id)
     {
-        $product = Product::findOrFail($id);
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
-        }
-        return $product->delete();
+        $product = Product::with('media')->findOrFail($id);
+        $pathsToDelete = $this->productMediaService->collectLocalPathsForProduct($product);
+
+        $deleted = $product->delete();
+        $this->productMediaService->deleteLocalFiles($pathsToDelete);
+
+        return $deleted;
     }
 
     private function syncRelations(Product $product, array $data)

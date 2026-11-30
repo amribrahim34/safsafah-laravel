@@ -3,6 +3,8 @@
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductMedia;
+use App\Services\Feeds\GoogleMerchantFeedService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -462,4 +464,144 @@ test('artisan command is scheduled daily at 06:30 Africa/Cairo', function () {
 
 test('default feed storage directory is inside public storage', function () {
     expect($this->defaultFeedDir)->toBe(storage_path('app/public/feeds'));
+});
+
+test('single-image product produces identical XML and TSV output before and after media backfill migration', function () {
+    $brand = Brand::factory()->create([
+        'name_en' => 'COSRX',
+        'name_ar' => 'كوزركس',
+    ]);
+    $category = Category::factory()->create([
+        'name_en' => 'Skincare',
+        'name_ar' => 'العناية بالبشرة',
+        'slug' => 'skincare',
+    ]);
+
+    $product = Product::factory()->create([
+        'sku' => 'SINGLE-IMG-1',
+        'brand_id' => $brand->id,
+        'name_en' => 'Snail Mucin Essence',
+        'name_ar' => 'إيسنس الحلزون',
+        'slug_en' => 'snail-mucin-essence',
+        'slug_ar' => 'إيسنس-الحلزون',
+        'description_en' => '<p>Hydrating essence.</p>',
+        'description_ar' => '<p>إيسنس مرطب.</p>',
+        'price' => 950.00,
+        'discount' => null,
+        'discount_starts_at' => null,
+        'discount_ends_at' => null,
+        'image' => 'products/single.png',
+    ]);
+    $product->categories()->attach($category->id);
+
+    $service = app(GoogleMerchantFeedService::class);
+    $service->generate('en');
+
+    $xmlBefore = file_get_contents($service->getFeedFilePath('en', 'xml'));
+    $tsvBefore = file_get_contents($service->getFeedFilePath('en', 'tsv'));
+
+    // Run backfill migration to create single primary product_media row
+    $migration = require database_path('migrations/2026_11_30_000002_backfill_product_media_from_products_image.php');
+    $migration->up();
+
+    $service->generate('en');
+
+    $xmlAfter = file_get_contents($service->getFeedFilePath('en', 'xml'));
+    $tsvAfter = file_get_contents($service->getFeedFilePath('en', 'tsv'));
+
+    expect($xmlAfter)->toBe($xmlBefore)
+        ->and($tsvAfter)->toBe($tsvBefore);
+
+    $xml = parseFeedXml($xmlAfter);
+    $g = $xml->channel->item[0]->children('http://base.google.com/ns/1.0');
+    expect((string) $g->id)->toBe('SINGLE-IMG-1')
+        ->and((string) $g->image_link)->toBe('https://api.safsafah.com/storage/products/single.png')
+        ->and(isset($g->additional_image_link))->toBeFalse();
+});
+
+test('multi-image product outputs up to 10 additional_image_link URLs in XML and comma-joined in TSV while excluding videos', function () {
+    $product = Product::factory()->create([
+        'sku' => 'MULTI-MEDIA-1',
+        'name_en' => 'Multi Media Serum',
+        'slug_en' => 'multi-media-serum',
+        'price' => 600.00,
+        'image' => 'products/10/primary.jpg',
+    ]);
+
+    ProductMedia::factory()->video()->create([
+        'product_id' => $product->id,
+        'path' => 'products/10/video-first.mp4',
+        'sort_order' => 0,
+    ]);
+    ProductMedia::factory()->primary()->create([
+        'product_id' => $product->id,
+        'path' => 'products/10/primary.jpg',
+        'sort_order' => 1,
+    ]);
+
+    // 11 secondary images + 1 more video -> only first 10 secondary images must be emitted
+    for ($i = 1; $i <= 11; $i++) {
+        ProductMedia::factory()->create([
+            'product_id' => $product->id,
+            'type' => 'image',
+            'path' => "products/10/extra-{$i}.jpg",
+            'sort_order' => $i + 1,
+            'is_primary' => false,
+        ]);
+    }
+    ProductMedia::factory()->video()->create([
+        'product_id' => $product->id,
+        'path' => 'products/10/video-last.webm',
+        'sort_order' => 20,
+    ]);
+
+    // Video-only product with no primary image must still be skipped
+    $videoOnly = Product::factory()->create([
+        'sku' => 'VIDEO-ONLY-SKIP',
+        'name_en' => 'Video Only Product',
+        'slug_en' => 'video-only-product',
+        'price' => 300.00,
+        'image' => null,
+    ]);
+    ProductMedia::factory()->video()->create([
+        'product_id' => $videoOnly->id,
+        'path' => 'products/11/only.mp4',
+        'sort_order' => 0,
+    ]);
+
+    $xmlResponse = $this->get('/feeds/google-merchant/en.xml');
+    $xmlResponse->assertOk();
+
+    $xml = parseFeedXml($xmlResponse->getContent());
+    expect($xml->channel->item)->toHaveCount(1);
+
+    $g = $xml->channel->item[0]->children('http://base.google.com/ns/1.0');
+    expect((string) $g->id)->toBe('MULTI-MEDIA-1')
+        ->and((string) $g->image_link)->toBe('https://api.safsafah.com/storage/products/10/primary.jpg');
+
+    $additional = [];
+    foreach ($g->additional_image_link as $node) {
+        $additional[] = (string) $node;
+    }
+
+    $expectedAdditional = [];
+    for ($i = 1; $i <= 10; $i++) {
+        $expectedAdditional[] = "https://api.safsafah.com/storage/products/10/extra-{$i}.jpg";
+    }
+
+    expect($additional)->toBe($expectedAdditional);
+
+    // Verify TSV output joins additional_image_link with commas and never includes videos
+    $tsvResponse = $this->get('/feeds/google-merchant/en.xml?format=tsv');
+    $tsvResponse->assertOk();
+
+    $lines = array_values(array_filter(explode("\n", trim($tsvResponse->getContent()))));
+    $headers = explode("\t", $lines[0]);
+    $row = explode("\t", $lines[1]);
+
+    $colIndex = array_search('additional_image_link', $headers, true);
+    expect($colIndex)->not->toBeFalse()
+        ->and($row[$colIndex])->toBe(implode(',', $expectedAdditional))
+        ->and($tsvResponse->getContent())->not->toContain('.mp4')
+        ->and($tsvResponse->getContent())->not->toContain('.webm');
 });

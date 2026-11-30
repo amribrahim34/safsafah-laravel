@@ -86,7 +86,7 @@ class OrderService
             $cart->items()->delete();
             $cart->update(['promo_code_id' => null]);
 
-            $order = $order->load(['items.product', 'address', 'payment']);
+            $order = $order->load(['items.product.media', 'address', 'payment']);
         });
         OrderCreated::dispatch($order);
         return $order;
@@ -96,7 +96,7 @@ class OrderService
     {
         $order = Order::where('id', $id)
             ->where('user_id', $userId)
-            ->with(['items.product', 'payment', 'address'])
+            ->with(['items.product.media', 'payment', 'address'])
             ->first();
 
         if (!$order) {
@@ -120,7 +120,7 @@ class OrderService
     public function getOrders($user, $perPage = 10)
     {
         return Order::where('user_id', $user->id)
-            ->with(['items.product', 'payment', 'address'])
+            ->with(['items.product.media', 'payment', 'address'])
             ->latest()
             ->paginate($perPage);
     }

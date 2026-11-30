@@ -26,6 +26,6 @@ class ProductController extends Controller
     public function show($selector)
     {
          $product = $this->productService->getProduct($selector);
-         return new ProductResource($product);
+         return (new ProductResource($product))->withMedia();
     }
 }

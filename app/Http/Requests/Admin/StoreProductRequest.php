@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ValidProductMediaFile;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreProductRequest extends FormRequest
@@ -31,7 +32,7 @@ class StoreProductRequest extends FormRequest
             'category_ids'   => 'required|array|min:1',
             'category_ids.*' => 'exists:categories,id',
             'brand_id' => 'required|exists:brands,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120', new ValidProductMediaFile(allowVideo: false)],
             'active_ingredients' => 'nullable|array',
             'active_ingredients.*' => 'exists:active_ingredients,id',
             'skin_types' => 'nullable|array',
@@ -41,6 +42,15 @@ class StoreProductRequest extends FormRequest
             'discount' => 'nullable|numeric|min:0',
             'discount_starts_at' => 'nullable|date|required_with:discount',
             'discount_ends_at' => 'nullable|date|after:discount_starts_at|required_with:discount',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'image.file' => __('messages.product_media_invalid_file'),
+            'image.mimes' => __('messages.product_media_invalid_image_type'),
+            'image.max' => __('messages.product_media_image_max_size'),
         ];
     }
 }

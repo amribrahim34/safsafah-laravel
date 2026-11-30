@@ -87,7 +87,7 @@ class GuestOrderService
                 'currency'       => 'SAR',
             ]);
 
-            $order = $order->load(['items.product', 'address', 'payment']);
+            $order = $order->load(['items.product.media', 'address', 'payment']);
         });
         $token = $user?->createToken('guest_token')->plainTextToken;
         OrderCreated::dispatch($order);

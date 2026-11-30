@@ -2,11 +2,13 @@
 
 namespace App\Http\Resources\App;
 
+use App\Http\Resources\Concerns\FormatsProductMedia;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProductResource extends JsonResource
 {
+    use FormatsProductMedia;
     /**
      * Transform the resource into an array.
      *
@@ -33,7 +35,12 @@ class ProductResource extends JsonResource
             'discount' => $this->discount,
             'discountPercentage' => $this->discount_percentage,
             'finalPrice' => $this->final_price,
-            'image' => $this->image_url,
+            'image' => $this->resolvePrimaryImageUrl(),
+            'images' => $this->resolvePublicImages(),
+            'media' => $this->when(
+                $this->shouldIncludeMedia($request),
+                fn () => $this->resolvePublicMedia()
+            ),
             'sku' => $this->sku,
             'rating' => round($this->rating ?? 0, 1),
             'isInWishlist' => $this->is_in_wishlist,

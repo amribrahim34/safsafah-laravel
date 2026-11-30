@@ -33,6 +33,7 @@ class ProductResource extends JsonResource
             'brand_id' => $this->brand_id,
             'brand' => $this->whenLoaded('brand'), // Or BrandResource if exists
             'image_url' => $this->image_url, // Using the accessor for image URL
+            'media' => ProductMediaResource::collection($this->whenLoaded('media')),
             'active_ingredients' => ActiveIngrediantResource::collection($this->whenLoaded('activeIngredients')),
             'skin_types' => $this->whenLoaded('skinTypes'), // Or SkinTypeResource
             'skin_concerns' => $this->whenLoaded('skinConcerns'), // Or SkinConcernResource

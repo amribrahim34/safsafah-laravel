@@ -4,6 +4,7 @@ namespace App\Services\Feeds;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductMedia;
 use App\Models\Setting;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -122,7 +123,7 @@ class GoogleMerchantFeedService
             $this->writeTsvHeader($tsvHandle);
 
             Product::query()
-                ->with(['brand', 'categories'])
+                ->with(['brand', 'categories', 'media'])
                 ->lazyById($chunkSize)
                 ->each(function (Product $product) use (
                     $locale,
@@ -243,6 +244,8 @@ class GoogleMerchantFeedService
             return ['skip_reason' => 'missing_image', 'item' => null];
         }
 
+        $additionalImageLinks = $this->resolveAdditionalImageUrls($product, $imageLink);
+
         if ($product->price === null || ! is_numeric($product->price) || round((float) $product->price, 2) <= 0.0) {
             return ['skip_reason' => 'invalid_price', 'item' => null];
         }
@@ -290,6 +293,7 @@ class GoogleMerchantFeedService
                 'description' => $description,
                 'link' => "{$frontendUrl}/{$locale}/product/{$slug}",
                 'image_link' => $imageLink,
+                'additional_image_links' => $additionalImageLinks,
                 'availability' => $this->resolveAvailability($product),
                 'price' => $this->formatPrice($regularPrice, $currency),
                 'sale_price' => $salePrice,
@@ -369,7 +373,54 @@ class GoogleMerchantFeedService
      */
     private function resolveImageUrl(Product $product): ?string
     {
-        $rawImage = trim((string) $product->image);
+        return $this->resolveAbsoluteHttpsImageUrl($product->image);
+    }
+
+    /**
+     * Resolve up to 10 non-primary absolute HTTPS image URLs for additional_image_link.
+     *
+     * @return array<int, string>
+     */
+    private function resolveAdditionalImageUrls(Product $product, string $primaryImageUrl): array
+    {
+        $mediaItems = $product->relationLoaded('media')
+            ? $product->media
+            : $product->media()->get();
+
+        $images = $mediaItems
+            ->where('type', ProductMedia::TYPE_IMAGE)
+            ->sortBy([['sort_order', 'asc'], ['id', 'asc']])
+            ->values();
+
+        if ($images->isEmpty()) {
+            return [];
+        }
+
+        $primaryMedia = $images->firstWhere('is_primary', true);
+        $urls = [];
+
+        foreach ($images as $media) {
+            if ($primaryMedia && $media->id === $primaryMedia->id) {
+                continue;
+            }
+
+            $url = $this->resolveAbsoluteHttpsImageUrl($media->path);
+            if ($url === null || $url === $primaryImageUrl || in_array($url, $urls, true)) {
+                continue;
+            }
+
+            $urls[] = $url;
+            if (count($urls) >= 10) {
+                break;
+            }
+        }
+
+        return $urls;
+    }
+
+    private function resolveAbsoluteHttpsImageUrl(?string $rawPath): ?string
+    {
+        $rawImage = trim((string) $rawPath);
 
         if ($rawImage === '') {
             return null;
@@ -603,6 +654,9 @@ class GoogleMerchantFeedService
         $writer->writeElement('g:description', $item['description']);
         $writer->writeElement('g:link', $item['link']);
         $writer->writeElement('g:image_link', $item['image_link']);
+        foreach ($item['additional_image_links'] as $additionalImageLink) {
+            $writer->writeElement('g:additional_image_link', $additionalImageLink);
+        }
         $writer->writeElement('g:availability', $item['availability']);
         $writer->writeElement('g:price', $item['price']);
 
@@ -660,6 +714,7 @@ class GoogleMerchantFeedService
             'description',
             'link',
             'image_link',
+            'additional_image_link',
             'availability',
             'price',
             'sale_price',
@@ -693,12 +748,21 @@ class GoogleMerchantFeedService
             $shipping['max_transit_time'],
         ]);
 
+        $additionalImageLinksCell = implode(
+            ',',
+            array_map(
+                static fn (string $url): string => str_replace(',', '%2C', $url),
+                $item['additional_image_links']
+            )
+        );
+
         $cells = [
             $item['id'],
             $item['title'],
             $item['description'],
             $item['link'],
             $item['image_link'],
+            $additionalImageLinksCell,
             $item['availability'],
             $item['price'],
             $item['sale_price'] ?? '',
