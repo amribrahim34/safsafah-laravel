@@ -15,6 +15,7 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     config(['scout.driver' => 'null']);
 
+    $this->defaultFeedDir = config('feeds.google_merchant.storage_directory');
     $this->tempFeedDir = sys_get_temp_dir().'/safsafah-feeds-test-'.uniqid('', true);
     File::ensureDirectoryExists($this->tempFeedDir);
 
@@ -457,4 +458,8 @@ test('artisan command is scheduled daily at 06:30 Africa/Cairo', function () {
     $event = $events->first();
     expect($event->expression)->toBe('30 6 * * *')
         ->and($event->timezone)->toBe('Africa/Cairo');
+});
+
+test('default feed storage directory is inside public storage', function () {
+    expect($this->defaultFeedDir)->toBe(storage_path('app/public/feeds'));
 });

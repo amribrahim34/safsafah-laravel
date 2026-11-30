@@ -10,7 +10,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'google_merchant' => [
-        'storage_directory' => storage_path('app/feeds'),
+        'storage_directory' => storage_path('app/public/feeds'),
 
         'locales' => ['en', 'ar'],
 

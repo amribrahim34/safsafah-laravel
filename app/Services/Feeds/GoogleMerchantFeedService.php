@@ -36,7 +36,7 @@ class GoogleMerchantFeedService
         $this->assertSupportedLocale($locale);
         $this->assertSupportedFormat($format);
 
-        $directory = rtrim((string) config('feeds.google_merchant.storage_directory', storage_path('app/feeds')), '/');
+        $directory = rtrim((string) config('feeds.google_merchant.storage_directory', storage_path('app/public/feeds')), '/');
 
         return "{$directory}/google-merchant-{$locale}.{$format}";
     }
