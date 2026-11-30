@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('products:clear-expired-discounts')
     ->dailyAt('06:00')
     ->timezone('Africa/Cairo');
+
+Schedule::command('feeds:google-merchant')
+    ->dailyAt('06:30')
+    ->timezone('Africa/Cairo');
