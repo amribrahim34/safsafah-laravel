@@ -124,7 +124,7 @@ class GoogleMerchantFeedService
             $this->writeTsvHeader($tsvHandle);
 
             Product::query()
-                ->with(['brand', 'categories', 'media'])
+                ->with(['brand', 'categories', 'media', 'activeIngredients', 'skinConcerns', 'skinTypes'])
                 ->lazyById($chunkSize)
                 ->each(function (Product $product) use (
                     $locale,
@@ -277,8 +277,14 @@ class GoogleMerchantFeedService
         $sku = trim((string) $product->sku);
         $id = $sku !== '' ? $sku : 'P'.$product->id;
 
+        $ingredients = $this->resolveLocalizedAttributeNames($product->activeIngredients, $locale);
+        $concerns = $this->resolveLocalizedAttributeNames($product->skinConcerns, $locale);
+        $skinTypes = $this->resolveLocalizedAttributeNames($product->skinTypes, $locale);
+
         $rawDescription = $locale === 'ar' ? $product->description_ar : $product->description_en;
-        $description = $this->cleanDescription($rawDescription, $title);
+        $description = $this->buildFeedDescription($rawDescription, $title, $locale, $ingredients, $concerns, $skinTypes);
+        $productDetails = $this->buildProductDetails($locale, $ingredients, $concerns, $skinTypes);
+        $productHighlights = $this->buildProductHighlights($locale, $ingredients, $concerns, $skinTypes);
 
         $rawBrand = $locale === 'ar' ? $product->brand?->name_ar : $product->brand?->name_en;
         $brandName = $this->stripAndNormalizeText($rawBrand);
@@ -311,6 +317,8 @@ class GoogleMerchantFeedService
                 'identifier_exists' => $gtin !== null ? 'yes' : 'no',
                 'google_product_category' => $googleProductCategory,
                 'product_types' => $productTypes,
+                'product_details' => $productDetails,
+                'product_highlights' => $productHighlights,
                 'shipping' => [
                     'country' => $shippingConfig['country'],
                     'service' => $shippingConfig['service'],
@@ -604,6 +612,155 @@ class GoogleMerchantFeedService
         return trim(mb_substr($text, 0, 5000, 'UTF-8'));
     }
 
+    /**
+     * Extract, clean, and deduplicate localized attribute names from a related collection.
+     *
+     * @param  Collection<int, mixed>  $items
+     * @return array<int, string>
+     */
+    private function resolveLocalizedAttributeNames(Collection $items, string $locale): array
+    {
+        $names = [];
+
+        foreach ($items as $item) {
+            $rawName = $locale === 'ar' ? ($item->name_ar ?? null) : ($item->name_en ?? null);
+            $cleaned = $this->stripAndNormalizeText($rawName);
+
+            if ($cleaned !== '' && ! in_array($cleaned, $names, true)) {
+                $names[] = $cleaned;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Build a plain-text feed description with explicit skin concerns, skin types, and key ingredients.
+     *
+     * @param  array<int, string>  $ingredients
+     * @param  array<int, string>  $concerns
+     * @param  array<int, string>  $skinTypes
+     */
+    private function buildFeedDescription(
+        ?string $rawDescription,
+        string $fallbackTitle,
+        string $locale,
+        array $ingredients,
+        array $concerns,
+        array $skinTypes
+    ): string {
+        $base = $this->cleanDescription($rawDescription, $fallbackTitle);
+        $separator = $locale === 'ar' ? '، ' : ', ';
+        $parts = [];
+
+        if ($concerns !== []) {
+            $label = $locale === 'ar' ? 'مشاكل البشرة المستهدفة: ' : 'Skin Concerns: ';
+            $parts[] = $label.implode($separator, $concerns).'.';
+        }
+
+        if ($skinTypes !== []) {
+            $label = $locale === 'ar' ? 'مناسب لأنواع البشرة: ' : 'Suitable for Skin Types: ';
+            $parts[] = $label.implode($separator, $skinTypes).'.';
+        }
+
+        if ($ingredients !== []) {
+            $label = $locale === 'ar' ? 'المكونات الرئيسية: ' : 'Key Ingredients: ';
+            $parts[] = $label.implode($separator, $ingredients).'.';
+        }
+
+        if ($parts === []) {
+            return $base;
+        }
+
+        if (preg_match('/[.!?؟]$/u', $base) !== 1) {
+            $base .= '.';
+        }
+
+        $combined = $base.' '.implode(' ', $parts);
+
+        return trim(mb_substr($combined, 0, 5000, 'UTF-8'));
+    }
+
+    /**
+     * Build structured product_detail entries for Google Merchant Center.
+     *
+     * @param  array<int, string>  $ingredients
+     * @param  array<int, string>  $concerns
+     * @param  array<int, string>  $skinTypes
+     * @return array<int, array{section_name: string, attribute_name: string, attribute_value: string}>
+     */
+    private function buildProductDetails(
+        string $locale,
+        array $ingredients,
+        array $concerns,
+        array $skinTypes
+    ): array {
+        $sectionName = $locale === 'ar' ? 'العناية بالبشرة' : 'Skincare';
+        $separator = $locale === 'ar' ? '، ' : ', ';
+        $details = [];
+
+        if ($ingredients !== []) {
+            $details[] = [
+                'section_name' => $sectionName,
+                'attribute_name' => $locale === 'ar' ? 'المكونات الرئيسية' : 'Key Ingredients',
+                'attribute_value' => trim(mb_substr(implode($separator, $ingredients), 0, 1000, 'UTF-8')),
+            ];
+        }
+
+        if ($concerns !== []) {
+            $details[] = [
+                'section_name' => $sectionName,
+                'attribute_name' => $locale === 'ar' ? 'مشكلة الجلد' : 'Skin Concerns',
+                'attribute_value' => trim(mb_substr(implode($separator, $concerns), 0, 1000, 'UTF-8')),
+            ];
+        }
+
+        if ($skinTypes !== []) {
+            $details[] = [
+                'section_name' => $sectionName,
+                'attribute_name' => $locale === 'ar' ? 'نوع البشرة' : 'Skin Type',
+                'attribute_value' => trim(mb_substr(implode($separator, $skinTypes), 0, 1000, 'UTF-8')),
+            ];
+        }
+
+        return $details;
+    }
+
+    /**
+     * Build scannable product_highlight phrases (up to 150 characters each).
+     *
+     * @param  array<int, string>  $ingredients
+     * @param  array<int, string>  $concerns
+     * @param  array<int, string>  $skinTypes
+     * @return array<int, string>
+     */
+    private function buildProductHighlights(
+        string $locale,
+        array $ingredients,
+        array $concerns,
+        array $skinTypes
+    ): array {
+        $separator = $locale === 'ar' ? '، ' : ', ';
+        $highlights = [];
+
+        if ($ingredients !== []) {
+            $prefix = $locale === 'ar' ? 'يحتوي على ' : 'Contains ';
+            $highlights[] = trim(mb_substr($prefix.implode($separator, $ingredients), 0, 150, 'UTF-8'));
+        }
+
+        if ($concerns !== []) {
+            $prefix = $locale === 'ar' ? 'يعالج ' : 'Targets ';
+            $highlights[] = trim(mb_substr($prefix.implode($separator, $concerns), 0, 150, 'UTF-8'));
+        }
+
+        if ($skinTypes !== []) {
+            $prefix = $locale === 'ar' ? 'مناسب لـ ' : 'Suitable for ';
+            $highlights[] = trim(mb_substr($prefix.implode($separator, $skinTypes), 0, 150, 'UTF-8'));
+        }
+
+        return $highlights;
+    }
+
     private function stripAndNormalizeText(?string $value): string
     {
         if ($value === null || trim($value) === '') {
@@ -620,6 +777,21 @@ class GoogleMerchantFeedService
         $text = strip_tags($text);
         $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text) ?? $text;
+
+        // Remove emojis, pictographs, dingbats, arrows, geometric shapes, bullets, and joiner/variation selectors.
+        $text = preg_replace(
+            '/[\x{1F000}-\x{1FFFF}\x{2190}-\x{21FF}\x{2300}-\x{27BF}\x{25A0}-\x{25FF}\x{2B00}-\x{2BFF}\x{200D}\x{FE0E}\x{FE0F}\x{20E3}\x{E0020}-\x{E007F}\x{2022}\x{2023}\x{25E6}\x{2043}]/u',
+            ' ',
+            $text
+        ) ?? $text;
+
+        // Strip markdown emphasis markers (**bold**, __underline__, ~~strike~~) while keeping inner text.
+        $text = preg_replace('/(?<!\w)(?:\*{1,3}|_{2,3}|~~)(.+?)(?:\*{1,3}|_{2,3}|~~)(?!\w)/u', '$1', $text) ?? $text;
+
+        // Remove repeated decorative dividers (e.g. ---, ===, ***, ___, ~~~) and collapse repeated punctuation.
+        $text = preg_replace('/[-=*_~]{2,}/u', ' ', $text) ?? $text;
+        $text = preg_replace('/([!?.؟،؛:])\1{1,}/u', '$1', $text) ?? $text;
+
         $text = preg_replace('/[\p{Z}\s]+/u', ' ', $text) ?? $text;
 
         return trim($text);
@@ -694,6 +866,18 @@ class GoogleMerchantFeedService
             $writer->writeElement('g:product_type', $productType);
         }
 
+        foreach ($item['product_details'] as $detail) {
+            $writer->startElement('g:product_detail');
+            $writer->writeElement('g:section_name', $detail['section_name']);
+            $writer->writeElement('g:attribute_name', $detail['attribute_name']);
+            $writer->writeElement('g:attribute_value', $detail['attribute_value']);
+            $writer->endElement();
+        }
+
+        foreach ($item['product_highlights'] as $highlight) {
+            $writer->writeElement('g:product_highlight', $highlight);
+        }
+
         $shipping = $item['shipping'];
         $writer->startElement('g:shipping');
         $writer->writeElement('g:country', $shipping['country']);
@@ -740,6 +924,8 @@ class GoogleMerchantFeedService
             'identifier_exists',
             'google_product_category',
             'product_type',
+            'product_detail',
+            'product_highlight',
             'shipping(country:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)',
             'ships_from_country',
         ];
@@ -772,6 +958,27 @@ class GoogleMerchantFeedService
             )
         );
 
+        $productDetailsCell = implode(
+            ',',
+            array_map(function (array $detail): string {
+                $formatted = implode(':', [
+                    str_replace(':', ' ', $detail['section_name']),
+                    str_replace(':', ' ', $detail['attribute_name']),
+                    str_replace(':', ' ', $detail['attribute_value']),
+                ]);
+
+                return $this->quoteTsvListValue($formatted);
+            }, $item['product_details'])
+        );
+
+        $productHighlightsCell = implode(
+            ',',
+            array_map(
+                fn (string $highlight): string => $this->quoteTsvListValue($highlight),
+                $item['product_highlights']
+            )
+        );
+
         $cells = [
             $item['id'],
             $item['title'],
@@ -789,6 +996,8 @@ class GoogleMerchantFeedService
             $item['identifier_exists'],
             $item['google_product_category'],
             $item['product_types'][0] ?? '',
+            $productDetailsCell,
+            $productHighlightsCell,
             $shippingValue,
             $item['ships_from_country'],
         ];
@@ -799,6 +1008,15 @@ class GoogleMerchantFeedService
         );
 
         fwrite($handle, implode("\t", $escaped)."\n");
+    }
+
+    private function quoteTsvListValue(string $value): string
+    {
+        if (! str_contains($value, ',') && ! str_contains($value, '"')) {
+            return $value;
+        }
+
+        return '"'.str_replace('"', '""', $value).'"';
     }
 
     private function assertSupportedLocale(string $locale): void

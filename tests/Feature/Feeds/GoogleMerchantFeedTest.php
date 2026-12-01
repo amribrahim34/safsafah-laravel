@@ -1,9 +1,12 @@
 <?php
 
+use App\Models\ActiveIngredient;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductMedia;
+use App\Models\SkinConcern;
+use App\Models\SkinType;
 use App\Services\Feeds\GoogleMerchantFeedService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -604,4 +607,170 @@ test('multi-image product outputs up to 10 additional_image_link URLs in XML and
         ->and($row[$colIndex])->toBe(implode(',', $expectedAdditional))
         ->and($tsvResponse->getContent())->not->toContain('.mp4')
         ->and($tsvResponse->getContent())->not->toContain('.webm');
+});
+
+test('strips emojis and excessive formatting and outputs localized skin concerns, ingredients, product_detail, and product_highlight', function () {
+    $niacinamide = ActiveIngredient::factory()->create([
+        'name_en' => 'Niacinamide 10%',
+        'name_ar' => 'نياسيناميد 10%',
+    ]);
+    $vitaminC = ActiveIngredient::factory()->create([
+        'name_en' => 'Vitamin C',
+        'name_ar' => 'فيتامين سي',
+    ]);
+    $centella = ActiveIngredient::factory()->create([
+        'name_en' => 'Centella Asiatica',
+        'name_ar' => 'سنتيلا',
+    ]);
+
+    $pores = SkinConcern::factory()->create([
+        'name_en' => 'Enlarged Pores',
+        'name_ar' => 'المسام الواسعة',
+    ]);
+    $pigmentation = SkinConcern::factory()->create([
+        'name_en' => 'Hyperpigmentation',
+        'name_ar' => 'التصبغات',
+    ]);
+
+    $oily = SkinType::factory()->create([
+        'name_en' => 'Oily Skin',
+        'name_ar' => 'البشرة الدهنية',
+    ]);
+    $combination = SkinType::factory()->create([
+        'name_en' => 'Combination Skin',
+        'name_ar' => 'البشرة المختلطة',
+    ]);
+
+    $product = Product::factory()->create([
+        'sku' => 'SKIN1004-AMP',
+        'name_en' => '✨ SKIN1004 Brightening Ampoule 30ml ⭐',
+        'name_ar' => '✨ أمبول SKIN1004 لتفتيح البشرة 30 مل ⭐',
+        'slug_en' => 'skin1004-brightening-ampoule',
+        'slug_ar' => 'أمبول-skin1004-لتفتيح-البشرة',
+        'description_en' => '<p>✨ **Lightweight Korean ampoule**!!!</p><p>---</p><p>✅ Brightens &amp; evens skin tone 💧🌿</p>',
+        'description_ar' => '<p>✨ **أمبول كوري خفيف** لتفتيح البشرة؟؟؟</p><p>===</p><p>• يعزز نضارة البشرة 💧🌿</p>',
+        'price' => 950.00,
+        'image' => 'products/skin1004-ampoule.jpg',
+    ]);
+
+    $product->activeIngredients()->attach([$niacinamide->id, $vitaminC->id, $centella->id]);
+    $product->skinConcerns()->attach([$pores->id, $pigmentation->id]);
+    $product->skinTypes()->attach([$oily->id, $combination->id]);
+
+    // 1. Arabic XML feed
+    $arXmlResponse = $this->get('/feeds/google-merchant/ar.xml');
+    $arXmlResponse->assertOk();
+    $arXml = parseFeedXml($arXmlResponse->getContent());
+    $gAr = $arXml->channel->item[0]->children('http://base.google.com/ns/1.0');
+
+    expect((string) $gAr->title)->toBe('أمبول SKIN1004 لتفتيح البشرة 30 مل')
+        ->and((string) $gAr->description)->toBe(
+            'أمبول كوري خفيف لتفتيح البشرة؟ يعزز نضارة البشرة. '
+            .'مشاكل البشرة المستهدفة: المسام الواسعة، التصبغات. '
+            .'مناسب لأنواع البشرة: البشرة الدهنية، البشرة المختلطة. '
+            .'المكونات الرئيسية: نياسيناميد 10%، فيتامين سي، سنتيلا.'
+        )
+        ->and((string) $gAr->description)->not->toMatch('/[✨💧🌿⭐✅•]/u')
+        ->and((string) $gAr->description)->not->toContain('**')
+        ->and((string) $gAr->description)->not->toContain('===');
+
+    $arDetails = [];
+    foreach ($gAr->product_detail as $detail) {
+        $d = $detail->children('http://base.google.com/ns/1.0');
+        $arDetails[(string) $d->attribute_name] = [
+            'section' => (string) $d->section_name,
+            'value' => (string) $d->attribute_value,
+        ];
+    }
+
+    expect($arDetails)->toBe([
+        'المكونات الرئيسية' => [
+            'section' => 'العناية بالبشرة',
+            'value' => 'نياسيناميد 10%، فيتامين سي، سنتيلا',
+        ],
+        'مشكلة الجلد' => [
+            'section' => 'العناية بالبشرة',
+            'value' => 'المسام الواسعة، التصبغات',
+        ],
+        'نوع البشرة' => [
+            'section' => 'العناية بالبشرة',
+            'value' => 'البشرة الدهنية، البشرة المختلطة',
+        ],
+    ]);
+
+    $arHighlights = [];
+    foreach ($gAr->product_highlight as $highlight) {
+        $text = (string) $highlight;
+        expect(mb_strlen($text, 'UTF-8'))->toBeLessThanOrEqual(150);
+        $arHighlights[] = $text;
+    }
+
+    expect($arHighlights)->toBe([
+        'يحتوي على نياسيناميد 10%، فيتامين سي، سنتيلا',
+        'يعالج المسام الواسعة، التصبغات',
+        'مناسب لـ البشرة الدهنية، البشرة المختلطة',
+    ]);
+
+    // 2. English XML feed
+    $enXmlResponse = $this->get('/feeds/google-merchant/en.xml');
+    $enXmlResponse->assertOk();
+    $enXml = parseFeedXml($enXmlResponse->getContent());
+    $gEn = $enXml->channel->item[0]->children('http://base.google.com/ns/1.0');
+
+    expect((string) $gEn->title)->toBe('SKIN1004 Brightening Ampoule 30ml')
+        ->and((string) $gEn->description)->toBe(
+            'Lightweight Korean ampoule! Brightens & evens skin tone. '
+            .'Skin Concerns: Enlarged Pores, Hyperpigmentation. '
+            .'Suitable for Skin Types: Oily Skin, Combination Skin. '
+            .'Key Ingredients: Niacinamide 10%, Vitamin C, Centella Asiatica.'
+        )
+        ->and((string) $gEn->description)->not->toMatch('/[✨💧🌿⭐✅]/u')
+        ->and((string) $gEn->description)->not->toContain('---');
+
+    $enDetails = [];
+    foreach ($gEn->product_detail as $detail) {
+        $d = $detail->children('http://base.google.com/ns/1.0');
+        $enDetails[(string) $d->attribute_name] = [
+            'section' => (string) $d->section_name,
+            'value' => (string) $d->attribute_value,
+        ];
+    }
+
+    expect($enDetails)->toBe([
+        'Key Ingredients' => [
+            'section' => 'Skincare',
+            'value' => 'Niacinamide 10%, Vitamin C, Centella Asiatica',
+        ],
+        'Skin Concerns' => [
+            'section' => 'Skincare',
+            'value' => 'Enlarged Pores, Hyperpigmentation',
+        ],
+        'Skin Type' => [
+            'section' => 'Skincare',
+            'value' => 'Oily Skin, Combination Skin',
+        ],
+    ]);
+
+    // 3. Arabic TSV feed includes product_detail and product_highlight columns
+    $arTsvResponse = $this->get('/feeds/google-merchant/ar.xml?format=tsv');
+    $arTsvResponse->assertOk();
+    $lines = array_values(array_filter(explode("\n", trim($arTsvResponse->getContent()))));
+    $headers = explode("\t", $lines[0]);
+    $row = explode("\t", $lines[1]);
+
+    $detailCol = array_search('product_detail', $headers, true);
+    $highlightCol = array_search('product_highlight', $headers, true);
+
+    expect($detailCol)->not->toBeFalse()
+        ->and($highlightCol)->not->toBeFalse()
+        ->and($row[$detailCol])->toBe(
+            'العناية بالبشرة:المكونات الرئيسية:نياسيناميد 10%، فيتامين سي، سنتيلا,'
+            .'العناية بالبشرة:مشكلة الجلد:المسام الواسعة، التصبغات,'
+            .'العناية بالبشرة:نوع البشرة:البشرة الدهنية، البشرة المختلطة'
+        )
+        ->and($row[$highlightCol])->toBe(
+            'يحتوي على نياسيناميد 10%، فيتامين سي، سنتيلا,'
+            .'يعالج المسام الواسعة، التصبغات,'
+            .'مناسب لـ البشرة الدهنية، البشرة المختلطة'
+        );
 });
