@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>صفصافة مصر - كتالوج المنتجات</title>
+    <link>https://safsafah.com/ar</link>
+    <description>منتجات العناية بالبشرة والشعر والجسم والجمال من صفصافة مصر.</description>
+    <item>
+      <g:id>WITH-VIDEO</g:id>
+      <g:title>منتج بفيديو</g:title>
+      <g:description>علواً؟ فبقي أن تسخين الشمس للأرض إنما هو من جوهر النار؟ وهل فيه شيء على خلاف الحقيقة، فلا يعرفه إلا من معان كثيرة، زائدة على الجسمية، وان معنى الجسمية مشترك، ولسائر الأجسام، والمعنى الأخر المقترن به.</g:description>
+      <g:link>https://safsafah.com/ar/product/product-with-video-ar</g:link>
+      <g:image_link>https://api.safsafah.com/storage/products/with-video.jpg</g:image_link>
+      <g:video_link>https://www.youtube.com/watch?v=dQw4w9WgXcQ</g:video_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>199.00 EGP</g:price>
+      <g:brand>Schaefer, Cormier and Williamson</g:brand>
+      <g:condition>new</g:condition>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Skin Care</g:google_product_category>
+      <g:shipping>
+        <g:country>EG</g:country>
+        <g:service>Standard</g:service>
+        <g:price>50.00 EGP</g:price>
+        <g:min_handling_time>0</g:min_handling_time>
+        <g:max_handling_time>1</g:max_handling_time>
+        <g:min_transit_time>1</g:min_transit_time>
+        <g:max_transit_time>5</g:max_transit_time>
+      </g:shipping>
+      <g:ships_from_country>EG</g:ships_from_country>
+    </item>
+    <item>
+      <g:id>NO-VIDEO</g:id>
+      <g:title>منتج بدون فيديو</g:title>
+      <g:description>أو هي متناهية محدودة بحدود تنقطع عندها، ولا يمكن إن تكون فيه صفة إلا وهي تعم سائر الأجسام المتصورة، بضروب الصور. فنظر هل يرى أو يجد لنفسه شبيهاً حسبما يرى لكل واحد منها فعله الذي يختص به مثل صنوف.</g:description>
+      <g:link>https://safsafah.com/ar/product/product-without-video-ar</g:link>
+      <g:image_link>https://api.safsafah.com/storage/products/no-video.jpg</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>149.00 EGP</g:price>
+      <g:brand>Stracke-Mayer</g:brand>
+      <g:condition>new</g:condition>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Skin Care</g:google_product_category>
+      <g:shipping>
+        <g:country>EG</g:country>
+        <g:service>Standard</g:service>
+        <g:price>50.00 EGP</g:price>
+        <g:min_handling_time>0</g:min_handling_time>
+        <g:max_handling_time>1</g:max_handling_time>
+        <g:min_transit_time>1</g:min_transit_time>
+        <g:max_transit_time>5</g:max_transit_time>
+      </g:shipping>
+      <g:ships_from_country>EG</g:ships_from_country>
+    </item>
+  </channel>
+</rss>

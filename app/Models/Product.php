@@ -21,6 +21,7 @@ class Product extends Model
         'brand_id',
         'price',
         'image',
+        'video_url',
         'sku',
         'discount',
         'discount_starts_at',

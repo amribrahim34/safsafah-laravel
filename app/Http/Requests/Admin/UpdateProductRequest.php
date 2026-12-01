@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Rules\ValidProductMediaFile;
+use App\Rules\ValidProductVideoUrl;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProductRequest extends FormRequest
@@ -33,6 +34,7 @@ class UpdateProductRequest extends FormRequest
             'category_ids.*' => 'exists:categories,id',
             'brand_id' => 'required|exists:brands,id',
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120', new ValidProductMediaFile(allowVideo: false)],
+            'video_url' => ['nullable', 'string', 'max:2000', 'url:http,https', new ValidProductVideoUrl()],
             'active_ingredients' => 'nullable|array',
             'active_ingredients.*' => 'exists:active_ingredients,id',
             'skin_types' => 'nullable|array',

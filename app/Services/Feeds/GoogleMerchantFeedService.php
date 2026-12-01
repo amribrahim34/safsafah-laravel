@@ -245,6 +245,8 @@ class GoogleMerchantFeedService
         }
 
         $additionalImageLinks = $this->resolveAdditionalImageUrls($product, $imageLink);
+        $videoLink = trim((string) $product->video_url);
+        $videoLink = $videoLink !== '' ? $videoLink : null;
 
         if ($product->price === null || ! is_numeric($product->price) || round((float) $product->price, 2) <= 0.0) {
             return ['skip_reason' => 'invalid_price', 'item' => null];
@@ -294,6 +296,7 @@ class GoogleMerchantFeedService
                 'link' => "{$frontendUrl}/{$locale}/product/{$slug}",
                 'image_link' => $imageLink,
                 'additional_image_links' => $additionalImageLinks,
+                'video_link' => $videoLink,
                 'availability' => $this->resolveAvailability($product),
                 'price' => $this->formatPrice($regularPrice, $currency),
                 'sale_price' => $salePrice,
@@ -656,6 +659,9 @@ class GoogleMerchantFeedService
         $writer->writeElement('g:image_link', $item['image_link']);
         foreach ($item['additional_image_links'] as $additionalImageLink) {
             $writer->writeElement('g:additional_image_link', $additionalImageLink);
+        }
+        if ($item['video_link'] !== null) {
+            $writer->writeElement('g:video_link', $item['video_link']);
         }
         $writer->writeElement('g:availability', $item['availability']);
         $writer->writeElement('g:price', $item['price']);

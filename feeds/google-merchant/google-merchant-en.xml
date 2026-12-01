@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Safsafah Egypt Product Feed</title>
+    <link>https://safsafah.com/en</link>
+    <description>Safsafah Egypt skincare, haircare, bodycare, and beauty products.</description>
+    <item>
+      <g:id>WITH-VIDEO</g:id>
+      <g:title>Product With Video</g:title>
+      <g:description>Ipsum consectetur aut quia quis earum at. Cum earum quas ipsam saepe sunt laboriosam sit quaerat. Rerum eius et omnis qui labore.</g:description>
+      <g:link>https://safsafah.com/en/product/product-with-video</g:link>
+      <g:image_link>https://api.safsafah.com/storage/products/with-video.jpg</g:image_link>
+      <g:video_link>https://www.youtube.com/watch?v=dQw4w9WgXcQ</g:video_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>199.00 EGP</g:price>
+      <g:brand>Boehm Group</g:brand>
+      <g:condition>new</g:condition>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Skin Care</g:google_product_category>
+      <g:shipping>
+        <g:country>EG</g:country>
+        <g:service>Standard</g:service>
+        <g:price>50.00 EGP</g:price>
+        <g:min_handling_time>0</g:min_handling_time>
+        <g:max_handling_time>1</g:max_handling_time>
+        <g:min_transit_time>1</g:min_transit_time>
+        <g:max_transit_time>5</g:max_transit_time>
+      </g:shipping>
+      <g:ships_from_country>EG</g:ships_from_country>
+    </item>
+    <item>
+      <g:id>NO-VIDEO</g:id>
+      <g:title>Product Without Video</g:title>
+      <g:description>Amet saepe porro dolores ut quia impedit. Aperiam et eius ipsa facilis. Ea et provident id est est molestiae at velit. Animi nemo et dolorem et impedit aut.</g:description>
+      <g:link>https://safsafah.com/en/product/product-without-video</g:link>
+      <g:image_link>https://api.safsafah.com/storage/products/no-video.jpg</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>149.00 EGP</g:price>
+      <g:brand>Farrell-Hilpert</g:brand>
+      <g:condition>new</g:condition>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Skin Care</g:google_product_category>
+      <g:shipping>
+        <g:country>EG</g:country>
+        <g:service>Standard</g:service>
+        <g:price>50.00 EGP</g:price>
+        <g:min_handling_time>0</g:min_handling_time>
+        <g:max_handling_time>1</g:max_handling_time>
+        <g:min_transit_time>1</g:min_transit_time>
+        <g:max_transit_time>5</g:max_transit_time>
+      </g:shipping>
+      <g:ships_from_country>EG</g:ships_from_country>
+    </item>
+  </channel>
+</rss>

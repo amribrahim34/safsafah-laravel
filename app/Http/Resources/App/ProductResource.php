@@ -37,6 +37,7 @@ class ProductResource extends JsonResource
             'finalPrice' => $this->final_price,
             'image' => $this->resolvePrimaryImageUrl(),
             'images' => $this->resolvePublicImages(),
+            'video_url' => filled($this->video_url) ? $this->video_url : null,
             'media' => $this->when(
                 $this->shouldIncludeMedia($request),
                 fn () => $this->resolvePublicMedia()
