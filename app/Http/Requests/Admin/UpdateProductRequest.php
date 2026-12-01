@@ -8,12 +8,44 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProductRequest extends FormRequest
 {
+    private const SYNCABLE_RELATIONS = [
+        'active_ingredients',
+        'skin_types',
+        'skin_concerns',
+    ];
+
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Normalize empty or marker-only relation fields to [] so sync([]) clears them,
+     * while omitted fields remain absent and leave existing relations untouched.
+     */
+    protected function prepareForValidation(): void
+    {
+        $normalized = [];
+
+        foreach (self::SYNCABLE_RELATIONS as $field) {
+            $marker = "{$field}_present";
+
+            if ($this->exists($field)) {
+                $value = $this->input($field);
+                if ($value === null || $value === '') {
+                    $normalized[$field] = [];
+                }
+            } elseif ($this->exists($marker)) {
+                $normalized[$field] = [];
+            }
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
     }
 
     /**
