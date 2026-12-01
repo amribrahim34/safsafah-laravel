@@ -43,6 +43,7 @@ class ProductResource extends JsonResource
                 fn () => $this->resolvePublicMedia()
             ),
             'sku' => $this->sku,
+            'gtin' => filled($this->gtin) ? $this->gtin : null,
             'rating' => round($this->rating ?? 0, 1),
             'isInWishlist' => $this->is_in_wishlist,
             "isRecommended" => $this->is_recommended ?? false,

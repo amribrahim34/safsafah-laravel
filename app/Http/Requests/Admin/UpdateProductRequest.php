@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ValidGtin;
 use App\Rules\ValidProductMediaFile;
 use App\Rules\ValidProductVideoUrl;
 use Illuminate\Foundation\Http\FormRequest;
@@ -62,6 +63,7 @@ class UpdateProductRequest extends FormRequest
             'description_en' => 'nullable|string',
             'price' => 'required|numeric',
             'sku' => 'nullable|string|max:255|unique:products,sku,' . $this->route('product'),
+            'gtin' => ['nullable', 'string', new ValidGtin()],
             'category_ids'   => 'required|array|min:1',
             'category_ids.*' => 'exists:categories,id',
             'brand_id' => 'required|exists:brands,id',

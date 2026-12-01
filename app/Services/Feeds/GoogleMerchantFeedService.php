@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductMedia;
 use App\Models\Setting;
+use App\Rules\ValidGtin;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -283,6 +284,9 @@ class GoogleMerchantFeedService
         $brandName = $this->stripAndNormalizeText($rawBrand);
         $brandName = $brandName !== '' ? $brandName : null;
 
+        $rawGtin = trim((string) $product->gtin);
+        $gtin = ($rawGtin !== '' && ValidGtin::isValid($rawGtin)) ? $rawGtin : null;
+
         $categoryChains = $this->resolveCategoryChains($product, $categoriesById);
         $productTypes = $this->formatProductTypes($categoryChains, $locale);
         $googleProductCategory = $this->resolveGoogleProductCategory($categoryChains);
@@ -302,8 +306,9 @@ class GoogleMerchantFeedService
                 'sale_price' => $salePrice,
                 'sale_price_effective_date' => $saleEffectiveDate,
                 'brand' => $brandName,
+                'gtin' => $gtin,
                 'condition' => 'new',
-                'identifier_exists' => 'no',
+                'identifier_exists' => $gtin !== null ? 'yes' : 'no',
                 'google_product_category' => $googleProductCategory,
                 'product_types' => $productTypes,
                 'shipping' => [
@@ -677,6 +682,10 @@ class GoogleMerchantFeedService
             $writer->writeElement('g:brand', $item['brand']);
         }
 
+        if ($item['gtin'] !== null) {
+            $writer->writeElement('g:gtin', $item['gtin']);
+        }
+
         $writer->writeElement('g:condition', $item['condition']);
         $writer->writeElement('g:identifier_exists', $item['identifier_exists']);
         $writer->writeElement('g:google_product_category', $item['google_product_category']);
@@ -726,6 +735,7 @@ class GoogleMerchantFeedService
             'sale_price',
             'sale_price_effective_date',
             'brand',
+            'gtin',
             'condition',
             'identifier_exists',
             'google_product_category',
@@ -774,6 +784,7 @@ class GoogleMerchantFeedService
             $item['sale_price'] ?? '',
             $item['sale_price_effective_date'] ?? '',
             $item['brand'] ?? '',
+            $item['gtin'] ?? '',
             $item['condition'],
             $item['identifier_exists'],
             $item['google_product_category'],

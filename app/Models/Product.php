@@ -23,6 +23,7 @@ class Product extends Model
         'image',
         'video_url',
         'sku',
+        'gtin',
         'discount',
         'discount_starts_at',
         'discount_ends_at',
