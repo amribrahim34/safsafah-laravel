@@ -48,6 +48,7 @@ class ProductResource extends JsonResource
             'isInWishlist' => $this->is_in_wishlist,
             "isRecommended" => $this->is_recommended ?? false,
             'ratingCount' => $this->rating_count,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

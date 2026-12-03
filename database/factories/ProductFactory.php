@@ -29,7 +29,7 @@ class ProductFactory extends Factory
             'name_ar'        => $nameAr,
             'name_en'        => $nameEn,
             'slug_ar'        => arabic_slug($nameAr),
-            'slug_en'        => Str::slug($nameEn),
+            'slug_en'        => clean_slug($nameEn),
             'description_ar' => $fakerAr->realText(200),
             'description_en' => $this->faker->paragraph(),
             'brand_id'       => Brand::factory(),

@@ -205,7 +205,7 @@ test('generates valid English and Arabic Google Merchant XML feeds with expected
         ->and((string) $gDiscounted->condition)->toBe('new')
         ->and((string) $gDiscounted->identifier_exists)->toBe('no')
         ->and(isset($gDiscounted->mpn))->toBeFalse()
-        ->and((string) $gDiscounted->google_product_category)->toBe('Health & Beauty > Personal Care > Cosmetics > Skin Care')
+        ->and((string) $gDiscounted->google_product_category)->toBe('Health & Beauty > Personal Care > Cosmetics > Skin Care > Facial Cleansers')
         ->and((string) $gDiscounted->product_type)->toBe('Skincare > Cleansing')
         ->and((string) $gDiscounted->ships_from_country)->toBe('EG')
         ->and((string) $gDiscounted->shipping->country)->toBe('EG')
@@ -773,4 +773,117 @@ test('strips emojis and excessive formatting and outputs localized skin concerns
             .'يعالج المسام الواسعة، التصبغات,'
             .'مناسب لـ البشرة الدهنية، البشرة المختلطة'
         );
+});
+
+test('outputs full 3-4 level product_type path and resolves deep google_product_category from admin hierarchy', function () {
+    $skincare = Category::factory()->create([
+        'name_en' => 'Skincare',
+        'name_ar' => 'العناية بالبشرة',
+        'slug' => 'skincare',
+    ]);
+
+    $cleansing = Category::factory()->create([
+        'name_en' => 'Cleansing',
+        'name_ar' => 'تنظيف',
+        'slug' => 'cleansing',
+        'parent_id' => $skincare->id,
+    ]);
+
+    $facialCleansers = Category::factory()->create([
+        'name_en' => 'Facial Cleansers',
+        'name_ar' => 'غسول الوجه',
+        'slug' => 'facial-cleansers',
+        'parent_id' => $cleansing->id,
+    ]);
+
+    $salicylicGelCleansers = Category::factory()->create([
+        'name_en' => 'Salicylic Gel Cleansers',
+        'name_ar' => 'غسول جل ساليسيليك',
+        'slug' => 'salicylic-gel-cleansers',
+        'parent_id' => $facialCleansers->id,
+    ]);
+
+    $sunProtection = Category::factory()->create([
+        'name_en' => 'Sun Protection',
+        'name_ar' => 'الحماية من الشمس',
+        'slug' => 'sun-protection',
+    ]);
+
+    $faceSunscreen = Category::factory()->create([
+        'name_en' => 'Face Sunscreen',
+        'name_ar' => 'واقي شمس للوجه',
+        'slug' => 'face-sunscreen',
+        'parent_id' => $sunProtection->id,
+    ]);
+
+    $tintedSpf = Category::factory()->create([
+        'name_en' => 'Tinted SPF 50 Fluid',
+        'name_ar' => 'سائل واقي شمس ملون SPF 50',
+        'slug' => 'tinted-spf-50-fluid',
+        'parent_id' => $faceSunscreen->id,
+    ]);
+
+    $cleanserProduct = Product::factory()->create([
+        'sku' => 'DEEP-CAT-1',
+        'name_en' => 'Deep 4-Level Cleanser',
+        'name_ar' => 'غسول بعمق 4 مستويات',
+        'slug_en' => 'deep-4-level-cleanser',
+        'slug_ar' => 'غسول-بعمق-4-مستويات',
+        'price' => 400.00,
+        'image' => 'products/deep-cleanser.jpg',
+    ]);
+    // Attached to both parent and leaf -> should keep full 4-level path only
+    $cleanserProduct->categories()->attach([$cleansing->id, $salicylicGelCleansers->id]);
+
+    $sunscreenProduct = Product::factory()->create([
+        'sku' => 'DEEP-CAT-2',
+        'name_en' => 'Deep 3-Level Sunscreen',
+        'name_ar' => 'واقي شمس بعمق 3 مستويات',
+        'slug_en' => 'deep-3-level-sunscreen',
+        'slug_ar' => 'واقي-شمس-بعمق-3-مستويات',
+        'price' => 650.00,
+        'image' => 'products/deep-sunscreen.jpg',
+    ]);
+    $sunscreenProduct->categories()->attach($tintedSpf->id);
+
+    $enXmlResponse = $this->get('/feeds/google-merchant/en.xml');
+    $enXmlResponse->assertOk();
+    $enXml = parseFeedXml($enXmlResponse->getContent());
+
+    $enItems = [];
+    foreach ($enXml->channel->item as $item) {
+        $g = $item->children('http://base.google.com/ns/1.0');
+        $enItems[(string) $g->id] = $g;
+    }
+
+    expect((string) $enItems['DEEP-CAT-1']->product_type)
+        ->toBe('Skincare > Cleansing > Facial Cleansers > Salicylic Gel Cleansers')
+        ->and((string) $enItems['DEEP-CAT-1']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Cosmetics > Skin Care > Facial Cleansers')
+        ->and((string) $enItems['DEEP-CAT-2']->product_type)
+        ->toBe('Sun Protection > Face Sunscreen > Tinted SPF 50 Fluid')
+        ->and((string) $enItems['DEEP-CAT-2']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Cosmetics > Skin Care > Sunscreen');
+
+    $arXmlResponse = $this->get('/feeds/google-merchant/ar.xml');
+    $arXmlResponse->assertOk();
+    $arXml = parseFeedXml($arXmlResponse->getContent());
+
+    $arItems = [];
+    foreach ($arXml->channel->item as $item) {
+        $g = $item->children('http://base.google.com/ns/1.0');
+        $arItems[(string) $g->id] = $g;
+    }
+
+    expect((string) $arItems['DEEP-CAT-1']->product_type)
+        ->toBe('العناية بالبشرة > تنظيف > غسول الوجه > غسول جل ساليسيليك')
+        ->and((string) $arItems['DEEP-CAT-2']->product_type)
+        ->toBe('الحماية من الشمس > واقي شمس للوجه > سائل واقي شمس ملون SPF 50');
+
+    // TSV also outputs full 4-level path
+    $enTsvResponse = $this->get('/feeds/google-merchant/en.xml?format=tsv');
+    $enTsvResponse->assertOk();
+    expect($enTsvResponse->getContent())
+        ->toContain('Skincare > Cleansing > Facial Cleansers > Salicylic Gel Cleansers')
+        ->toContain('Sun Protection > Face Sunscreen > Tinted SPF 50 Fluid');
 });

@@ -26,6 +26,7 @@ class BlogResource extends JsonResource
             'categories'       => BlogCategoryResource::collection($this->whenLoaded('blogCategories')),
             'createdAt'        => $this->created_at,
             'updatedAt'        => $this->updated_at,
+            'updated_at'       => $this->updated_at,
         ];
     }
 }

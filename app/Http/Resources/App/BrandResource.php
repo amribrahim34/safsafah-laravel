@@ -19,6 +19,7 @@ class BrandResource extends JsonResource
             'nameAr' => $this->name_ar,
             'nameEn' => $this->name_en,
             'logo' => $this->logo_url,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

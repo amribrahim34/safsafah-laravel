@@ -476,7 +476,7 @@ class GoogleMerchantFeedService
             while ($current !== null && ! isset($visited[$current->id])) {
                 $visited[$current->id] = true;
                 array_unshift($chain, $current);
-                $current = $current->parent_id ? $categoriesById->get($current->parent_id) : null;
+                $current = $current->parent_id ? $categoriesById->get((int) $current->parent_id) : null;
             }
 
             if ($chain !== []) {
@@ -534,7 +534,10 @@ class GoogleMerchantFeedService
         foreach ($chains as $chain) {
             $names = [];
             foreach ($chain as $category) {
-                $name = $this->stripAndNormalizeText($locale === 'ar' ? $category->name_ar : $category->name_en);
+                $rawName = $locale === 'ar'
+                    ? ($category->name_ar ?: $category->name_en)
+                    : ($category->name_en ?: $category->name_ar);
+                $name = $this->stripAndNormalizeText($rawName);
                 if ($name !== '') {
                     $names[] = $name;
                 }
@@ -552,7 +555,8 @@ class GoogleMerchantFeedService
     }
 
     /**
-     * Resolve the Google Product Taxonomy string from the product's category hierarchy.
+     * Resolve the Google Product Taxonomy string from the product's category hierarchy
+     * (walking from deepest admin category up to root).
      *
      * @param  array<int, array<int, Category>>  $chains
      */
@@ -562,23 +566,86 @@ class GoogleMerchantFeedService
             'feeds.google_merchant.google_product_category.default',
             'Health & Beauty > Personal Care > Cosmetics > Skin Care'
         );
-        $map = config('feeds.google_merchant.google_product_category.map', []);
+        $rawMap = config('feeds.google_merchant.google_product_category.map', []);
+        $map = [];
+        foreach ($rawMap as $key => $value) {
+            $normalizedKey = $this->normalizeTaxonomyKey((string) $key);
+            if ($normalizedKey !== '') {
+                $map[$normalizedKey] = (string) $value;
+            }
+        }
+        $keywords = config('feeds.google_merchant.google_product_category.keywords', []);
 
         foreach ($chains as $chain) {
-            foreach (array_reverse($chain) as $category) {
-                $slugKey = mb_strtolower(trim((string) $category->slug), 'UTF-8');
-                if ($slugKey !== '' && isset($map[$slugKey])) {
-                    return (string) $map[$slugKey];
+            $slugParts = [];
+            $enParts = [];
+            $arParts = [];
+            $prefixPaths = [];
+
+            foreach ($chain as $category) {
+                $slugKey = $this->normalizeTaxonomyKey((string) $category->slug);
+                $enKey = $this->normalizeTaxonomyKey((string) $category->name_en);
+                $arKey = $this->normalizeTaxonomyKey((string) $category->name_ar);
+
+                if ($slugKey !== '') {
+                    $slugParts[] = $slugKey;
+                }
+                if ($enKey !== '') {
+                    $enParts[] = $enKey;
+                }
+                if ($arKey !== '') {
+                    $arParts[] = $arKey;
                 }
 
-                $nameKey = mb_strtolower(trim((string) $category->name_en), 'UTF-8');
-                if ($nameKey !== '' && isset($map[$nameKey])) {
-                    return (string) $map[$nameKey];
+                $prefixPaths[] = [
+                    'category' => $category,
+                    'paths' => array_filter([
+                        $slugParts !== [] ? implode(' > ', $slugParts) : '',
+                        $enParts !== [] ? implode(' > ', $enParts) : '',
+                        $arParts !== [] ? implode(' > ', $arParts) : '',
+                    ]),
+                    'keys' => array_filter([$slugKey, $enKey, $arKey]),
+                ];
+            }
+
+            foreach (array_reverse($prefixPaths) as $node) {
+                foreach ($node['paths'] as $pathKey) {
+                    if (isset($map[$pathKey])) {
+                        return $map[$pathKey];
+                    }
+                }
+
+                foreach ($node['keys'] as $key) {
+                    if (isset($map[$key])) {
+                        return $map[$key];
+                    }
+                }
+
+                foreach ($keywords as $keyword => $taxonomy) {
+                    $needle = $this->normalizeTaxonomyKey((string) $keyword);
+                    if ($needle === '') {
+                        continue;
+                    }
+
+                    foreach ($node['keys'] as $haystack) {
+                        $normalizedHaystack = str_replace('-', ' ', $haystack);
+                        if (str_contains($haystack, $needle) || str_contains($normalizedHaystack, $needle)) {
+                            return (string) $taxonomy;
+                        }
+                    }
                 }
             }
         }
 
         return $default;
+    }
+
+    private function normalizeTaxonomyKey(string $value): string
+    {
+        $normalized = preg_replace('/\s*>\s*/u', ' > ', trim($value)) ?? trim($value);
+        $normalized = preg_replace('/\s+/u', ' ', $normalized) ?? $normalized;
+
+        return mb_strtolower($normalized, 'UTF-8');
     }
 
     private function cleanTitle(?string $value): string

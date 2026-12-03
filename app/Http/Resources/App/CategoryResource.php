@@ -20,6 +20,7 @@ class CategoryResource extends JsonResource
             'nameEn' => $this->name_en,
             'image' => $this->image_url,
             'children' => CategoryResource::collection($this->whenLoaded('children')),
+            'updated_at' => $this->updated_at,
         ];
     }
 }

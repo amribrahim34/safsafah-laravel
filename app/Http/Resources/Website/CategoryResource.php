@@ -28,6 +28,7 @@ class CategoryResource extends JsonResource
             'image' => $this->image_url,
             'productsCount' => (int) ($this->products_count ?? $this->products()->count()),
             'children' => CategoryResource::collection($this->whenLoaded('children')),
+            'updated_at' => $this->updated_at,
         ];
     }
 }

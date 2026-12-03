@@ -26,7 +26,12 @@ class BlogCategoryService
 
     public function create($data)
     {
-        $data['slug'] = arabic_slug($data['name_ar']);
+        $data['slug'] = unique_localized_slug(
+            'blog_categories',
+            $data['name_en'] ?? null,
+            $data['name_ar'] ?? null,
+            default: 'category'
+        );
 
         return BlogCategory::create($data);
     }
@@ -35,8 +40,14 @@ class BlogCategoryService
     {
         $category = BlogCategory::findOrFail($id);
 
-        if (isset($data['name_ar'])) {
-            $data['slug'] = arabic_slug($data['name_ar']);
+        if (isset($data['name_ar']) || isset($data['name_en'])) {
+            $data['slug'] = unique_localized_slug(
+                'blog_categories',
+                $data['name_en'] ?? $category->name_en,
+                $data['name_ar'] ?? $category->name_ar,
+                $category->id,
+                default: 'category'
+            );
         }
 
         $category->update($data);

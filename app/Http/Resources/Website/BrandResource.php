@@ -27,6 +27,7 @@ class BrandResource extends JsonResource
             'metaDescriptionEn' => $this->meta_description_en,
             'logo' => $this->logo_url,
             'productsCount' => (int) ($this->products_count ?? $this->products()->count()),
+            'updated_at' => $this->updated_at,
         ];
     }
 }

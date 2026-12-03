@@ -35,8 +35,8 @@ class ProductService
         $uploadedImage = ($data['image'] ?? null) instanceof UploadedFile ? $data['image'] : null;
         unset($data['image']);
 
-        $data['slug_ar'] = arabic_slug($data['name_ar']);
-        $data['slug_en'] = Str::slug($data['name_en']);
+        $data['slug_ar'] = unique_arabic_slug('products', $data['name_ar']);
+        $data['slug_en'] = unique_slug('products', $data['name_en'], null, 'slug_en');
 
         $product = DB::transaction(function () use ($data, $uploadedImage): Product {
             $product = Product::create($data);
@@ -58,8 +58,12 @@ class ProductService
         $uploadedImage = ($data['image'] ?? null) instanceof UploadedFile ? $data['image'] : null;
         unset($data['image']);
 
-        isset($data['name_ar']) ? $data['slug_ar'] = arabic_slug($data['name_ar']) : null;
-        isset($data['name_en']) ? $data['slug_en'] = Str::slug($data['name_en']) : null;
+        if (isset($data['name_ar'])) {
+            $data['slug_ar'] = unique_arabic_slug('products', $data['name_ar'], (int) $id);
+        }
+        if (isset($data['name_en'])) {
+            $data['slug_en'] = unique_slug('products', $data['name_en'], (int) $id, 'slug_en');
+        }
 
         $product = DB::transaction(function () use ($id, $data, $uploadedImage): Product {
             $product = Product::findOrFail($id);
