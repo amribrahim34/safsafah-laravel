@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Website\ActiveIngredientController;
 use App\Http\Controllers\Website\AuthController;
 use App\Http\Controllers\Website\BeautyProfileController;
 use App\Http\Controllers\Website\BeautyQuestionnaireController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Website\ProductController;
 use App\Http\Controllers\Website\ProfileController;
 use App\Http\Controllers\Website\ReviewController;
 use App\Http\Controllers\Website\SettingController;
+use App\Http\Controllers\Website\SkinConcernController;
 use App\Http\Controllers\Website\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +36,12 @@ Route::get('categories/{slug}', [CategoryController::class, 'show']);
 
 Route::get('brands', [BrandController::class, 'index']);
 Route::get('brands/{slug}', [BrandController::class, 'show']);
+
+Route::get('active-ingredients', [ActiveIngredientController::class, 'index']);
+Route::get('active-ingredients/{slug}', [ActiveIngredientController::class, 'show']);
+
+Route::get('skin-concerns', [SkinConcernController::class, 'index']);
+Route::get('skin-concerns/{slug}', [SkinConcernController::class, 'show']);
 
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product}', [ProductController::class, 'show']);

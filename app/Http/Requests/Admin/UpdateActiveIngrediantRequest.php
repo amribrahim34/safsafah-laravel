@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\ValidatesSeoLandingFields;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateActiveIngrediantRequest extends FormRequest
 {
+    use ValidatesSeoLandingFields;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -21,9 +24,8 @@ class UpdateActiveIngrediantRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'required|string|max:255',
-        ];
+        $id = $this->route('active_ingredient');
+
+        return $this->seoLandingRules('active_ingredients', is_numeric($id) ? (int) $id : null, true);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\Product;
+use App\Services\Cache\SeoLandingCache;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -50,6 +51,8 @@ class ProductService
             return $product->refresh();
         });
 
+        SeoLandingCache::bump();
+
         return $product->load(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media']);
     }
 
@@ -80,6 +83,8 @@ class ProductService
             return $product->fresh();
         });
 
+        SeoLandingCache::bump();
+
         return $product->load(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media']);
     }
 
@@ -90,6 +95,7 @@ class ProductService
 
         $deleted = $product->delete();
         $this->productMediaService->deleteLocalFiles($pathsToDelete);
+        SeoLandingCache::bump();
 
         return $deleted;
     }

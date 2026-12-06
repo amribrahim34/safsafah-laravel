@@ -2,34 +2,44 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSeoLandingPage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class SkinConcern extends Model
 {
     use HasFactory;
+    use HasSeoLandingPage;
+
     protected $fillable = [
         'name_ar',
         'name_en',
+        'description_ar',
+        'description_en',
+        'slug_en',
+        'slug_ar',
+        'seo_title_en',
+        'seo_title_ar',
+        'meta_description_en',
+        'meta_description_ar',
+        'hero_intro_en',
+        'hero_intro_ar',
+        'how_it_works_en',
+        'how_it_works_ar',
+        'usage_tips_en',
+        'usage_tips_ar',
+        'pairs_well_with',
+        'avoid_mixing_with',
+        'featured_products',
+        'routine_steps',
+        'faqs_en',
+        'faqs_ar',
+        'is_active',
     ];
 
-    public function scopeSearch($query, $search)
-    {
-        return $query->when($search, function ($q) use ($search) {
-            $q->where(function ($q) use ($search) {
-                $q->where('name_ar', 'like', "%{$search}%")
-                  ->orWhere('name_en', 'like', "%{$search}%");
-            });
-        });
-    }
-
-    public function products()
+    public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'product_skin_concerns');
-    }
-
-    public function scopeHasProducts($query)
-    {
-        return $query->whereHas('products');
     }
 }

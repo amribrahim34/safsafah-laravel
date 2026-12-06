@@ -2,11 +2,14 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Http\Resources\Admin\Concerns\FormatsAdminSeoLandingResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ActiveIngrediantResource extends JsonResource
 {
+    use FormatsAdminSeoLandingResource;
+
     /**
      * Transform the resource into an array.
      *
@@ -14,10 +17,6 @@ class ActiveIngrediantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
-            'id' => $this->id,
-            'name_ar' => $this->name_ar,
-            'name_en' => $this->name_en,
-        ];
+        return $this->formatAdminSeoLandingFields();
     }
 }

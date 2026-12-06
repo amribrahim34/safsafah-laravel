@@ -18,6 +18,11 @@ class ActiveIngredientResource extends JsonResource
             'id' => $this->id,
             'nameAr' => $this->name_ar,
             'nameEn' => $this->name_en,
+            'slugAr' => $this->slug_ar,
+            'slugEn' => $this->slug_en,
+            'productsCount' => (int) ($this->products_count ?? $this->products()->count()),
+            'isIndexable' => $this->is_indexable,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

@@ -3,41 +3,47 @@
 namespace App\Services\Admin;
 
 use App\Models\SkinConcern;
+use App\Services\Admin\Concerns\ManagesSeoLandingResource;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class SkinConcernService
 {
-    public function getAllSkinConcernsPagenated($search = null)
-    {
-        return SkinConcern::query()
-            ->search($search)
-            ->paginate(10);
+    use ManagesSeoLandingResource;
+
+    public function getAllSkinConcernsPagenated(
+        ?string $search = null,
+        ?bool $isActive = null,
+        int $perPage = 10
+    ): LengthAwarePaginator {
+        return $this->getPaginatedResources(SkinConcern::class, $search, $isActive, $perPage);
     }
 
-    public function getAllSkinConcernsForSelect()
+    public function getAllSkinConcernsForSelect(): Collection
     {
-       return SkinConcern::all();
+        return $this->getResourcesForSelect(SkinConcern::class);
     }
 
-    public function createSkinConcern($data)
+    public function createSkinConcern(array $data): SkinConcern
     {
-        return SkinConcern::create($data);
+        /** @var SkinConcern */
+        return $this->createLandingResource(SkinConcern::class, $data);
     }
 
-    public function getSkinConcernById($id)
+    public function getSkinConcernById(int|string $id): SkinConcern
     {
-        return SkinConcern::findOrFail($id);
+        /** @var SkinConcern */
+        return $this->findResourceById(SkinConcern::class, $id);
     }
 
-    public function updateSkinConcern($id, $data)
+    public function updateSkinConcern(int|string $id, array $data): SkinConcern
     {
-        $skinConcern = SkinConcern::findOrFail($id);
-        $skinConcern->update($data);
-        return $skinConcern;
+        /** @var SkinConcern */
+        return $this->updateLandingResource(SkinConcern::class, $id, $data);
     }
 
-    public function deleteSkinConcern($id)
+    public function deleteSkinConcern(int|string $id): ?bool
     {
-        $skinConcern = SkinConcern::findOrFail($id);
-        return $skinConcern->delete();
+        return $this->deleteLandingResource(SkinConcern::class, $id);
     }
 }

@@ -40,17 +40,35 @@ class FilterService
 
     public function getSkinConcerns()
     {
-        $skinConcerns = SkinConcern::select('id', 'name_ar', 'name_en')
-        ->hasProducts()
-        ->get();
-        return $skinConcerns;
+        return SkinConcern::select([
+            'id',
+            'name_ar',
+            'name_en',
+            'slug_ar',
+            'slug_en',
+            'hero_intro_ar',
+            'hero_intro_en',
+            'is_active',
+        ])
+            ->withCount('products')
+            ->hasProducts()
+            ->get();
     }
 
     public function getActiveIngredients()
     {
-        $activeIngredients = ActiveIngredient::select('id', 'name_ar', 'name_en')
-        ->hasProducts()
-        ->get();
-        return $activeIngredients;
+        return ActiveIngredient::select([
+            'id',
+            'name_ar',
+            'name_en',
+            'slug_ar',
+            'slug_en',
+            'hero_intro_ar',
+            'hero_intro_en',
+            'is_active',
+        ])
+            ->withCount('products')
+            ->hasProducts()
+            ->get();
     }
 }

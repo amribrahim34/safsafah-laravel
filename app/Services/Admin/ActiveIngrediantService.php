@@ -3,41 +3,47 @@
 namespace App\Services\Admin;
 
 use App\Models\ActiveIngredient;
+use App\Services\Admin\Concerns\ManagesSeoLandingResource;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class ActiveIngrediantService
 {
-    public function getAllActiveIngredientsPagenated($search = null)
-    {
-        return ActiveIngredient::query()
-            ->search($search)
-            ->paginate(10);
+    use ManagesSeoLandingResource;
+
+    public function getAllActiveIngredientsPagenated(
+        ?string $search = null,
+        ?bool $isActive = null,
+        int $perPage = 10
+    ): LengthAwarePaginator {
+        return $this->getPaginatedResources(ActiveIngredient::class, $search, $isActive, $perPage);
     }
 
-    public function getAllActiveIngredientsForSelect()
+    public function getAllActiveIngredientsForSelect(): Collection
     {
-        return ActiveIngredient::all();
+        return $this->getResourcesForSelect(ActiveIngredient::class);
     }
 
-    public function createActiveIngredient($data)
+    public function createActiveIngredient(array $data): ActiveIngredient
     {
-        return ActiveIngredient::create($data);
+        /** @var ActiveIngredient */
+        return $this->createLandingResource(ActiveIngredient::class, $data);
     }
 
-    public function updateActiveIngredient($id, $data)
+    public function updateActiveIngredient(int|string $id, array $data): ActiveIngredient
     {
-        $activeIngredient = ActiveIngredient::findOrFail($id);
-        $activeIngredient->update($data);
-        return $activeIngredient;
+        /** @var ActiveIngredient */
+        return $this->updateLandingResource(ActiveIngredient::class, $id, $data);
     }
 
-    public function deleteActiveIngredient($id)
+    public function deleteActiveIngredient(int|string $id): ?bool
     {
-        $activeIngredient = ActiveIngredient::findOrFail($id);
-        return $activeIngredient->delete();
+        return $this->deleteLandingResource(ActiveIngredient::class, $id);
     }
 
-    public function getActiveIngredientById($id)
+    public function getActiveIngredientById(int|string $id): ActiveIngredient
     {
-        return ActiveIngredient::findOrFail($id);
+        /** @var ActiveIngredient */
+        return $this->findResourceById(ActiveIngredient::class, $id);
     }
 }

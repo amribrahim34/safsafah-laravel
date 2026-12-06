@@ -16,9 +16,16 @@ class ActiveIngredientFactory extends Factory
      */
     public function definition(): array
     {
+        $suffix = fake()->unique()->numberBetween(1, 999999);
+        $nameEn = fake()->words(2, true);
+        $nameAr = 'مكون-'.$suffix;
+
         return [
-            'name_ar' => fake()->word(),
-            'name_en' => fake()->word(),
+            'name_ar' => $nameAr,
+            'name_en' => $nameEn,
+            'slug_en' => clean_slug($nameEn.'-'.$suffix),
+            'slug_ar' => arabic_slug($nameAr),
+            'is_active' => true,
         ];
     }
 }

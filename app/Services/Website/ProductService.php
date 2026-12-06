@@ -15,8 +15,8 @@ class ProductService
             'brand' => fn ($q) => $q->withCount('products'),
             'categories' => fn ($q) => $q->withCount('products'),
             'skinTypes',
-            'activeIngredients',
-            'skinConcerns',
+            'activeIngredients' => fn ($q) => $q->withCount('products'),
+            'skinConcerns' => fn ($q) => $q->withCount('products'),
             'media',
         ];
     }
