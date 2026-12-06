@@ -887,3 +887,104 @@ test('outputs full 3-4 level product_type path and resolves deep google_product_
         ->toContain('Skincare > Cleansing > Facial Cleansers > Salicylic Gel Cleansers')
         ->toContain('Sun Protection > Face Sunscreen > Tinted SPF 50 Fluid');
 });
+
+test('resolves renamed bath-body and shaving-grooming categories and avoids invalid scrubs taxonomy', function () {
+    $map = config('feeds.google_merchant.google_product_category.map', []);
+    $keywords = config('feeds.google_merchant.google_product_category.keywords', []);
+
+    foreach (array_merge(array_values($map), array_values($keywords)) as $taxonomy) {
+        expect($taxonomy)->not->toContain('Body Scrubs & Exfoliants');
+    }
+
+    $bathBody = Category::factory()->create([
+        'name_en' => 'Bath & Body',
+        'name_ar' => 'الاستحمام والعناية بالجسم',
+        'slug' => 'bath-body',
+    ]);
+
+    $bathScrubs = Category::factory()->create([
+        'name_en' => 'Body Scrubs',
+        'name_ar' => 'مقشرات',
+        'slug' => 'scrubs',
+        'parent_id' => $bathBody->id,
+    ]);
+
+    $bathMoisturizers = Category::factory()->create([
+        'name_en' => 'Moisturizers',
+        'name_ar' => 'مرطبات الجسم',
+        'slug' => 'moisturizers',
+        'parent_id' => $bathBody->id,
+    ]);
+
+    $shavingGrooming = Category::factory()->create([
+        'name_en' => 'Shaving & Grooming',
+        'name_ar' => 'الحلاقة والعناية الشخصية',
+        'slug' => 'shaving-grooming',
+    ]);
+
+    $razors = Category::factory()->create([
+        'name_en' => 'Razors & Razor Blades',
+        'name_ar' => 'ماكينات وشفرات الحلاقة',
+        'slug' => 'razors-razor-blades',
+        'parent_id' => $shavingGrooming->id,
+    ]);
+
+    $shavingCream = Category::factory()->create([
+        'name_en' => 'Shaving Cream',
+        'name_ar' => 'كريم الحلاقة',
+        'slug' => 'shaving-cream',
+        'parent_id' => $shavingGrooming->id,
+    ]);
+
+    $shavingOther = Category::factory()->create([
+        'name_en' => 'Shaving Accessories',
+        'name_ar' => 'مستلزمات الحلاقة',
+        'slug' => 'shaving-accessories',
+        'parent_id' => $shavingGrooming->id,
+    ]);
+
+    $cases = [
+        'BATH-BODY-1' => $bathBody->id,
+        'SCRUB-1' => $bathScrubs->id,
+        'BATH-MOIST-1' => $bathMoisturizers->id,
+        'RAZOR-1' => $razors->id,
+        'SHAVE-CREAM-1' => $shavingCream->id,
+        'SHAVE-OTHER-1' => $shavingOther->id,
+    ];
+
+    foreach ($cases as $sku => $categoryId) {
+        $product = Product::factory()->create([
+            'sku' => $sku,
+            'name_en' => $sku.' Product',
+            'name_ar' => $sku.' منتج',
+            'slug_en' => strtolower($sku).'-product',
+            'slug_ar' => strtolower($sku).'-منتج',
+            'price' => 300.00,
+            'image' => 'products/'.strtolower($sku).'.jpg',
+        ]);
+        $product->categories()->attach($categoryId);
+    }
+
+    $enXmlResponse = $this->get('/feeds/google-merchant/en.xml');
+    $enXmlResponse->assertOk();
+    $enXml = parseFeedXml($enXmlResponse->getContent());
+
+    $enItems = [];
+    foreach ($enXml->channel->item as $item) {
+        $g = $item->children('http://base.google.com/ns/1.0');
+        $enItems[(string) $g->id] = $g;
+    }
+
+    expect((string) $enItems['BATH-BODY-1']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Cosmetics > Bath & Body')
+        ->and((string) $enItems['SCRUB-1']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Cosmetics > Bath & Body')
+        ->and((string) $enItems['BATH-MOIST-1']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Cosmetics > Skin Care > Lotion & Moisturizer')
+        ->and((string) $enItems['RAZOR-1']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Shaving & Grooming > Razors & Razor Blades')
+        ->and((string) $enItems['SHAVE-CREAM-1']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Shaving & Grooming > Shaving Cream')
+        ->and((string) $enItems['SHAVE-OTHER-1']->google_product_category)
+        ->toBe('Health & Beauty > Personal Care > Shaving & Grooming');
+});
