@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Website\Order;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreOrderRequest extends FormRequest
 {
@@ -22,8 +23,15 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'addressId' => [
+                'nullable',
+                'integer',
+                Rule::exists('addresses', 'id')->where(
+                    fn ($query) => $query->where('user_id', $this->user()?->id)
+                ),
+            ],
             'customerName' => 'required|string|max:255',
-            'customerAddress' => 'required|string',
+            'customerAddress' => 'required_without:addressId|nullable|string',
             'customerMobile' => 'required|string|max:20',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',

@@ -33,15 +33,8 @@ class OrderService
             // 2. Calculate totals (validates promo code if present)
             $totals = $this->calculationService->calculate($cart->items, $cart->promoCode);
 
-            // 3. Create Address
-            $address = Address::create([
-                'user_id' => $user->id,
-                'name' => $data['customerName'],
-                'details' => $data['customerAddress'],
-                'latitude' => $data['latitude'] ?? null,
-                'longitude' => $data['longitude'] ?? null,
-                'notes' => $data['deliveryNotes'] ?? null,
-            ]);
+            // 3. Resolve saved address or create a new Address
+            $address = $this->resolveOrderAddress($user, $data);
 
             // 4. Create Order
             $order = Order::create([
@@ -90,6 +83,33 @@ class OrderService
         });
         OrderCreated::dispatch($order);
         return $order;
+    }
+
+    /**
+     * Resolve an existing saved address belonging to the user or create a new one.
+     */
+    private function resolveOrderAddress($user, array $data): Address
+    {
+        if (!empty($data['addressId'])) {
+            $address = Address::where('id', $data['addressId'])
+                ->where('user_id', $user->id)
+                ->first();
+
+            if (!$address) {
+                throw new Exception(__('messages.address_not_found'));
+            }
+
+            return $address;
+        }
+
+        return Address::create([
+            'user_id' => $user->id,
+            'name' => $data['customerName'],
+            'details' => $data['customerAddress'],
+            'latitude' => $data['latitude'] ?? null,
+            'longitude' => $data['longitude'] ?? null,
+            'notes' => $data['deliveryNotes'] ?? null,
+        ]);
     }
 
     public function getOrderById(int $id, int $userId): Order
