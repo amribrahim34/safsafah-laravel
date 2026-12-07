@@ -7,7 +7,10 @@ use App\Services\Admin\PromoCodeService;
 use App\Http\Requests\Admin\GetPromoCodesRequest;
 use App\Http\Requests\Admin\StorePromoCodeRequest;
 use App\Http\Requests\Admin\UpdatePromoCodeRequest;
+use App\Http\Resources\Admin\OrderResource;
 use App\Http\Resources\Admin\PromoCodeResource;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class PromoCodeController extends Controller
 {
@@ -40,6 +43,19 @@ class PromoCodeController extends Controller
     {
         $promoCode = $this->service->getPromoCodeById($id);
         return new PromoCodeResource($promoCode);
+    }
+
+    /**
+     * Display paginated orders that used the specified promo code and their total sum.
+     */
+    public function orders(Request $request, string $id): AnonymousResourceCollection
+    {
+        $perPage = max(1, min((int) $request->input('per_page', 15), 100));
+        $result = $this->service->getPromoCodeOrders($id, $perPage);
+
+        return OrderResource::collection($result['orders'])->additional([
+            'orders_total_sum' => $result['total_sum'],
+        ]);
     }
 
     /**

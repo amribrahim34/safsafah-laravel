@@ -48,6 +48,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::apiResource('blog-categories', BlogCategoryController::class);
         Route::apiResource('active-ingredients', ActiveIngrediantController::class);
         Route::apiResource('categories', CategoryController::class);
+        Route::get('promo-codes/{promoCode}/orders', [PromoCodeController::class, 'orders']);
         Route::apiResource('promo-codes', PromoCodeController::class);
         Route::apiResource('products', ProductController::class);
         Route::post('products/{product}/media', [ProductMediaController::class, 'store']);

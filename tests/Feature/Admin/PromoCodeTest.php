@@ -2,6 +2,8 @@
 
 use App\Models\PromoCode;
 use App\Models\Admin;
+use App\Models\Order;
+use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -86,4 +88,44 @@ test('can delete promo code', function () {
     $response->assertStatus(204);
 
     $this->assertDatabaseMissing('promo_codes', ['id' => $promoCode->id]);
+});
+
+test('can list promo code orders with customer name and total sum across all pages', function () {
+    $admin = Admin::factory()->create();
+    $promoCode = PromoCode::factory()->create();
+    $otherPromoCode = PromoCode::factory()->create();
+    $customer = User::factory()->create(['name' => 'Sara Ahmed']);
+
+    Order::factory()->create([
+        'user_id' => $customer->id,
+        'promo_code_id' => $promoCode->id,
+        'status' => 'COMPLETED',
+        'total' => 150.50,
+    ]);
+    Order::factory()->create([
+        'user_id' => $customer->id,
+        'promo_code_id' => $promoCode->id,
+        'status' => 'PENDING',
+        'total' => 249.50,
+    ]);
+    Order::factory()->create([
+        'user_id' => $customer->id,
+        'promo_code_id' => $otherPromoCode->id,
+        'status' => 'COMPLETED',
+        'total' => 999.00,
+    ]);
+
+    Sanctum::actingAs($admin, ['*']);
+
+    $showResponse = $this->getJson("/api/admin/promo-codes/{$promoCode->id}");
+    $showResponse->assertStatus(200)
+        ->assertJsonPath('data.orders_count', 2)
+        ->assertJsonPath('data.orders_total_sum', 400);
+
+    $ordersResponse = $this->getJson("/api/admin/promo-codes/{$promoCode->id}/orders?per_page=1&page=1");
+    $ordersResponse->assertStatus(200)
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('orders_total_sum', 400)
+        ->assertJsonPath('meta.total', 2)
+        ->assertJsonPath('data.0.user.name', 'Sara Ahmed');
 });
