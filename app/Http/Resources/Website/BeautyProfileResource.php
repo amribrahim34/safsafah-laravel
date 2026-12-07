@@ -17,7 +17,7 @@ class BeautyProfileResource extends JsonResource
         return [
             'id' => $this->id,
             'userId' => $this->user_id,
-            'skinType' => new SkinTypeResource($this->skinType), // Can wrap in a resource if needed
+            'skinType' => $this->skinType ? new SkinTypeResource($this->skinType) : null, // Can wrap in a resource if needed
             'skinConcerns' => SkinConcernResource::collection($this->skinConcerns), // Assuming relationship exists
             'allergies' => $this->allergies,
             'preferredIngredients' => ActiveIngredientResource::collection($this->preferredIngredients), // Assuming relationship exists

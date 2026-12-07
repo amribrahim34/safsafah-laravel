@@ -19,13 +19,18 @@ class BeautyProfileController extends Controller
 
     public function store(StoreBeautyProfileRequest $request)
     {
-        $profile = $this->beautyProfileService->storeProfile($request->validated());
+        $profile = $this->beautyProfileService->storeProfile($request->validated(), $request->user());
         return new BeautyProfileResource($profile);
     }
     
-    public function show()
+    public function show(Request $request)
     {
-        $profile = $this->beautyProfileService->getProfile();
+        $profile = $this->beautyProfileService->getProfile($request->user());
+
+        if (! $profile) {
+            return response()->json(['data' => null]);
+        }
+
         return new BeautyProfileResource($profile);
     }
 }

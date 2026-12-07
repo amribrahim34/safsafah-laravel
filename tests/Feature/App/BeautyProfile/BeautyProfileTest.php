@@ -32,3 +32,12 @@ test('user can store beauty profile', function () {
             ]
         ]);
 });
+
+test('user without beauty profile gets null data instead of 500 error on app endpoint', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->getJson('/api/app/beauty-profile');
+
+    $response->assertOk()
+        ->assertExactJson(['data' => null]);
+});
