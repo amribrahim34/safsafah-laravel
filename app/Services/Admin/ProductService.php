@@ -61,16 +61,25 @@ class ProductService
         $uploadedImage = ($data['image'] ?? null) instanceof UploadedFile ? $data['image'] : null;
         unset($data['image']);
 
-        if (isset($data['name_ar'])) {
-            $data['slug_ar'] = unique_arabic_slug('products', $data['name_ar'], (int) $id);
-        }
-        if (isset($data['name_en'])) {
-            $data['slug_en'] = unique_slug('products', $data['name_en'], (int) $id, 'slug_en');
-        }
+        // A published URL is a ranking asset: editing a name must not move it. The URL is only
+        // rebuilt on an explicit request (regenerate_slug) or when the product has none yet.
+        $regenerateSlug = filter_var($data['regenerate_slug'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        unset($data['regenerate_slug']);
 
-        $product = DB::transaction(function () use ($id, $data, $uploadedImage): Product {
+        $product = DB::transaction(function () use ($id, $data, $uploadedImage, $regenerateSlug): Product {
             $product = Product::findOrFail($id);
 
+            $nameAr = $data['name_ar'] ?? $product->name_ar;
+            $nameEn = $data['name_en'] ?? $product->name_en;
+
+            if ($regenerateSlug || empty($product->slug_ar)) {
+                $data['slug_ar'] = unique_arabic_slug('products', $nameAr, (int) $id);
+            }
+            if ($regenerateSlug || empty($product->slug_en)) {
+                $data['slug_en'] = unique_slug('products', $nameEn, (int) $id, 'slug_en');
+            }
+
+            // Old slugs are saved to slug_redirects by the model, so they keep redirecting.
             $product->update($data);
 
             $this->syncRelations($product, $data);

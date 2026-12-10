@@ -67,6 +67,8 @@ class UpdateProductRequest extends FormRequest
             'category_ids'   => 'required|array|min:1',
             'category_ids.*' => 'exists:categories,id',
             'brand_id' => 'required|exists:brands,id',
+            // Rebuild the URL from the current names. Omitted = the URL stays as it is.
+            'regenerate_slug' => 'sometimes|boolean',
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120', new ValidProductMediaFile(allowVideo: false)],
             'video_url' => ['nullable', 'string', 'max:2000', 'url:http,https', new ValidProductVideoUrl()],
             'active_ingredients' => 'nullable|array',
