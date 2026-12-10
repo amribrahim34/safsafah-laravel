@@ -37,9 +37,12 @@ return [
             'service' => 'Standard',
             'fee' => (float) env('FEEDS_SHIPPING_FEE', 50.00),
             'free_threshold' => (float) env('FEEDS_FREE_SHIPPING_THRESHOLD', 2000.00),
-            'min_handling_time' => (int) env('FEEDS_MIN_HANDLING_TIME', 0),
-            'max_handling_time' => (int) env('FEEDS_MAX_HANDLING_TIME', 1),
-            'min_transit_time' => (int) env('FEEDS_MIN_TRANSIT_TIME', 1),
+            // Orders are placed with the supplier after the customer orders, so handling is not
+            // same-day. 1-2 days handling + 2-5 days transit = the 3-7 days promised on the site.
+            // Keep in sync with lib/shipping-times.ts in the frontend.
+            'min_handling_time' => (int) env('FEEDS_MIN_HANDLING_TIME', 1),
+            'max_handling_time' => (int) env('FEEDS_MAX_HANDLING_TIME', 2),
+            'min_transit_time' => (int) env('FEEDS_MIN_TRANSIT_TIME', 2),
             'max_transit_time' => (int) env('FEEDS_MAX_TRANSIT_TIME', 5),
         ],
 

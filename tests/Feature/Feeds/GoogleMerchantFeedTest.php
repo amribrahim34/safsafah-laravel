@@ -211,9 +211,9 @@ test('generates valid English and Arabic Google Merchant XML feeds with expected
         ->and((string) $gDiscounted->shipping->country)->toBe('EG')
         ->and((string) $gDiscounted->shipping->service)->toBe('Standard')
         ->and((string) $gDiscounted->shipping->price)->toBe('50.00 EGP')
-        ->and((string) $gDiscounted->shipping->min_handling_time)->toBe('0')
-        ->and((string) $gDiscounted->shipping->max_handling_time)->toBe('1')
-        ->and((string) $gDiscounted->shipping->min_transit_time)->toBe('1')
+        ->and((string) $gDiscounted->shipping->min_handling_time)->toBe('1')
+        ->and((string) $gDiscounted->shipping->max_handling_time)->toBe('2')
+        ->and((string) $gDiscounted->shipping->min_transit_time)->toBe('2')
         ->and((string) $gDiscounted->shipping->max_transit_time)->toBe('5');
 
     // Assertions on product without brand, 1999.99 shipping boundary, empty description fallback, all-caps title normalization
@@ -377,7 +377,7 @@ test('supports optional TSV format and rejects unsupported locales or formats', 
         ->and($lines[0])->toContain("id\ttitle\tdescription\tlink")
         ->and($lines[0])->toContain('shipping(country:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)')
         ->and($lines[1])->toContain("TSV-1\tTSV Cleanser")
-        ->and($lines[1])->toContain('EG:Standard:50.00 EGP:0:1:1:5');
+        ->and($lines[1])->toContain('EG:Standard:50.00 EGP:1:2:2:5');
 
     $this->get('/feeds/google-merchant/fr.xml')->assertNotFound();
     $this->get('/feeds/google-merchant/en.xml?format=json')->assertStatus(400);
@@ -987,4 +987,13 @@ test('resolves renamed bath-body and shaving-grooming categories and avoids inva
         ->toBe('Health & Beauty > Personal Care > Shaving & Grooming > Shaving Cream')
         ->and((string) $enItems['SHAVE-OTHER-1']->google_product_category)
         ->toBe('Health & Beauty > Personal Care > Shaving & Grooming');
+});
+
+
+test('feed shipping times add up to the 3-7 days promised on the site', function () {
+    $shipping = config('feeds.google_merchant.shipping');
+
+    expect($shipping['min_handling_time'] + $shipping['min_transit_time'])->toBe(3)
+        ->and($shipping['max_handling_time'] + $shipping['max_transit_time'])->toBe(7)
+        ->and($shipping['min_handling_time'])->toBeGreaterThanOrEqual(1); // dropshipping: never same-day
 });
