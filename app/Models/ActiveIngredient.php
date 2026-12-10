@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Models\Concerns\HasSeoLandingPage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\TracksSlugHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class ActiveIngredient extends Model
 {
     use HasFactory;
+    use TracksSlugHistory;
     use HasSeoLandingPage;
 
     protected $fillable = [
@@ -39,5 +41,10 @@ class ActiveIngredient extends Model
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'product_active_ingredients');
+    }
+
+    protected function slugHistoryColumns(): array
+    {
+        return ['slug_en' => 'en', 'slug_ar' => 'ar'];
     }
 }

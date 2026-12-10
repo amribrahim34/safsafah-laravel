@@ -7,8 +7,10 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SkinConcern;
 use App\Services\Cache\SeoLandingCache;
+use App\Services\Slug\SlugRedirectService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -87,7 +89,15 @@ class SeoLandingService
                 ->active()
                 ->bySlug($slug)
                 ->withCount('products')
-                ->firstOrFail();
+                ->first();
+        }
+
+        if (! $entity && ($id = app(SlugRedirectService::class)->resolveId((new $modelClass)->getTable(), $slug))) {
+            $entity = $modelClass::query()->active()->withCount('products')->find($id);
+        }
+
+        if (! $entity) {
+            throw (new ModelNotFoundException())->setModel($modelClass, [$slug]);
         }
 
         $hydrated = $this->hydrateLandingRelations($entity);

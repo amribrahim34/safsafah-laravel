@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\TracksSlugHistory;
 use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
     use HasFactory;
+    use TracksSlugHistory;
 
     protected $fillable = [
         'name_ar',
@@ -71,5 +73,10 @@ class Category extends Model
     public function scopeHasChildren($query)
     {
         return $query->whereHas('children');
+    }
+
+    protected function slugHistoryColumns(): array
+    {
+        return ['slug' => null];
     }
 }

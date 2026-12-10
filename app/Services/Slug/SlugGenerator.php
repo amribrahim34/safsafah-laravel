@@ -305,11 +305,15 @@ class SlugGenerator
         $candidate = $base;
         $counter = 2;
 
+        $history = app(SlugRedirectService::class);
+
         while (
             DB::table($table)
                 ->where($column, $candidate)
                 ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
                 ->exists()
+            // A slug another entity retired still redirects to that entity, so don't reuse it.
+            || $history->isRetiredForOthers($table, $candidate, $ignoreId)
         ) {
             $suffix = '-'.$counter;
             $prefix = trim(mb_substr($base, 0, self::MAX_DB_LENGTH - strlen($suffix), 'UTF-8'), '-');

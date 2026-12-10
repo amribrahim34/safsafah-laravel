@@ -4,6 +4,8 @@ namespace App\Services\Website;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Slug\SlugRedirectService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -25,7 +27,15 @@ class CategoryService
 
     public function getBySlug(string $slug, int $perPage = 12): array
     {
-        $category = Category::where('slug', $slug)->firstOrFail();
+        $category = Category::where('slug', $slug)->first();
+
+        if (! $category && ($id = app(SlugRedirectService::class)->resolveId('categories', $slug))) {
+            $category = Category::find($id);
+        }
+
+        if (! $category) {
+            throw (new ModelNotFoundException())->setModel(Category::class, [$slug]);
+        }
 
         $categories = Category::orderBy('id')->get();
         $grouped = $categories->groupBy('parent_id');

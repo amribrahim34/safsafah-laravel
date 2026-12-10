@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\TracksSlugHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Blog extends Model
 {
     use HasFactory;
+    use TracksSlugHistory;
 
     public const STATUS_DRAFT = 'draft';
     public const STATUS_PUBLISHED = 'published';
@@ -81,5 +83,10 @@ class Blog extends Model
         return $this->status === self::STATUS_PUBLISHED
             && $this->published_at !== null
             && $this->published_at->lte(now());
+    }
+
+    protected function slugHistoryColumns(): array
+    {
+        return ['slug' => null];
     }
 }

@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\TracksSlugHistory;
 use Illuminate\Database\Eloquent\Model;
 
 class Brand extends Model
 {
     use HasFactory;
+    use TracksSlugHistory;
 
     protected $fillable = [
         'name_ar',
@@ -51,4 +53,9 @@ class Brand extends Model
     }
 
     
+
+    protected function slugHistoryColumns(): array
+    {
+        return ['slug' => null];
+    }
 }

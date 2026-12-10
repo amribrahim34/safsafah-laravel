@@ -3,6 +3,7 @@
 namespace App\Services\Website;
 
 use App\Models\Blog;
+use App\Services\Slug\SlugRedirectService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class BlogService
@@ -28,6 +29,10 @@ class BlogService
         $baseQuery = Blog::with('blogCategories')->published();
 
         $blog = (clone $baseQuery)->where('slug', $selector)->first();
+
+        if (! $blog && ($id = app(SlugRedirectService::class)->resolveId('blogs', (string) $selector))) {
+            $blog = (clone $baseQuery)->where('id', $id)->first();
+        }
 
         if (! $blog && ctype_digit((string) $selector)) {
             $blog = (clone $baseQuery)->where('id', (int) $selector)->first();

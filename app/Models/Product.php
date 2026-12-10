@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\TracksSlugHistory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
 
 class Product extends Model
 {
     use HasFactory;
+    use TracksSlugHistory;
     use Searchable;
 
     protected $fillable = [
@@ -260,5 +262,10 @@ class Product extends Model
         $matchesIngredient  = $productIngredientIds->intersect($preferredIngredientIds)->isNotEmpty();
 
         return $matchesSkinType || $matchesIngredient;
+    }
+
+    protected function slugHistoryColumns(): array
+    {
+        return ['slug_en' => 'en', 'slug_ar' => 'ar'];
     }
 }

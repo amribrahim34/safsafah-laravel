@@ -3,6 +3,8 @@
 namespace App\Services\Website;
 
 use App\Models\Product;
+use App\Services\Slug\SlugRedirectService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class ProductService
 {
@@ -123,10 +125,28 @@ class ProductService
 
     public function getProduct($selector)
     {
-        return Product::with(static::catalogRelations())
-            ->where('slug_ar', $selector)
-            ->orWhere('slug_en', $selector)
-            ->orWhere('id', $selector)
-            ->firstOrFail();
+        $selector = (string) $selector;
+
+        // Only a pure number may match an id: MySQL would otherwise cast "1004-some-slug" to 1004.
+        $product = Product::with(static::catalogRelations())
+            ->where(function ($q) use ($selector) {
+                $q->where('slug_ar', $selector)->orWhere('slug_en', $selector);
+
+                if (ctype_digit($selector)) {
+                    $q->orWhere('id', (int) $selector);
+                }
+            })
+            ->first();
+
+        // A retired slug resolves to the product's CURRENT one (the caller redirects once).
+        if (! $product && ($id = app(SlugRedirectService::class)->resolveId('products', $selector))) {
+            $product = Product::with(static::catalogRelations())->find($id);
+        }
+
+        if (! $product) {
+            throw (new ModelNotFoundException())->setModel(Product::class, [$selector]);
+        }
+
+        return $product;
     }
 }
