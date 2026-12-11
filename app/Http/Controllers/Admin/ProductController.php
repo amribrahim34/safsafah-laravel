@@ -23,7 +23,8 @@ class ProductController extends Controller
         $products = $this->service->getAllProductsPaginated(
             $request->search,
             $request->category_id,
-            $request->brand_id
+            $request->brand_id,
+            $request->filled('is_available') ? $request->boolean('is_available') : null
         );
         return ProductResource::collection($products);
     }

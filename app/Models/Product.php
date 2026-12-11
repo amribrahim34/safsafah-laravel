@@ -26,12 +26,19 @@ class Product extends Model
         'video_url',
         'sku',
         'gtin',
+        'is_available',
         'discount',
         'discount_starts_at',
         'discount_ends_at',
     ];
 
+    // Mirrors the column default so a freshly created model reports availability before a refresh.
+    protected $attributes = [
+        'is_available' => true,
+    ];
+
     protected $casts = [
+        'is_available'       => 'boolean',
         'discount_starts_at' => 'datetime',
         'discount_ends_at'   => 'datetime',
     ];

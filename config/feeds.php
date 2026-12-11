@@ -27,8 +27,8 @@ return [
         'timezone' => 'Africa/Cairo',
 
         /*
-         | Single place to configure default stock availability until a stock
-         | column is added to the products table.
+         | Availability reported for products that are switched on. Products marked
+         | unavailable in the admin (products.is_available) are always out_of_stock.
          */
         'availability' => env('FEEDS_DEFAULT_AVAILABILITY', 'in_stock'),
 

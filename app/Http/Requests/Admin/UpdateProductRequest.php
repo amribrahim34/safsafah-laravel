@@ -64,6 +64,7 @@ class UpdateProductRequest extends FormRequest
             'price' => 'required|numeric',
             'sku' => 'nullable|string|max:255|unique:products,sku,' . $this->route('product'),
             'gtin' => ['nullable', 'string', new ValidGtin()],
+            'is_available' => 'sometimes|boolean',
             'category_ids'   => 'required|array|min:1',
             'category_ids.*' => 'exists:categories,id',
             'brand_id' => 'required|exists:brands,id',

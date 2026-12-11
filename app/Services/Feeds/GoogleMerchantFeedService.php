@@ -208,10 +208,15 @@ class GoogleMerchantFeedService
     }
 
     /**
-     * Resolve stock availability for a product (single extension point for future stock tracking).
+     * Resolve stock availability for a product: products switched off in the admin are reported
+     * as out of stock, the rest use the configured default.
      */
     public function resolveAvailability(Product $product): string
     {
+        if (! $product->is_available) {
+            return 'out_of_stock';
+        }
+
         return (string) config('feeds.google_merchant.availability', 'in_stock');
     }
 

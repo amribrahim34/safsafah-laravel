@@ -25,6 +25,7 @@ class GetProductsRequest extends FormRequest
             'search' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
             'brand_id' => 'nullable|exists:brands,id',
+            'is_available' => 'nullable|boolean',
         ];
     }
 }

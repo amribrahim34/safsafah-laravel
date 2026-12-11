@@ -44,6 +44,7 @@ class ProductResource extends JsonResource
             ),
             'sku' => $this->sku,
             'gtin' => filled($this->gtin) ? $this->gtin : null,
+            'inStock' => (bool) $this->is_available,
             'rating' => round($this->rating ?? 0, 1),
             'isInWishlist' => $this->is_in_wishlist,
             "isRecommended" => $this->is_recommended ?? false,

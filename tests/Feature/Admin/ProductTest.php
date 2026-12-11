@@ -122,3 +122,58 @@ test('can delete product', function () {
 
     $this->assertDatabaseMissing('products', ['id' => $product->id]);
 });
+
+test('products are available by default and the admin sees it', function () {
+    $admin = Admin::factory()->create();
+    $product = Product::factory()->create();
+
+    Sanctum::actingAs($admin, ['*']);
+
+    $this->getJson("/api/admin/products/{$product->id}")
+        ->assertOk()
+        ->assertJsonPath('data.is_available', true);
+});
+
+test('admin can mark a product unavailable and available again', function () {
+    $admin = Admin::factory()->create();
+    $category = Category::factory()->create();
+    $product = Product::factory()->create();
+
+    $payload = [
+        'name_ar' => $product->name_ar,
+        'name_en' => $product->name_en,
+        'price' => $product->price,
+        'category_ids' => [$category->id],
+        'brand_id' => $product->brand_id,
+    ];
+
+    Sanctum::actingAs($admin, ['*']);
+
+    $this->putJson("/api/admin/products/{$product->id}", [...$payload, 'is_available' => false])
+        ->assertOk()
+        ->assertJsonPath('data.is_available', false);
+    expect($product->fresh()->is_available)->toBeFalse();
+
+    // Omitting the field must not flip it back.
+    $this->putJson("/api/admin/products/{$product->id}", $payload)
+        ->assertOk()
+        ->assertJsonPath('data.is_available', false);
+
+    $this->putJson("/api/admin/products/{$product->id}", [...$payload, 'is_available' => '1'])
+        ->assertOk()
+        ->assertJsonPath('data.is_available', true);
+});
+
+test('admin can filter products by availability', function () {
+    $admin = Admin::factory()->create();
+    $available = Product::factory()->create();
+    $unavailable = Product::factory()->create(['is_available' => false]);
+
+    Sanctum::actingAs($admin, ['*']);
+
+    $ids = fn (string $query) => collect($this->getJson("/api/admin/products{$query}")->assertOk()->json('data'))->pluck('id')->all();
+
+    expect($ids('?is_available=0'))->toBe([$unavailable->id])
+        ->and($ids('?is_available=1'))->toBe([$available->id])
+        ->and($ids(''))->toHaveCount(2);
+});

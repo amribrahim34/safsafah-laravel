@@ -15,12 +15,13 @@ class ProductService
     {
     }
 
-    public function getAllProductsPaginated($search = null, $category_id = null, $brand_id = null)
+    public function getAllProductsPaginated($search = null, $category_id = null, $brand_id = null, ?bool $is_available = null)
     {
         return Product::query()
             ->search($search)
             ->when($category_id, fn($q) => $q->whereHas('categories', fn($q) => $q->where('categories.id', $category_id)))
             ->when($brand_id, fn($q) => $q->where('brand_id', $brand_id))
+            ->when($is_available !== null, fn($q) => $q->where('is_available', $is_available))
             ->with(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns'])
             ->latest()
             ->paginate(30);

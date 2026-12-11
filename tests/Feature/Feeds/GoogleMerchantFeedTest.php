@@ -997,3 +997,10 @@ test('feed shipping times add up to the 3-7 days promised on the site', function
         ->and($shipping['max_handling_time'] + $shipping['max_transit_time'])->toBe(7)
         ->and($shipping['min_handling_time'])->toBeGreaterThanOrEqual(1); // dropshipping: never same-day
 });
+
+test('feed marks products switched off in the admin as out of stock', function () {
+    $service = app(GoogleMerchantFeedService::class);
+
+    expect($service->resolveAvailability(Product::factory()->make()))->toBe('in_stock')
+        ->and($service->resolveAvailability(Product::factory()->make(['is_available' => false])))->toBe('out_of_stock');
+});

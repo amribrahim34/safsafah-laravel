@@ -27,3 +27,11 @@ test('fetch non-existent product returns 404', function () {
 
     $response->assertStatus(404);
 });
+
+test('storefront product reports whether it is in stock', function () {
+    $available = Product::factory()->create();
+    $unavailable = Product::factory()->create(['is_available' => false]);
+
+    getJson("/api/products/{$available->id}")->assertOk()->assertJsonPath('data.inStock', true);
+    getJson("/api/products/{$unavailable->id}")->assertOk()->assertJsonPath('data.inStock', false);
+});

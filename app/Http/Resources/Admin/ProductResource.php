@@ -30,6 +30,7 @@ class ProductResource extends JsonResource
             'final_price' => $this->final_price,
             'sku' => $this->sku,
             'gtin' => filled($this->gtin) ? $this->gtin : null,
+            'is_available' => (bool) $this->is_available,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
             'brand_id' => $this->brand_id,
             'brand' => $this->whenLoaded('brand'), // Or BrandResource if exists
