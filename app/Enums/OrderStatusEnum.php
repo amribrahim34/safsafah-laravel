@@ -33,4 +33,23 @@ enum OrderStatusEnum: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    /**
+     * Statuses of orders whose products still have to be bought from suppliers:
+     * not yet shipped, completed, canceled, refunded, failed or put on hold.
+     *
+     * @return array<int, self>
+     */
+    public static function needingSourcing(): array
+    {
+        return [self::PENDING, self::CONFIRMED, self::PROCESSING];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function needingSourcingValues(): array
+    {
+        return array_map(fn (self $status) => $status->value, self::needingSourcing());
+    }
 }

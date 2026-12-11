@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\SkinConcernController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SkinTypesController;
 use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\SupplierSourcingController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -70,6 +71,8 @@ Route::group(['prefix' => 'admin'], function () {
         Route::apiResource('skin-types', SkinTypesController::class);
         Route::apiResource('skin-concerns', SkinConcernController::class);
         Route::apiResource('beauty-profiles', BeautyProfileController::class);
+        Route::get('pending-orders/sourcing', [SupplierSourcingController::class, 'pendingOrders']);
+        Route::get('orders/{order}/supplier-availability', [SupplierSourcingController::class, 'order']);
         Route::apiResource('orders', OrderController::class);
 
         // User management
