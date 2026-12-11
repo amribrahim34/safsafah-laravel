@@ -12,10 +12,12 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductMediaController;
+use App\Http\Controllers\Admin\ProductSupplierPriceController;
 use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\Admin\SkinConcernController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SkinTypesController;
+use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +43,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('skin-types/select', [SkinTypesController::class, 'select']);
         Route::get('skin-concerns/select', [SkinConcernController::class, 'select']);
         Route::get('active-ingredients/select', [ActiveIngrediantController::class, 'select']);
+        Route::get('suppliers/select', [SupplierController::class, 'select']);
 
         Route::post('blogs/upload-image', [BlogController::class, 'uploadImage']);
         Route::apiResource('blogs', BlogController::class);
@@ -56,6 +59,12 @@ Route::group(['prefix' => 'admin'], function () {
         Route::put('products/{product}/media/{media}/primary', [ProductMediaController::class, 'setPrimary']);
         Route::patch('products/{product}/media/{media}', [ProductMediaController::class, 'update']);
         Route::delete('products/{product}/media/{media}', [ProductMediaController::class, 'destroy']);
+        Route::get('products/{product}/supplier-prices', [ProductSupplierPriceController::class, 'index']);
+        Route::post('products/{product}/supplier-prices', [ProductSupplierPriceController::class, 'store']);
+        Route::put('supplier-prices/{supplierPrice}', [ProductSupplierPriceController::class, 'update']);
+        Route::post('supplier-prices/{supplierPrice}/check', [ProductSupplierPriceController::class, 'markChecked']);
+        Route::delete('supplier-prices/{supplierPrice}', [ProductSupplierPriceController::class, 'destroy']);
+        Route::apiResource('suppliers', SupplierController::class);
         Route::apiResource('contact-messages', ContactMessageController::class);
         Route::apiResource('brands', BrandController::class);
         Route::apiResource('skin-types', SkinTypesController::class);

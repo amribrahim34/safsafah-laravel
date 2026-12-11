@@ -30,4 +30,5 @@ return [
     'product_media_order_ids_array' => 'Media IDs must be an array.',
     'product_media_order_ids_exact' => 'Media IDs must match the product\'s existing media items exactly without duplicates.',
     'product_media_primary_image_only' => 'Only images can be set as the primary media item.',
+    'supplier_price_already_exists' => 'This supplier already has a price for this product.',
 ];

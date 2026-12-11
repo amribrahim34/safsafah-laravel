@@ -159,6 +159,11 @@ class Product extends Model
             ->orderBy('id');
     }
 
+    public function supplierPrices()
+    {
+        return $this->hasMany(ProductSupplierPrice::class);
+    }
+
     public function scopeOnSale($query)
     {
         return $query->whereNotNull('discount')

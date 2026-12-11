@@ -30,4 +30,5 @@ return [
     'product_media_order_ids_array' => 'يجب أن تكون معرفات الوسائط مصفوفة.',
     'product_media_order_ids_exact' => 'يجب أن تطابق معرفات الوسائط عناصر المنتج الحالية بالضبط دون تكرار.',
     'product_media_primary_image_only' => 'يمكن تعيين الصور فقط كصورة رئيسية للمنتج.',
+    'supplier_price_already_exists' => 'هذا المورد لديه سعر مسجل لهذا المنتج بالفعل.',
 ];
