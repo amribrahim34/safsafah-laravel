@@ -30,5 +30,9 @@ return [
     'product_media_order_ids_array' => 'يجب أن تكون معرفات الوسائط مصفوفة.',
     'product_media_order_ids_exact' => 'يجب أن تطابق معرفات الوسائط عناصر المنتج الحالية بالضبط دون تكرار.',
     'product_media_primary_image_only' => 'يمكن تعيين الصور فقط كصورة رئيسية للمنتج.',
+    'collaborator_already_applied' => 'هذا الحساب قدّم طلب الانضمام إلى برنامج التعاون بالفعل.',
+    'collaborator_not_found' => 'لم يتم العثور على ملف المتعاون.',
+    'payout_nothing_to_pay' => 'لا توجد طلبات تم تسليمها وتنتظر الدفع.',
+    'payout_commissions_invalid' => 'بعض العمولات المحددة غير مستحقة الدفع لهذا المتعاون.',
     'supplier_price_already_exists' => 'هذا المورد لديه سعر مسجل لهذا المنتج بالفعل.',
 ];

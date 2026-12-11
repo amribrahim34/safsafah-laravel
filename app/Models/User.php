@@ -55,6 +55,11 @@ class User extends Authenticatable
         return $this->hasMany(Address::class);
     }
 
+    public function collaborator()
+    {
+        return $this->hasOne(Collaborator::class);
+    }
+
     public function wallet()
     {
         return $this->hasOne(Wallet::class);

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CollaboratorController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
@@ -66,6 +67,10 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('supplier-prices/{supplierPrice}/check', [ProductSupplierPriceController::class, 'markChecked']);
         Route::delete('supplier-prices/{supplierPrice}', [ProductSupplierPriceController::class, 'destroy']);
         Route::apiResource('suppliers', SupplierController::class);
+        Route::get('collaborators/{collaborator}/commissions', [CollaboratorController::class, 'commissions']);
+        Route::get('collaborators/{collaborator}/payouts', [CollaboratorController::class, 'payouts']);
+        Route::post('collaborators/{collaborator}/payouts', [CollaboratorController::class, 'storePayout']);
+        Route::apiResource('collaborators', CollaboratorController::class)->only(['index', 'show', 'update']);
         Route::apiResource('contact-messages', ContactMessageController::class);
         Route::apiResource('brands', BrandController::class);
         Route::apiResource('skin-types', SkinTypesController::class);

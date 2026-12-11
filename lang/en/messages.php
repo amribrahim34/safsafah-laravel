@@ -30,5 +30,9 @@ return [
     'product_media_order_ids_array' => 'Media IDs must be an array.',
     'product_media_order_ids_exact' => 'Media IDs must match the product\'s existing media items exactly without duplicates.',
     'product_media_primary_image_only' => 'Only images can be set as the primary media item.',
+    'collaborator_already_applied' => 'This account has already applied to the collaboration program.',
+    'collaborator_not_found' => 'Collaborator profile not found.',
+    'payout_nothing_to_pay' => 'There are no delivered orders waiting to be paid.',
+    'payout_commissions_invalid' => 'Some of the selected commissions are not payable for this collaborator.',
     'supplier_price_already_exists' => 'This supplier already has a price for this product.',
 ];

@@ -30,6 +30,7 @@ class StorePromoCodeRequest extends FormRequest
             'active' => 'boolean',
             'min_order_value' => 'nullable|numeric',
             'max_discount_amount' => 'nullable|numeric',
+            'collaborator_id' => 'nullable|integer|exists:collaborators,id',
         ];
     }
 }

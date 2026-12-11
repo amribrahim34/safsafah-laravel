@@ -9,6 +9,7 @@ use App\Http\Controllers\Website\BlogController;
 use App\Http\Controllers\Website\BrandController;
 use App\Http\Controllers\Website\CartController;
 use App\Http\Controllers\Website\CategoryController;
+use App\Http\Controllers\Website\CollaboratorController;
 use App\Http\Controllers\Website\FiltersController;
 use App\Http\Controllers\Website\HomeController;
 use App\Http\Controllers\Website\OrderController;
@@ -74,6 +75,12 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     // So route should be: Route::post('wishlist/{product}', 'WishlistController@store');
     Route::post('wishlist/{product}', [WishlistController::class, 'store']); 
     Route::delete('wishlist/{product}', [WishlistController::class, 'destroy']);
+
+    Route::get('collaborator', [CollaboratorController::class, 'show']);
+    Route::post('collaborator/apply', [CollaboratorController::class, 'apply']);
+    Route::put('collaborator', [CollaboratorController::class, 'update']);
+    Route::get('collaborator/commissions', [CollaboratorController::class, 'commissions']);
+    Route::get('collaborator/payouts', [CollaboratorController::class, 'payouts']);
 
     Route::get('profile/addresses', [ProfileController::class, 'addresses']);
     Route::get('profile', [ProfileController::class, 'show']);

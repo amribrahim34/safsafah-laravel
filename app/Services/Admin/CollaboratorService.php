@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Services\Admin;
+
+use App\Enums\CollaboratorCommissionStatusEnum as CommissionStatus;
+use App\Enums\CollaboratorStatusEnum;
+use App\Models\Collaborator;
+use App\Models\CollaboratorPayout;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class CollaboratorService
+{
+    public function getAllCollaboratorsPaginated(?string $search = null, ?string $status = null)
+    {
+        return Collaborator::query()
+            ->with(['user', 'promoCodes'])
+            ->withCount('promoCodes')
+            ->withBalanceOwed()
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($q) use ($search) {
+                    $q->where('requested_code', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($u) => $u
+                            ->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('mobile', 'like', "%{$search}%"))
+                        ->orWhereHas('promoCodes', fn ($p) => $p->where('code', 'like', "%{$search}%"));
+                });
+            })
+            // Applications waiting for a decision first.
+            ->orderByRaw('status = ? desc', [CollaboratorStatusEnum::PENDING->value])
+            ->latest('id')
+            ->paginate(15);
+    }
+
+    public function getCollaborator($id): Collaborator
+    {
+        return Collaborator::with(['user', 'promoCodes'])->findOrFail($id);
+    }
+
+    public function updateCollaborator($id, array $data): Collaborator
+    {
+        $collaborator = Collaborator::findOrFail($id);
+
+        if (($data['status'] ?? null) === CollaboratorStatusEnum::ACTIVE->value && ! $collaborator->approved_at) {
+            $data['approved_at'] = now();
+        }
+
+        $collaborator->update($data);
+
+        return $collaborator->refresh()->load(['user', 'promoCodes']);
+    }
+
+    public function getCommissions($id, ?string $status, ?string $month, bool $deliveredOnly = false, int $perPage = 15)
+    {
+        return Collaborator::findOrFail($id)
+            ->filteredCommissions($status, $month, $deliveredOnly)
+            ->with(['order.user', 'promoCode', 'payout'])
+            ->latest('id')
+            ->paginate($perPage);
+    }
+
+    public function getPayouts($id)
+    {
+        return Collaborator::findOrFail($id)
+            ->payouts()
+            ->withCount('commissions')
+            ->with('createdBy')
+            ->latest('paid_at')
+            ->paginate(15);
+    }
+
+    /**
+     * Records a transfer to the collaborator and marks the commissions it covers as paid.
+     * Only delivered, unpaid commissions of this collaborator can be paid.
+     */
+    public function createPayout($id, array $data, ?int $adminId): CollaboratorPayout
+    {
+        return DB::transaction(function () use ($id, $data, $adminId) {
+            $collaborator = Collaborator::findOrFail($id);
+            $ids = $data['commission_ids'] ?? null;
+
+            $commissions = $collaborator->commissions()
+                ->where('status', CommissionStatus::APPROVED->value)
+                ->when($ids, fn ($q) => $q->whereIn('id', $ids))
+                ->lockForUpdate()
+                ->get();
+
+            if ($ids && $commissions->count() !== count($ids)) {
+                throw ValidationException::withMessages([
+                    'commission_ids' => __('messages.payout_commissions_invalid'),
+                ]);
+            }
+
+            if ($commissions->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'commission_ids' => __('messages.payout_nothing_to_pay'),
+                ]);
+            }
+
+            $payout = $collaborator->payouts()->create([
+                'amount'              => round((float) $commissions->sum('amount'), 2),
+                'method'              => $data['method'] ?? $collaborator->payout_method,
+                'reference'           => $data['reference'] ?? null,
+                'notes'               => $data['notes'] ?? null,
+                'paid_at'             => $data['paid_at'] ?? now(),
+                'created_by_admin_id' => $adminId,
+            ]);
+
+            $collaborator->commissions()
+                ->whereIn('id', $commissions->pluck('id'))
+                ->update(['status' => CommissionStatus::PAID->value, 'payout_id' => $payout->id]);
+
+            return $payout->loadCount('commissions');
+        });
+    }
+}

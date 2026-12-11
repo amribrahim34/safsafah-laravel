@@ -9,6 +9,7 @@ class PromoCode extends Model
 {
     use HasFactory;
     protected $fillable = [
+        'collaborator_id',
         'code',
         'discount',
         'expiry_date',
@@ -25,6 +26,11 @@ class PromoCode extends Model
         'active' => 'boolean',
         'is_percent' => 'boolean',
     ];
+
+    public function collaborator()
+    {
+        return $this->belongsTo(Collaborator::class);
+    }
 
     public function carts()
     {

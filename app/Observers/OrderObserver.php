@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Observers;
+
+use App\Models\Order;
+use App\Services\Collaborators\CollaboratorCommissionService;
+
+/**
+ * Orders change status from several places (admin panel, customer cancel, payment callbacks),
+ * so the collaborator commission follows the model itself rather than each of those paths.
+ */
+class OrderObserver
+{
+    public function __construct(private readonly CollaboratorCommissionService $commissions)
+    {
+    }
+
+    public function created(Order $order): void
+    {
+        $this->commissions->recordForOrder($order);
+    }
+
+    public function updated(Order $order): void
+    {
+        if ($order->wasChanged('status')) {
+            $this->commissions->syncWithOrder($order);
+        }
+    }
+}
