@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class GuestOrderService
 {
@@ -27,7 +28,10 @@ class GuestOrderService
                 [
                     'name'     => $data['customerName'],
                     'email'    => $data['customerMobile'] . '@guest.safsafah.com',
-                    'password' => Hash::make('safsafah123'),
+                    // Random and never shown to anyone: the guest signs in with the token returned below,
+                    // and can set a real password through password reset. A shared default let anyone
+                    // sign in as any guest customer with just their mobile number.
+                    'password' => Hash::make(Str::random(40)),
                 ]
         );
         DB::transaction(function () use ($data , &$order , &$user) {

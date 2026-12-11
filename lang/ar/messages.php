@@ -7,6 +7,7 @@ return [
     'price_must_be_numeric' => 'يجب أن يكون السعر رقمًا',
     'search_must_be_string' => 'يجب أن يكون نص البحث نصًا',
 
+    'too_many_guest_orders' => 'تم إرسال عدد كبير من الطلبات لهذا الرقم. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.',
     'order_not_found' => 'الطلب غير موجود',
     'order_canceled' => 'تم إلغاء الطلب بنجاح',
     'order_cannot_be_canceled' => 'لا يمكن إلغاء الطلب',

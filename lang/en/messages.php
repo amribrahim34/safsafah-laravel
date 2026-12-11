@@ -7,6 +7,7 @@ return [
     'price_must_be_numeric' => 'Price must be a number',
     'search_must_be_string' => 'Search query must be a string',
 
+    'too_many_guest_orders' => 'Too many orders were submitted for this number. Please wait a moment and try again.',
     'order_not_found' => 'Order not found',
     'order_canceled' => 'Order canceled successfully',
     'order_cannot_be_canceled' => 'Order cannot be canceled',

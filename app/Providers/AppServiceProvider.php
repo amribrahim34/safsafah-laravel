@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Http\Request;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,45 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Limits for POST orders/guest, which is public and finds-or-creates an account by mobile.
+     * The limit is per mobile number (the guest's identity at this endpoint), so repeated
+     * attempts against one number are slowed without affecting other customers. Other
+     * endpoints are not throttled by this limiter.
+     */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('guest-orders', function (Request $request) {
+            $key = 'guest-order:' . $this->guestMobileKey($request);
+
+            $tooMany = function () {
+                return response()->json(['message' => __('messages.too_many_guest_orders')], 429);
+            };
+
+            return [
+                Limit::perMinute(5)->by($key)->response($tooMany),
+                Limit::perHour(20)->by($key)->response($tooMany),
+            ];
+        });
+    }
+
+    /**
+     * Same number written differently (0101…, +20101…, Arabic digits) shares one counter.
+     * Falls back to the client IP when no mobile was sent.
+     */
+    private function guestMobileKey(Request $request): string
+    {
+        $mobile = strtr((string) $request->input('customerMobile', ''), [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        ]);
+        $digits = preg_replace('/\D+/', '', $mobile) ?? '';
+
+        return strlen($digits) >= 10 ? substr($digits, -10) : 'ip:' . $request->ip();
     }
 }

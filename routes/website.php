@@ -47,7 +47,7 @@ Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product}', [ProductController::class, 'show']);
 Route::get('products/{product}/reviews', [ReviewController::class, 'getProductReviews']);
 
-Route::post('orders/guest', [OrderController::class, 'guestOrder']);
+Route::post('orders/guest', [OrderController::class, 'guestOrder'])->middleware('throttle:guest-orders');
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
 
