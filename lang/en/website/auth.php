@@ -8,4 +8,7 @@ return [
     'mobile_invalid' => 'The mobile field is invalid.',
     'password_invalid' => 'The password field is invalid.',
     'wrong_credentials' => 'The email or mobile or password is wrong.',
-];  
+    'google_invalid_token' => 'The Google sign-in could not be verified. Please try again.',
+    'google_unavailable' => 'Google sign-in is not available right now.',
+    'google_credential_required' => 'The Google credential is required.',
+];
