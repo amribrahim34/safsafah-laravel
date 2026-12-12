@@ -28,6 +28,7 @@ class ProductController extends Controller
             $request->boolean('no_gtin'),
             $request->boolean('no_suppliers'),
             $request->boolean('on_sale'),
+            $request->input('product_type'),
         );
         return ProductResource::collection($products);
     }

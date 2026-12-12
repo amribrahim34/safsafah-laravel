@@ -23,6 +23,7 @@ class ProductService
         bool $no_gtin = false,
         bool $no_suppliers = false,
         bool $on_sale = false,
+        ?string $product_type = null,
     ) {
         return Product::query()
             ->search($search)
@@ -32,6 +33,7 @@ class ProductService
             ->when($no_gtin, fn($q) => $q->where(fn($q) => $q->whereNull('gtin')->orWhere('gtin', '')))
             ->when($no_suppliers, fn($q) => $q->whereDoesntHave('supplierPrices'))
             ->when($on_sale, fn($q) => $q->onSale())
+            ->when($product_type, fn($q) => $q->where('product_type', $product_type))
             ->with(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns'])
             ->latest()
             ->paginate(30);

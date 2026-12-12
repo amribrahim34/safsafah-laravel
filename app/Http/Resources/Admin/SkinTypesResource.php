@@ -18,6 +18,7 @@ class SkinTypesResource extends JsonResource
             'id' => $this->id,
             'name_ar' => $this->name_ar,
             'name_en' => $this->name_en,
+            'target' => $this->target ?? 'skin',
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

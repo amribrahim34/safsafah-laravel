@@ -27,8 +27,11 @@ class ProductResource extends JsonResource
             'categories' => CategoryResource::collection($this->categories),
             'brand'=> new BrandResource($this->brand),
             'activeIngredients'=> ActiveIngredientResource::collection($this->activeIngredients),
-            'skinTypes'=> SkinTypeResource::collection($this->skinTypes),
-            'skinConcerns'=> SkinConcernResource::collection($this->skinConcerns),
+            'productType' => $this->product_type ?? 'skin',
+            'skinTypes'=> SkinTypeResource::collection($this->attributesFor($this->skinTypes, 'skin')),
+            'skinConcerns'=> SkinConcernResource::collection($this->attributesFor($this->skinConcerns, 'skin')),
+            'hairTypes'=> SkinTypeResource::collection($this->attributesFor($this->skinTypes, 'hair')),
+            'hairConcerns'=> SkinConcernResource::collection($this->attributesFor($this->skinConcerns, 'hair')),
             'brandId' => $this->brand_id,
             'price' => $this->price,
             'originalPrice' => $this->price,
@@ -51,5 +54,11 @@ class ProductResource extends JsonResource
             'ratingCount' => $this->rating_count,
             'updated_at' => $this->updated_at,
         ];
+    }
+
+    /** Skin values or hair values only; rows from before the split count as skin. */
+    private function attributesFor($items, string $target)
+    {
+        return collect($items)->filter(fn ($item) => ($item->target ?? 'skin') === $target)->values();
     }
 }

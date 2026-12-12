@@ -17,6 +17,8 @@ class BeautyQuestionnaireResource extends JsonResource
         return [
             'skinTypes' => SkinTypeResource::collection($this['skinTypes'] ?? []),
             'skinConcerns' => SkinConcernResource::collection($this['skinConcerns'] ?? []),
+            'hairTypes' => SkinTypeResource::collection($this['hairTypes'] ?? []),
+            'hairConcerns' => SkinConcernResource::collection($this['hairConcerns'] ?? []),
             'activeIngredients' => SkinActiveIngredientResource::collection($this['activeIngredients'] ?? []),
         ];
     }

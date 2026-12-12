@@ -11,6 +11,11 @@ class SkinType extends Model
     protected $fillable = [
         'name_ar',
         'name_en',
+        'target',
+    ];
+
+    protected $attributes = [
+        'target' => 'skin',
     ];
 
     public function scopeSearch($query, $search)
@@ -21,6 +26,17 @@ class SkinType extends Model
                   ->orWhere('name_en', 'like', "%{$search}%");
             });
         });
+    }
+
+    /** Only skin values, or only hair values. A null target keeps everything. */
+    public function scopeForTarget($query, ?string $target)
+    {
+        if (! $target || ! \App\Support\CareTarget::columnsReady()) {
+            // Before the migration everything counted as skin, so a hair list is empty.
+            return $target === 'hair' ? $query->whereRaw('1 = 0') : $query;
+        }
+
+        return $query->where($query->qualifyColumn('target'), $target);
     }
 
     public function products()

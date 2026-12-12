@@ -33,6 +33,7 @@ class ProductResource extends JsonResource
             'is_available' => (bool) $this->is_available,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
             'brand_id' => $this->brand_id,
+            'product_type' => $this->product_type ?? 'skin',
             'brand' => $this->whenLoaded('brand'), // Or BrandResource if exists
             'image_url' => $this->image_url, // Using the accessor for image URL
             'video_url' => filled($this->video_url) ? $this->video_url : null,

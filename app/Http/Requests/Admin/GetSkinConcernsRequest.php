@@ -35,6 +35,7 @@ class GetSkinConcernsRequest extends FormRequest
             'search' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
             'limit' => 'nullable|integer|min:1|max:100',
+            'target' => 'nullable|string|in:skin,hair',
         ];
     }
 }

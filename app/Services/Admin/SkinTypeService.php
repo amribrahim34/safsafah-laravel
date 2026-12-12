@@ -6,16 +6,17 @@ use App\Models\SkinType;
 
 class SkinTypeService
 {
-    public function getAllSkinTypesPagenated($search = null)
+    public function getAllSkinTypesPagenated($search = null, ?string $target = null)
     {
         return SkinType::query()
             ->search($search)
+            ->forTarget($target)
             ->paginate(10);
     }
 
-    public function getAllSkinTypesForSelect()
+    public function getAllSkinTypesForSelect(?string $target = null)
     {
-       return SkinType::all();
+       return SkinType::query()->forTarget($target)->get();
     }
 
     public function createSkinType($data)

@@ -26,6 +26,8 @@ class UpdateSkinConcernRequest extends FormRequest
     {
         $id = $this->route('skin_concern');
 
-        return $this->seoLandingRules('skin_concerns', is_numeric($id) ? (int) $id : null, true);
+        return array_merge($this->seoLandingRules('skin_concerns', is_numeric($id) ? (int) $id : null, true), [
+            'target' => 'sometimes|string|in:skin,hair',
+        ]);
     }
 }

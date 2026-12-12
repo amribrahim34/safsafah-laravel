@@ -98,6 +98,8 @@ Route::group(['prefix' => 'filters'], function () {
     Route::get('brands', [FiltersController::class, 'getBrands']);
     Route::get('skin-types', [FiltersController::class, 'getSkinTypes']);
     Route::get('skin-concerns', [FiltersController::class, 'getSkinConcerns']);
+    Route::get('hair-types', [FiltersController::class, 'getHairTypes']);
+    Route::get('hair-concerns', [FiltersController::class, 'getHairConcerns']);
     Route::get('active-ingredients', [FiltersController::class, 'getActiveIngredients']);
 });
 

@@ -18,6 +18,7 @@ class SkinConcernResource extends JsonResource
             'id' => $this->id,
             'nameAr' => $this->name_ar,
             'nameEn' => $this->name_en,
+            'target' => $this->target ?? 'skin',
             'slugAr' => $this->slug_ar,
             'slugEn' => $this->slug_en,
             'productsCount' => (int) ($this->products_count ?? $this->products()->count()),

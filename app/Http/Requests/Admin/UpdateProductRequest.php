@@ -74,6 +74,7 @@ class UpdateProductRequest extends FormRequest
             'video_url' => ['nullable', 'string', 'max:2000', 'url:http,https', new ValidProductVideoUrl()],
             'active_ingredients' => 'nullable|array',
             'active_ingredients.*' => 'exists:active_ingredients,id',
+            'product_type' => 'sometimes|string|in:skin,hair,body',
             'skin_types' => 'nullable|array',
             'skin_types.*' => 'exists:skin_types,id',
             'skin_concerns' => 'nullable|array',

@@ -29,6 +29,7 @@ class GetProductsRequest extends FormRequest
             'no_gtin' => 'nullable|boolean',
             'no_suppliers' => 'nullable|boolean',
             'on_sale' => 'nullable|boolean',
+            'product_type' => 'nullable|string|in:skin,hair,body',
         ];
     }
 }

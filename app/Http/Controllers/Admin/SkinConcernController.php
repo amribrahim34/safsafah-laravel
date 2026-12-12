@@ -24,7 +24,8 @@ class SkinConcernController extends Controller
         $skinConcerns = $this->skinConcernService->getAllSkinConcernsPagenated(
             $validated['search'] ?? null,
             array_key_exists('is_active', $validated) ? $validated['is_active'] : null,
-            (int) ($validated['limit'] ?? 10)
+            (int) ($validated['limit'] ?? 10),
+            $validated['target'] ?? null
         );
 
         return SkinConcernResource::collection($skinConcerns);
@@ -33,9 +34,12 @@ class SkinConcernController extends Controller
     /**
      * Get all skin concerns for select dropdown (unpaginated).
      */
-    public function select(): AnonymousResourceCollection
+    public function select(\Illuminate\Http\Request $request): AnonymousResourceCollection
     {
-        $skinConcerns = $this->skinConcernService->getAllSkinConcernsForSelect();
+        $target = in_array($request->query('target'), \App\Support\CareTarget::ATTRIBUTE_TARGETS, true)
+            ? $request->query('target')
+            : null;
+        $skinConcerns = $this->skinConcernService->getAllSkinConcernsForSelect($target);
 
         return SkinConcernResource::collection($skinConcerns);
     }

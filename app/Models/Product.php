@@ -21,6 +21,7 @@ class Product extends Model
         'slug_ar',
         'slug_en',
         'brand_id',
+        'product_type',
         'price',
         'image',
         'video_url',
@@ -35,6 +36,7 @@ class Product extends Model
     // Mirrors the column default so a freshly created model reports availability before a refresh.
     protected $attributes = [
         'is_available' => true,
+        'product_type' => 'skin',
     ];
 
     protected $casts = [

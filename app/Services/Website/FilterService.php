@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\SkinType;
 use App\Models\SkinConcern;
 use App\Models\ActiveIngredient;
+use App\Support\CareTarget;
 
 class FilterService
 {
@@ -30,17 +31,19 @@ class FilterService
             ->get();
     }
 
-    public function getSkinTypes()
+    public function getSkinTypes(?string $target = null)
     {
-        $skinTypes = SkinType::select('id', 'name_ar', 'name_en')
+        $skinTypes = SkinType::select(array_merge(['id', 'name_ar', 'name_en'], CareTarget::columnsReady() ? ['target'] : []))
+        ->forTarget($target)
         ->hasProducts()
         ->get();
         return $skinTypes;
     }   
 
-    public function getSkinConcerns()
+    public function getSkinConcerns(?string $target = null)
     {
         return SkinConcern::select([
+            ...(CareTarget::columnsReady() ? ['target'] : []),
             'id',
             'name_ar',
             'name_en',
@@ -50,6 +53,7 @@ class FilterService
             'hero_intro_en',
             'is_active',
         ])
+            ->forTarget($target)
             ->withCount('products')
             ->hasProducts()
             ->get();
