@@ -137,11 +137,55 @@ class OrderService
         $order->update(['status' => OrderStatusEnum::CANCELED->value]);
     }
 
-    public function getOrders($user, $perPage = 10)
+    /**
+     * @param  array<int, string>  $statuses  Only orders in one of these statuses; empty means all.
+     */
+    public function getOrders($user, $perPage = 10, array $statuses = [])
     {
         return Order::where('user_id', $user->id)
+            ->when($statuses !== [], fn ($q) => $q->whereIn('status', $statuses))
             ->with(['items.product.media', 'payment', 'address'])
             ->latest()
             ->paginate($perPage);
+    }
+
+    /**
+     * How many of the user's orders are in each status, for the status tabs.
+     *
+     * @return array<string, int>
+     */
+    public function getStatusCounts($user): array
+    {
+        $rows = Order::where('user_id', $user->id)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        return collect(OrderStatusEnum::values())
+            ->mapWithKeys(fn (string $status) => [$status => (int) ($rows[$status] ?? 0)])
+            ->all();
+    }
+
+    /**
+     * Reads the `status` query value: one status or a comma-separated list.
+     * Unknown values are dropped, and the old CANCELLED spelling is read as CANCELED.
+     *
+     * @return array<int, string>
+     */
+    public static function parseStatusFilter(?string $raw): array
+    {
+        if ($raw === null || trim($raw) === '') {
+            return [];
+        }
+
+        $aliases = ['CANCELLED' => OrderStatusEnum::CANCELED->value];
+
+        return collect(explode(',', $raw))
+            ->map(fn (string $value) => strtoupper(trim($value)))
+            ->map(fn (string $value) => $aliases[$value] ?? $value)
+            ->filter(fn (string $value) => OrderStatusEnum::tryFrom($value) !== null)
+            ->unique()
+            ->values()
+            ->all();
     }
 }
