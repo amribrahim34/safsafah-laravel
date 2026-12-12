@@ -115,4 +115,24 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Store Emails
+    |--------------------------------------------------------------------------
+    |
+    | Settings for the transactional emails (order confirmation, order status,
+    | welcome). They are sent right after the HTTP response by default, so a
+    | slow or failing SMTP server never delays or breaks a checkout. Set
+    | MAIL_QUEUE_STORE_EMAILS=true only when a queue worker is running
+    | (php artisan queue:work); otherwise queued emails are never sent.
+    |
+    */
+
+    'store' => [
+        'queue' => (bool) env('MAIL_QUEUE_STORE_EMAILS', false),
+        'admin_order_address' => env('MAIL_ADMIN_ORDER_ADDRESS', 'safsafah035@gmail.com'),
+        'support_address' => env('MAIL_SUPPORT_ADDRESS', 'support@safsafah.com'),
+        'frontend_url' => rtrim((string) env('FRONTEND_URL', 'https://safsafah.com'), '/'),
+    ],
+
 ];
