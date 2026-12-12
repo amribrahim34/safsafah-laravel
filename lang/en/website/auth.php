@@ -11,4 +11,10 @@ return [
     'google_invalid_token' => 'The Google sign-in could not be verified. Please try again.',
     'google_unavailable' => 'Google sign-in is not available right now.',
     'google_credential_required' => 'The Google credential is required.',
+    'password_min' => 'The password must be at least 6 characters.',
+    'password_confirmation_mismatch' => 'The two passwords do not match.',
+    'reset_link_sent' => 'If an account matches what you entered and has an email address, we sent it a link to reset the password.',
+    'reset_link_invalid' => 'This reset link is invalid or has expired. Please ask for a new one.',
+    'password_reset_done' => 'Your password has been changed. You can sign in now.',
+    'too_many_reset_attempts' => 'Too many attempts. Please wait a few minutes and try again.',
 ];

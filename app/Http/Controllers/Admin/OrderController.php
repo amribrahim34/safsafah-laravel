@@ -19,7 +19,12 @@ class OrderController extends Controller
      */
     public function index(GetOrdersRequest $request)
     {
-        $orders = $this->orderService->getAllOrdersPagenated($request->search, $request->status);
+        $orders = $this->orderService->getAllOrdersPagenated(
+            $request->search,
+            $request->status,
+            $request->integer('user_id') ?: null,
+            $request->integer('per_page') ?: null,
+        );
         return OrderResource::collection($orders);
     }
 

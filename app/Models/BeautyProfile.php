@@ -12,6 +12,7 @@ class BeautyProfile extends Model
     protected $fillable = [
         'user_id',
         'skin_type_id',
+        'hair_type_id',
         'allergies',
     ];
 
@@ -23,6 +24,17 @@ class BeautyProfile extends Model
     public function skinType()
     {
         return $this->belongsTo(SkinType::class);
+    }
+
+    public function hairType()
+    {
+        return $this->belongsTo(SkinType::class, 'hair_type_id');
+    }
+
+    public function hairConcerns()
+    {
+        return $this->belongsToMany(SkinConcern::class, 'beauty_profile_relations', 'user_id', 'related_id', 'user_id', 'id')
+                    ->wherePivot('relation_type', 'hair_concern');
     }
 
     public function skinConcerns()

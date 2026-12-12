@@ -24,6 +24,8 @@ class StoreSkinConcernRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->seoLandingRules('skin_concerns');
+        return array_merge($this->seoLandingRules('skin_concerns'), [
+            'target' => 'sometimes|string|in:skin,hair',
+        ]);
     }
 }

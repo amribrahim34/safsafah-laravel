@@ -15,13 +15,25 @@ class ProductService
     {
     }
 
-    public function getAllProductsPaginated($search = null, $category_id = null, $brand_id = null, ?bool $is_available = null)
-    {
+    public function getAllProductsPaginated(
+        $search = null,
+        $category_id = null,
+        $brand_id = null,
+        ?bool $is_available = null,
+        bool $no_gtin = false,
+        bool $no_suppliers = false,
+        bool $on_sale = false,
+        ?string $product_type = null,
+    ) {
         return Product::query()
             ->search($search)
             ->when($category_id, fn($q) => $q->whereHas('categories', fn($q) => $q->where('categories.id', $category_id)))
             ->when($brand_id, fn($q) => $q->where('brand_id', $brand_id))
             ->when($is_available !== null, fn($q) => $q->where('is_available', $is_available))
+            ->when($no_gtin, fn($q) => $q->where(fn($q) => $q->whereNull('gtin')->orWhere('gtin', '')))
+            ->when($no_suppliers, fn($q) => $q->whereDoesntHave('supplierPrices'))
+            ->when($on_sale, fn($q) => $q->onSale())
+            ->when($product_type && \App\Support\CareTarget::columnsReady(), fn($q) => $q->where('product_type', $product_type))
             ->with(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns'])
             ->latest()
             ->paginate(30);

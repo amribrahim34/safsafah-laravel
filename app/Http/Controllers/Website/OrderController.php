@@ -22,8 +22,12 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $perPage = $request->query('size', 10);
-        $orders = $this->orderService->getOrders($request->user(), $perPage);
-        return OrderResource::collection($orders);
+        $statuses = OrderService::parseStatusFilter($request->query('status'));
+        $orders = $this->orderService->getOrders($request->user(), $perPage, $statuses);
+
+        return OrderResource::collection($orders)->additional([
+            'status_counts' => $this->orderService->getStatusCounts($request->user()),
+        ]);
     }
 
     public function store(StoreOrderRequest $request)

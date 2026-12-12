@@ -19,27 +19,50 @@ class BeautyProfileService
             throw new \RuntimeException('Authenticated user is required to store a beauty profile.');
         }
 
-        // Update user skin type
-        $profile = BeautyProfile::updateOrCreate(
-            ['user_id' => $user->id],
-            ['skin_type_id' => $data['skinTypeId'], 'allergies' => $data['allergies'] ?? null]
-        );
+        // A skin quiz and a hair quiz each save their own half of the profile, so only the
+        // fields that were actually sent are changed. The other half is kept as it was.
+        $attributes = [];
+        if (array_key_exists('skinTypeId', $data)) {
+            $attributes['skin_type_id'] = $data['skinTypeId'];
+        }
+        if (array_key_exists('hairTypeId', $data)) {
+            $attributes['hair_type_id'] = $data['hairTypeId'];
+        }
+        if (array_key_exists('allergies', $data)) {
+            $attributes['allergies'] = $data['allergies'];
+        }
 
-        // Sync Relations in beauty_profile_relations table
-        // We need to adhere to the schema: user_id, related_id, relation_type
-        
-        // Clear existing relations for this user to avoid duplicates if updating
-        DB::table('beauty_profile_relations')->where('user_id', $user->id)->delete();
+        $profile = BeautyProfile::updateOrCreate(['user_id' => $user->id], $attributes);
+
+        $groups = [
+            'skinConcernIds' => 'skin_concern',
+            'hairConcernIds' => 'hair_concern',
+            'preferredIngredientIds' => 'preferred_ingredient',
+            'avoidedIngredientIds' => 'avoided_ingredient',
+        ];
+
+        // Ingredients are shared by both quizzes, so they are replaced whenever either quiz is saved.
+        $replaced = array_values(array_filter(
+            $groups,
+            fn ($type, $key) => array_key_exists($key, $data)
+                || in_array($type, ['preferred_ingredient', 'avoided_ingredient'], true),
+            ARRAY_FILTER_USE_BOTH
+        ));
+
+        DB::table('beauty_profile_relations')
+            ->where('user_id', $user->id)
+            ->whereIn('relation_type', $replaced)
+            ->delete();
 
         $relations = [];
         $now = now();
 
-        if (isset($data['skinConcernIds'])) {
-            foreach ($data['skinConcernIds'] as $id) {
+        foreach (['skinConcernIds' => 'skin_concern', 'hairConcernIds' => 'hair_concern'] as $key => $type) {
+            foreach ($data[$key] ?? [] as $id) {
                 $relations[] = [
                     'user_id' => $user->id,
                     'related_id' => $id,
-                    'relation_type' => 'skin_concern',
+                    'relation_type' => $type,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
@@ -74,14 +97,16 @@ class BeautyProfileService
             DB::table('beauty_profile_relations')->insert($relations);
         }
 
-        return $profile->load(['skinType', 'skinConcerns', 'preferredIngredients', 'avoidedIngredients']);
+        return $profile->load(['skinType', 'skinConcerns', 'hairType', 'hairConcerns', 'preferredIngredients', 'avoidedIngredients']);
     }
 
     public function getQuestionnaireOptions()
     {
         return [
-            'skinTypes' => SkinType::all(),
-            'skinConcerns' => SkinConcern::all(),
+            'skinTypes' => SkinType::query()->forTarget('skin')->get(),
+            'skinConcerns' => SkinConcern::query()->forTarget('skin')->get(),
+            'hairTypes' => SkinType::query()->forTarget('hair')->get(),
+            'hairConcerns' => SkinConcern::query()->forTarget('hair')->get(),
             'activeIngredients' => ActiveIngredient::all(),
         ];
     }
@@ -94,7 +119,7 @@ class BeautyProfileService
             return null;
         }
 
-        return BeautyProfile::with(['skinType', 'skinConcerns', 'preferredIngredients', 'avoidedIngredients'])
+        return BeautyProfile::with(['skinType', 'skinConcerns', 'hairType', 'hairConcerns', 'preferredIngredients', 'avoidedIngredients'])
             ->where('user_id', $user->id)
             ->first();
     }

@@ -20,16 +20,22 @@ class SkinTypesController extends Controller
      */
     public function index(GetSkinTypesRequest $request)
     {
-        $skinTypes = $this->skinTypeService->getAllSkinTypesPagenated($request->search);
+        $skinTypes = $this->skinTypeService->getAllSkinTypesPagenated(
+            $request->search,
+            $request->validated('target')
+        );
         return SkinTypesResource::collection($skinTypes);
     }
 
     /**
      * Get all skin types for select dropdown (unpaginated).
      */
-    public function select()
+    public function select(\Illuminate\Http\Request $request)
     {
-        $skinTypes = $this->skinTypeService->getAllSkinTypesForSelect();
+        $target = in_array($request->query('target'), \App\Support\CareTarget::ATTRIBUTE_TARGETS, true)
+            ? $request->query('target')
+            : null;
+        $skinTypes = $this->skinTypeService->getAllSkinTypesForSelect($target);
         return SkinTypesResource::collection($skinTypes);
     }
 

@@ -39,6 +39,7 @@ class GetListRequest extends FormRequest
             'limit' => 'nullable|integer|min:1|max:100',
             'recommended' => 'nullable|boolean',
             'sale' => 'nullable|boolean',
+            'productType' => 'nullable|string|in:skin,hair,body',
         ];
     }
 

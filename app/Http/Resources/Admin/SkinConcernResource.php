@@ -17,6 +17,8 @@ class SkinConcernResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return $this->formatAdminSeoLandingFields();
+        return array_merge($this->formatAdminSeoLandingFields(), [
+            'target' => $this->target ?? 'skin',
+        ]);
     }
 }

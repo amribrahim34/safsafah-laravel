@@ -26,6 +26,8 @@ class GetOrdersRequest extends FormRequest
         return [
             'search' => 'nullable|string|max:255',
             'status' => ['nullable', Rule::enum(OrderStatusEnum::class)],
+            'user_id' => 'nullable|integer|min:1',
+            'per_page' => 'nullable|integer|min:1|max:100',
         ];
     }
 }

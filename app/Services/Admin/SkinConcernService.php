@@ -14,14 +14,23 @@ class SkinConcernService
     public function getAllSkinConcernsPagenated(
         ?string $search = null,
         ?bool $isActive = null,
-        int $perPage = 10
+        int $perPage = 10,
+        ?string $target = null
     ): LengthAwarePaginator {
-        return $this->getPaginatedResources(SkinConcern::class, $search, $isActive, $perPage);
+        return SkinConcern::query()
+            ->withCount('products')
+            ->search($search)
+            ->forTarget($target)
+            ->when($isActive !== null, fn ($q) => $q->where('is_active', $isActive))
+            ->paginate($perPage);
     }
 
-    public function getAllSkinConcernsForSelect(): Collection
+    public function getAllSkinConcernsForSelect(?string $target = null): Collection
     {
-        return $this->getResourcesForSelect(SkinConcern::class);
+        return SkinConcern::query()
+            ->withCount('products')
+            ->forTarget($target)
+            ->get();
     }
 
     public function createSkinConcern(array $data): SkinConcern

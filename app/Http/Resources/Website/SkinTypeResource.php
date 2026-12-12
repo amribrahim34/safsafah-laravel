@@ -18,6 +18,7 @@ class SkinTypeResource extends JsonResource
             'id' => $this->id,
             'nameAr' => $this->name_ar,
             'nameEn' => $this->name_en,
+            'target' => $this->target ?? 'skin',
         ];
     }
 }

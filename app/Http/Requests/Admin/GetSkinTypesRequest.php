@@ -23,6 +23,7 @@ class GetSkinTypesRequest extends FormRequest
     {
         return [
             'search' => 'nullable|string|max:255',
+            'target' => 'nullable|string|in:skin,hair',
         ];
     }
 }

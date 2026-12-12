@@ -26,6 +26,10 @@ class GetProductsRequest extends FormRequest
             'category_id' => 'nullable|exists:categories,id',
             'brand_id' => 'nullable|exists:brands,id',
             'is_available' => 'nullable|boolean',
+            'no_gtin' => 'nullable|boolean',
+            'no_suppliers' => 'nullable|boolean',
+            'on_sale' => 'nullable|boolean',
+            'product_type' => 'nullable|string|in:skin,hair,body',
         ];
     }
 }

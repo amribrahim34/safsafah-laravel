@@ -24,6 +24,7 @@ class StoreSkinTypesRequest extends FormRequest
         return [
             'name_ar' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',
+            'target' => 'sometimes|string|in:skin,hair',
         ];
     }
 }

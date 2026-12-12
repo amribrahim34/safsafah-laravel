@@ -27,6 +27,8 @@ Route::group(['prefix' => 'auth'], function () {
     Route::post('login', [AuthController::class, 'login']);
     Route::post('register', [AuthController::class, 'register']);
     Route::post('google', [AuthController::class, 'google'])->middleware('throttle:google-auth');
+    Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:password-reset');
+    Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset');
 });
 
 Route::get('settings', [SettingController::class, 'show']);
@@ -100,6 +102,8 @@ Route::group(['prefix' => 'filters'], function () {
     Route::get('brands', [FiltersController::class, 'getBrands']);
     Route::get('skin-types', [FiltersController::class, 'getSkinTypes']);
     Route::get('skin-concerns', [FiltersController::class, 'getSkinConcerns']);
+    Route::get('hair-types', [FiltersController::class, 'getHairTypes']);
+    Route::get('hair-concerns', [FiltersController::class, 'getHairConcerns']);
     Route::get('active-ingredients', [FiltersController::class, 'getActiveIngredients']);
 });
 

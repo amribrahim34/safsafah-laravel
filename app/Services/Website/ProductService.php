@@ -34,6 +34,10 @@ class ProductService
             $query->whereHas('categories', fn($q) => $q->whereIn('categories.id', $filters['categoryIds']));
         }
 
+        if (isset($filters['productType']) && \App\Support\CareTarget::columnsReady()) {
+            $query->where('product_type', $filters['productType']);
+        }
+
         if (isset($filters['brandIds'])) {
             $query->whereIn('brand_id', $filters['brandIds']);
         }
@@ -70,7 +74,7 @@ class ProductService
         }
 
         if (!empty($filters['recommended'])) {
-            $this->applyRecommendedFilter($query);
+            $this->applyRecommendedFilter($query, $filters['productType'] ?? null);
         }
 
         if (!empty($filters['sale'])) {
@@ -83,7 +87,7 @@ class ProductService
         return $data;
     }
 
-    private function applyRecommendedFilter($query): void
+    private function applyRecommendedFilter($query, ?string $productType = null): void
     {
         $user = auth('sanctum')->user();
 
@@ -111,9 +115,12 @@ class ProductService
             );
         }
 
-        $query->where(function ($q) use ($beautyProfile, $preferredIngredientIds) {
+        // Hair products are matched on the saved hair type, everything else on the skin type.
+        $typeId = $productType === 'hair' ? $beautyProfile->hair_type_id : $beautyProfile->skin_type_id;
+
+        $query->where(function ($q) use ($typeId, $preferredIngredientIds) {
             $q->whereHas('skinTypes', fn($sq) =>
-                $sq->where('skin_types.id', $beautyProfile->skin_type_id)
+                $sq->where('skin_types.id', $typeId)
             );
             if (!empty($preferredIngredientIds)) {
                 $q->orWhereHas('activeIngredients', fn($sq) =>

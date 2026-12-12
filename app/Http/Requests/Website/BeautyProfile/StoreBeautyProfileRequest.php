@@ -22,9 +22,13 @@ class StoreBeautyProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'skinTypeId' => 'required|exists:skin_types,id',
+            // The skin quiz sends skinTypeId, the hair quiz sends hairTypeId; at least one is needed.
+            'skinTypeId' => 'required_without:hairTypeId|nullable|exists:skin_types,id',
             'skinConcernIds' => 'nullable|array',
             'skinConcernIds.*' => 'exists:skin_concerns,id',
+            'hairTypeId' => 'required_without:skinTypeId|nullable|exists:skin_types,id',
+            'hairConcernIds' => 'nullable|array',
+            'hairConcernIds.*' => 'exists:skin_concerns,id',
             'allergies' => 'nullable|string',
             'preferredIngredientIds' => 'nullable|array',
             'preferredIngredientIds.*' => 'exists:active_ingredients,id',

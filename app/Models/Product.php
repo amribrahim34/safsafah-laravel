@@ -9,6 +9,16 @@ use Laravel\Scout\Searchable;
 
 class Product extends Model
 {
+    /** Before the split migration the column does not exist yet, so the value is dropped. */
+    protected static function booted(): void
+    {
+        static::saving(function ($model) {
+            if (! \App\Support\CareTarget::columnsReady()) {
+                unset($model->product_type);
+            }
+        });
+    }
+
     use HasFactory;
     use TracksSlugHistory;
     use Searchable;
@@ -21,6 +31,7 @@ class Product extends Model
         'slug_ar',
         'slug_en',
         'brand_id',
+        'product_type',
         'price',
         'image',
         'video_url',

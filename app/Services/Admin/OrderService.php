@@ -7,7 +7,7 @@ use App\Models\Order;
 
 class OrderService
 {
-    public function getAllOrdersPagenated($search = null, $status = null)
+    public function getAllOrdersPagenated($search = null, $status = null, $userId = null, $perPage = null)
     {
         return Order::query()
             ->with(['user', 'items.product', 'address', 'promoCode', 'payment'])
@@ -15,8 +15,11 @@ class OrderService
             ->when($status, function ($q) use ($status) {
                 $q->where('status', $status);
             })
+            ->when($userId, function ($q) use ($userId) {
+                $q->where('user_id', $userId);
+            })
             ->latest()
-            ->paginate(10);
+            ->paginate($perPage ?: 10);
     }
 
     public function getOrder($id)

@@ -24,7 +24,11 @@ class ProductController extends Controller
             $request->search,
             $request->category_id,
             $request->brand_id,
-            $request->filled('is_available') ? $request->boolean('is_available') : null
+            $request->filled('is_available') ? $request->boolean('is_available') : null,
+            $request->boolean('no_gtin'),
+            $request->boolean('no_suppliers'),
+            $request->boolean('on_sale'),
+            $request->input('product_type'),
         );
         return ProductResource::collection($products);
     }
