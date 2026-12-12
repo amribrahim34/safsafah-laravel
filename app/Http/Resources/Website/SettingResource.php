@@ -21,6 +21,8 @@ class SettingResource extends JsonResource
             'whatsapp'  => $this->whatsapp,
             'email'     => $this->email,
             'mobile'    => $this->mobile,
+            // Off only when an admin switched it off; on when the column or the row is missing.
+            'gift_wheel_enabled' => (bool) ($this->gift_wheel_enabled ?? true),
         ];
     }
 }

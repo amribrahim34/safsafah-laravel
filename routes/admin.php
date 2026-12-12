@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CollaboratorController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GiftWheelPrizeController;
+use App\Http\Controllers\Admin\GiftWheelSpinController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductMediaController;
@@ -55,6 +57,12 @@ Route::group(['prefix' => 'admin'], function () {
         Route::apiResource('categories', CategoryController::class);
         Route::get('promo-codes/{promoCode}/orders', [PromoCodeController::class, 'orders']);
         Route::apiResource('promo-codes', PromoCodeController::class);
+
+        // Gift wheel
+        Route::get('gift-wheel/spins/export', [GiftWheelSpinController::class, 'export']);
+        Route::get('gift-wheel/spins', [GiftWheelSpinController::class, 'index']);
+        Route::apiResource('gift-wheel/prizes', GiftWheelPrizeController::class)->parameters(['prizes' => 'gift_wheel_prize'])
+            ->names('admin.gift-wheel.prizes');
         Route::apiResource('products', ProductController::class);
         Route::post('products/{product}/media', [ProductMediaController::class, 'store']);
         Route::put('products/{product}/media/order', [ProductMediaController::class, 'reorder']);

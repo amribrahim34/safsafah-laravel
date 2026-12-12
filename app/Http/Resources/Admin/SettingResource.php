@@ -22,6 +22,7 @@ class SettingResource extends JsonResource
             'whatsapp'   => $this->whatsapp,
             'email'      => $this->email,
             'mobile'     => $this->mobile,
+            'gift_wheel_enabled' => (bool) ($this->gift_wheel_enabled ?? true),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

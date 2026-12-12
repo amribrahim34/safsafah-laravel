@@ -11,6 +11,7 @@ use App\Http\Controllers\Website\CartController;
 use App\Http\Controllers\Website\CategoryController;
 use App\Http\Controllers\Website\CollaboratorController;
 use App\Http\Controllers\Website\FiltersController;
+use App\Http\Controllers\Website\GiftWheelController;
 use App\Http\Controllers\Website\HomeController;
 use App\Http\Controllers\Website\OrderController;
 use App\Http\Controllers\Website\ProductController;
@@ -28,6 +29,10 @@ Route::group(['prefix' => 'auth'], function () {
 });
 
 Route::get('settings', [SettingController::class, 'show']);
+
+// Public: a customer token is read when sent, guests give an email.
+Route::get('gift-wheel/prizes', [GiftWheelController::class, 'prizes']);
+Route::post('gift-wheel/spin', [GiftWheelController::class, 'spin'])->middleware('throttle:gift-wheel-spin');
 
 Route::get('blogs', [BlogController::class, 'index']);
 Route::get('blogs/{slug}', [BlogController::class, 'show']);

@@ -46,6 +46,13 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // POST gift-wheel/spin: a few tries per IP, so one visitor can't farm codes with many emails.
+        RateLimiter::for('gift-wheel-spin', function (Request $request) {
+            return Limit::perHour(5)->by('gift-wheel:' . $request->ip())->response(function () {
+                return response()->json(['message' => __('website/gift_wheel.too_many')], 429);
+            });
+        });
+
         // POST auth/google: each call makes a request to Google, so limit per client IP. Kept loose
         // because many mobile customers share one IP (carrier NAT).
         RateLimiter::for('google-auth', function (Request $request) {
