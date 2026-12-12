@@ -4,18 +4,20 @@ namespace App\Listeners;
 
 use App\Events\OrderCreated;
 use App\Mail\OrderCreatedMail;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use App\Services\Mail\StoreMailer;
 
+/**
+ * Tells the store's own inbox about every new order.
+ */
 class SendOrderCreatedNotification
 {
+    public function __construct(private readonly StoreMailer $mailer) {}
+
     public function handle(OrderCreated $event): void
     {
-        try {
-            Mail::to('safsafah035@gmail.com')->send(new OrderCreatedMail($event->order));
-        } catch (\Exception $e) {
-            // Log the error or handle it as needed
-            Log::error('Failed to send order created email: ' . $e->getMessage());
-        }
+        $this->mailer->send(
+            config('mail.store.admin_order_address'),
+            new OrderCreatedMail($event->order, forAdmin: true),
+        );
     }
 }
