@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Website\Auth\GoogleLoginRequest;
+use App\Http\Requests\Website\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Website\Auth\LoginRequest;
 use App\Http\Requests\Website\Auth\RegisterRequest;
+use App\Http\Requests\Website\Auth\ResetPasswordRequest;
 use App\Http\Resources\Website\UserResource;
 use App\Services\Website\AuthService;
 use App\Services\Website\GoogleAuthService;
+use App\Services\Website\PasswordResetService;
 use Illuminate\Auth\AuthenticationException;
 use RuntimeException;
 
@@ -66,5 +69,38 @@ class AuthController extends Controller
             'token' => $data['token'],
             'is_new_user' => $data['is_new_user'],
         ]);
+    }
+
+    /**
+     * POST auth/forgot-password { email | mobile, locale? }
+     * Always the same answer, whether or not the account exists.
+     */
+    public function forgotPassword(ForgotPasswordRequest $request, PasswordResetService $passwordResetService)
+    {
+        $passwordResetService->sendResetLink(
+            $request->validated('email'),
+            $request->validated('mobile'),
+            $request->validated('locale') ?? 'ar',
+        );
+
+        return response()->json(['message' => __('website/auth.reset_link_sent')]);
+    }
+
+    /**
+     * POST auth/reset-password { token, email, password, password_confirmation }
+     */
+    public function resetPassword(ResetPasswordRequest $request, PasswordResetService $passwordResetService)
+    {
+        $ok = $passwordResetService->reset(
+            $request->validated('email'),
+            $request->validated('token'),
+            $request->validated('password'),
+        );
+
+        if (! $ok) {
+            return response()->json(['message' => __('website/auth.reset_link_invalid')], 422);
+        }
+
+        return response()->json(['message' => __('website/auth.password_reset_done')]);
     }
 }

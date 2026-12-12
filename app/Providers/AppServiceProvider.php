@@ -61,6 +61,19 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perHour(200)->by('google-auth:'.$request->ip()),
             ];
         });
+
+        // POST auth/forgot-password and auth/reset-password: slow down guessing and email flooding,
+        // per client IP and per email/mobile asked about.
+        RateLimiter::for('password-reset', function (Request $request) {
+            $tooMany = fn () => response()->json(['message' => __('website/auth.too_many_reset_attempts')], 429);
+            $who = strtolower(trim((string) ($request->input('email') ?: $request->input('mobile'))));
+
+            return [
+                Limit::perMinute(5)->by('password-reset-ip:'.$request->ip())->response($tooMany),
+                Limit::perHour(30)->by('password-reset-ip-h:'.$request->ip())->response($tooMany),
+                Limit::perHour(5)->by('password-reset-who:'.sha1($who))->response($tooMany),
+            ];
+        });
     }
 
     /**
