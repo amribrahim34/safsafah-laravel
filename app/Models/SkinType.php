@@ -7,15 +7,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class SkinType extends Model
 {
+    /** Before the split migration the column does not exist yet, so the value is dropped. */
+    protected static function booted(): void
+    {
+        static::saving(function ($model) {
+            if (! \App\Support\CareTarget::columnsReady()) {
+                unset($model->target);
+            }
+        });
+    }
+
     use HasFactory;
     protected $fillable = [
         'name_ar',
         'name_en',
         'target',
-    ];
-
-    protected $attributes = [
-        'target' => 'skin',
     ];
 
     public function scopeSearch($query, $search)

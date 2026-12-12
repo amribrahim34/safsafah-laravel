@@ -33,7 +33,7 @@ class ProductService
             ->when($no_gtin, fn($q) => $q->where(fn($q) => $q->whereNull('gtin')->orWhere('gtin', '')))
             ->when($no_suppliers, fn($q) => $q->whereDoesntHave('supplierPrices'))
             ->when($on_sale, fn($q) => $q->onSale())
-            ->when($product_type, fn($q) => $q->where('product_type', $product_type))
+            ->when($product_type && \App\Support\CareTarget::columnsReady(), fn($q) => $q->where('product_type', $product_type))
             ->with(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns'])
             ->latest()
             ->paginate(30);

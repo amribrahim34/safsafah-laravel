@@ -10,6 +10,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class SkinConcern extends Model
 {
+    /** Before the split migration the column does not exist yet, so the value is dropped. */
+    protected static function booted(): void
+    {
+        static::saving(function ($model) {
+            if (! \App\Support\CareTarget::columnsReady()) {
+                unset($model->target);
+            }
+        });
+    }
+
     use HasFactory;
     use TracksSlugHistory;
     use HasSeoLandingPage;
@@ -39,10 +49,6 @@ class SkinConcern extends Model
         'faqs_en',
         'faqs_ar',
         'is_active',
-    ];
-
-    protected $attributes = [
-        'target' => 'skin',
     ];
 
     /** Only skin values, or only hair values. A null target keeps everything. */

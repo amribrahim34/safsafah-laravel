@@ -34,7 +34,7 @@ class ProductService
             $query->whereHas('categories', fn($q) => $q->whereIn('categories.id', $filters['categoryIds']));
         }
 
-        if (isset($filters['productType'])) {
+        if (isset($filters['productType']) && \App\Support\CareTarget::columnsReady()) {
             $query->where('product_type', $filters['productType']);
         }
 

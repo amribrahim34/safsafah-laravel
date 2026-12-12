@@ -9,6 +9,16 @@ use Laravel\Scout\Searchable;
 
 class Product extends Model
 {
+    /** Before the split migration the column does not exist yet, so the value is dropped. */
+    protected static function booted(): void
+    {
+        static::saving(function ($model) {
+            if (! \App\Support\CareTarget::columnsReady()) {
+                unset($model->product_type);
+            }
+        });
+    }
+
     use HasFactory;
     use TracksSlugHistory;
     use Searchable;
@@ -36,7 +46,6 @@ class Product extends Model
     // Mirrors the column default so a freshly created model reports availability before a refresh.
     protected $attributes = [
         'is_available' => true,
-        'product_type' => 'skin',
     ];
 
     protected $casts = [
