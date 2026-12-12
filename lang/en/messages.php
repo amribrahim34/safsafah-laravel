@@ -35,4 +35,8 @@ return [
     'payout_nothing_to_pay' => 'There are no delivered orders waiting to be paid.',
     'payout_commissions_invalid' => 'Some of the selected commissions are not payable for this collaborator.',
     'supplier_price_already_exists' => 'This supplier already has a price for this product.',
+    'points_redemption_disabled' => 'Points cannot be used right now.',
+    'points_below_minimum' => 'You need at least :min points to use them.',
+    'points_not_enough' => 'You do not have that many points.',
+    'points_cannot_be_used' => 'Points cannot be used on this order.',
 ];

@@ -35,4 +35,8 @@ return [
     'payout_nothing_to_pay' => 'لا توجد طلبات تم تسليمها وتنتظر الدفع.',
     'payout_commissions_invalid' => 'بعض العمولات المحددة غير مستحقة الدفع لهذا المتعاون.',
     'supplier_price_already_exists' => 'هذا المورد لديه سعر مسجل لهذا المنتج بالفعل.',
+    'points_redemption_disabled' => 'لا يمكن استخدام النقاط حاليًا.',
+    'points_below_minimum' => 'تحتاج إلى :min نقطة على الأقل لاستخدام النقاط.',
+    'points_not_enough' => 'رصيد نقاطك لا يكفي.',
+    'points_cannot_be_used' => 'لا يمكن استخدام النقاط في هذا الطلب.',
 ];

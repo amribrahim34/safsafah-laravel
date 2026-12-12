@@ -16,6 +16,7 @@ use App\Http\Controllers\Website\HomeController;
 use App\Http\Controllers\Website\OrderController;
 use App\Http\Controllers\Website\ProductController;
 use App\Http\Controllers\Website\ProfileController;
+use App\Http\Controllers\Website\PointsController;
 use App\Http\Controllers\Website\ReviewController;
 use App\Http\Controllers\Website\SettingController;
 use App\Http\Controllers\Website\SkinConcernController;
@@ -90,6 +91,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('profile/addresses', [ProfileController::class, 'addresses']);
     Route::get('profile', [ProfileController::class, 'show']);
+    Route::get('points', [PointsController::class, 'show']);
     Route::put('profile', [ProfileController::class, 'update']);
 });
 
