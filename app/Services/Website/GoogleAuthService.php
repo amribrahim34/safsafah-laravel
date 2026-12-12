@@ -4,6 +4,7 @@ namespace App\Services\Website;
 
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -69,6 +70,11 @@ class GoogleAuthService
 
             return $user;
         });
+
+        if ($isNewUser) {
+            // Same event as a normal sign-up, so listeners (e.g. the welcome email) run for Google sign-ups too.
+            event(new Registered($user));
+        }
 
         return [
             'user' => $user,

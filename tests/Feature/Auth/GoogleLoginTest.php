@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\postJson;
@@ -68,6 +70,16 @@ test('a valid token for an existing email links the account', function () {
 
     expect($existing->fresh()->google_id)->toBe('1234567890')
         ->and(User::count())->toBe(1);
+});
+
+test('a google sign-up fires Registered, a google sign-in does not', function () {
+    Event::fake([Registered::class]);
+    fakeTokeninfo(googleClaims());
+
+    postJson('/api/auth/google', ['credential' => 'id-token'])->assertOk();
+    postJson('/api/auth/google', ['credential' => 'id-token'])->assertOk()->assertJsonPath('is_new_user', false);
+
+    Event::assertDispatchedTimes(Registered::class, 1);
 });
 
 test('a returning google user is found by google id', function () {
