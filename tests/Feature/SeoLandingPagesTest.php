@@ -494,3 +494,20 @@ test('admin ingredient and concern routes reject unauthenticated and non-admin u
     $this->getJson('/api/admin/active-ingredients')->assertForbidden();
     $this->getJson('/api/admin/skin-concerns')->assertForbidden();
 });
+
+test('admin skin concern returns its attached products so the editor need not load them one by one', function () {
+    Sanctum::actingAs(Admin::factory()->create(), ['*']);
+    $product = Product::factory()->create(['brand_id' => Brand::factory()->create()->id]);
+
+    $id = $this->postJson('/api/admin/skin-concerns', [
+        'name_en' => 'Acne',
+        'name_ar' => 'حب الشباب',
+        'product_ids' => [$product->id],
+    ])->assertStatus(201)->json('data.id');
+
+    $this->getJson("/api/admin/skin-concerns/{$id}")
+        ->assertOk()
+        ->assertJsonPath('data.products.0.id', $product->id)
+        ->assertJsonPath('data.products.0.name_en', $product->name_en)
+        ->assertJsonPath('data.products.0.brand.id', $product->brand_id);
+});

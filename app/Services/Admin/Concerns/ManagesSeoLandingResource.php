@@ -43,7 +43,7 @@ trait ManagesSeoLandingResource
     {
         return $modelClass::query()
             ->withCount('products')
-            ->with('products:id')
+            ->with($this->linkedProducts())
             ->findOrFail($id);
     }
 
@@ -88,7 +88,7 @@ trait ManagesSeoLandingResource
 
         SeoLandingCache::bump();
 
-        return $record->loadCount('products')->load('products:id');
+        return $record->loadCount('products')->load($this->linkedProducts());
     }
 
     /**
@@ -132,7 +132,7 @@ trait ManagesSeoLandingResource
 
         SeoLandingCache::bump();
 
-        return $record->fresh()->loadCount('products')->load('products:id');
+        return $record->fresh()->loadCount('products')->load($this->linkedProducts());
     }
 
     /**
@@ -146,6 +146,18 @@ trait ManagesSeoLandingResource
         SeoLandingCache::bump();
 
         return $deleted;
+    }
+
+    /**
+     * The attached products with what the admin picker shows, so it does not ask for each one.
+     *
+     * @return array<string, \Closure>
+     */
+    private function linkedProducts(): array
+    {
+        return ['products' => fn ($q) => $q
+            ->select(['products.id', 'products.name_ar', 'products.name_en', 'products.sku', 'products.price', 'products.image', 'products.brand_id'])
+            ->with('brand:id,name_ar,name_en')];
     }
 
     private function generateUniqueSlugEn(

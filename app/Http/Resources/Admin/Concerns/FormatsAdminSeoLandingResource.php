@@ -40,6 +40,18 @@ trait FormatsAdminSeoLandingResource
                 'products',
                 fn () => $this->products->pluck('id')->values()->all()
             ),
+            'products' => $this->whenLoaded(
+                'products',
+                fn () => $this->products->map(fn ($product) => [
+                    'id' => $product->id,
+                    'name_ar' => $product->name_ar,
+                    'name_en' => $product->name_en,
+                    'sku' => $product->sku,
+                    'price' => $product->price,
+                    'image_url' => $product->image_url,
+                    'brand' => $product->brand?->only(['id', 'name_ar', 'name_en']),
+                ])->values()->all()
+            ),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
