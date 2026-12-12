@@ -13,5 +13,10 @@ class Setting extends Model
         'whatsapp',
         'email',
         'mobile',
+        'gift_wheel_enabled',
+    ];
+
+    protected $casts = [
+        'gift_wheel_enabled' => 'boolean',
     ];
 }

@@ -28,6 +28,7 @@ class UpdateSettingRequest extends FormRequest
             'whatsapp'  => ['nullable', 'string', 'regex:/^(010|011|012|015)\d{8}$/'],
             'email'     => 'nullable|email|max:255',
             'mobile'    => ['nullable', 'string', 'regex:/^(010|011|012|015)\d{8}$/'],
+            'gift_wheel_enabled' => 'sometimes|boolean',
         ];
     }
 }

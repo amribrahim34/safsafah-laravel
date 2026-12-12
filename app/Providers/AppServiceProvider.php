@@ -45,6 +45,13 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perHour(20)->by($key)->response($tooMany),
             ];
         });
+
+        // POST gift-wheel/spin: a few tries per IP, so one visitor can't farm codes with many emails.
+        RateLimiter::for('gift-wheel-spin', function (Request $request) {
+            return Limit::perHour(5)->by('gift-wheel:' . $request->ip())->response(function () {
+                return response()->json(['message' => __('website/gift_wheel.too_many')], 429);
+            });
+        });
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Models\PromoCode;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
@@ -106,7 +107,9 @@ test('deleting an order removes its commission', function () {
 });
 
 test('the collaborator migrations roll back cleanly', function () {
-    $this->artisan('migrate:rollback', ['--step' => 5])->assertSuccessful();
+    // Roll back the collaborator migrations and any added after them, so newer migrations don't break this.
+    $step = DB::table('migrations')->where('migration', '>=', '2026_12_11_000004_create_collaborators_table')->count();
+    $this->artisan('migrate:rollback', ['--step' => $step])->assertSuccessful();
 
     expect(Schema::hasTable('collaborators'))->toBeFalse()
         ->and(Schema::hasTable('collaborator_payouts'))->toBeFalse()
