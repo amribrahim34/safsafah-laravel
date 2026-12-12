@@ -10,6 +10,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\EmailAddress;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -27,7 +28,8 @@ class GuestOrderService
                 ['mobile' => $data['customerMobile']],
                 [
                     'name'     => $data['customerName'],
-                    'email'    => $data['customerMobile'] . '@guest.safsafah.com',
+                    // Placeholder only: EmailAddress::isDeliverable() rejects it, so nothing is ever mailed there.
+                    'email'    => EmailAddress::guestPlaceholder($data['customerMobile']),
                     // Random and never shown to anyone: the guest signs in with the token returned below,
                     // and can set a real password through password reset. A shared default let anyone
                     // sign in as any guest customer with just their mobile number.

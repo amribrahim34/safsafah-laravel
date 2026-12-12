@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use Illuminate\Http\Request;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('guest-orders', function (Request $request) {
-            $key = 'guest-order:' . $this->guestMobileKey($request);
+            $key = 'guest-order:'.$this->guestMobileKey($request);
 
             $tooMany = function () {
                 return response()->json(['message' => __('messages.too_many_guest_orders')], 429);
@@ -52,6 +52,15 @@ class AppServiceProvider extends ServiceProvider
                 return response()->json(['message' => __('website/gift_wheel.too_many')], 429);
             });
         });
+
+        // POST auth/google: each call makes a request to Google, so limit per client IP. Kept loose
+        // because many mobile customers share one IP (carrier NAT).
+        RateLimiter::for('google-auth', function (Request $request) {
+            return [
+                Limit::perMinute(20)->by('google-auth:'.$request->ip()),
+                Limit::perHour(200)->by('google-auth:'.$request->ip()),
+            ];
+        });
     }
 
     /**
@@ -68,6 +77,6 @@ class AppServiceProvider extends ServiceProvider
         ]);
         $digits = preg_replace('/\D+/', '', $mobile) ?? '';
 
-        return strlen($digits) >= 10 ? substr($digits, -10) : 'ip:' . $request->ip();
+        return strlen($digits) >= 10 ? substr($digits, -10) : 'ip:'.$request->ip();
     }
 }

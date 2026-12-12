@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix' => 'auth'], function () {
     Route::post('login', [AuthController::class, 'login']);
     Route::post('register', [AuthController::class, 'register']);
+    Route::post('google', [AuthController::class, 'google'])->middleware('throttle:google-auth');
 });
 
 Route::get('settings', [SettingController::class, 'show']);
@@ -75,10 +76,10 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('beauty-questionnaire', [BeautyQuestionnaireController::class, 'index']);
 
     Route::get('wishlist', [WishlistController::class, 'index']);
-    Route::post('wishlist', [WishlistController::class, 'store']); // changed to body based logic usually, but test uses URL. Let's see. 
-    // Test uses: postJson("/api/wishlist/{$product->id}"); 
+    Route::post('wishlist', [WishlistController::class, 'store']); // changed to body based logic usually, but test uses URL. Let's see.
+    // Test uses: postJson("/api/wishlist/{$product->id}");
     // So route should be: Route::post('wishlist/{product}', 'WishlistController@store');
-    Route::post('wishlist/{product}', [WishlistController::class, 'store']); 
+    Route::post('wishlist/{product}', [WishlistController::class, 'store']);
     Route::delete('wishlist/{product}', [WishlistController::class, 'destroy']);
 
     Route::get('collaborator', [CollaboratorController::class, 'show']);

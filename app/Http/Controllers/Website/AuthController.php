@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Website\Auth\GoogleLoginRequest;
 use App\Http\Requests\Website\Auth\LoginRequest;
 use App\Http\Requests\Website\Auth\RegisterRequest;
 use App\Http\Resources\Website\UserResource;
 use App\Services\Website\AuthService;
+use App\Services\Website\GoogleAuthService;
 use Illuminate\Auth\AuthenticationException;
-use Illuminate\Http\Request;
+use RuntimeException;
 
 class AuthController extends Controller
 {
@@ -23,6 +25,7 @@ class AuthController extends Controller
     {
         try {
             $data = $this->authService->login($request->validated());
+
             return response()->json([
                 'user' => new UserResource($data['user']),
                 'token' => $data['token'],
@@ -35,8 +38,33 @@ class AuthController extends Controller
     public function register(RegisterRequest $request)
     {
         $data = $this->authService->register($request->validated());
+
         return response()->json([
             'user' => new UserResource($data['user']),
             'token' => $data['token'],
         ], 201);
-    }}
+    }
+
+    /**
+     * Sign in or sign up with a Google ID token (the "credential" from Google Identity Services).
+     * Same response as login, plus is_new_user.
+     */
+    public function google(GoogleLoginRequest $request, GoogleAuthService $googleAuthService)
+    {
+        try {
+            $data = $googleAuthService->authenticate($request->validated('credential'));
+        } catch (AuthenticationException $e) {
+            return response()->json(['message' => __('website/auth.google_invalid_token')], 401);
+        } catch (RuntimeException $e) {
+            report($e);
+
+            return response()->json(['message' => __('website/auth.google_unavailable')], 503);
+        }
+
+        return response()->json([
+            'user' => new UserResource($data['user']),
+            'token' => $data['token'],
+            'is_new_user' => $data['is_new_user'],
+        ]);
+    }
+}

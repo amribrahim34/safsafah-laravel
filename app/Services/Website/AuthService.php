@@ -4,6 +4,7 @@ namespace App\Services\Website;
 
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Hash;
 
 class AuthService
@@ -33,6 +34,9 @@ class AuthService
             'password' => Hash::make($data['password']),
             'mobile' => $data['phone'],
         ]);
+
+        // Sends the welcome email (SendWelcomeEmail) when the address is a real one.
+        event(new Registered($user));
 
         $token = $user->createToken('auth_token')->plainTextToken;
 

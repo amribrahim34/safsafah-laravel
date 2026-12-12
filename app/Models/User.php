@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\EmailAddress;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -48,6 +49,14 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * False for guest-checkout placeholders and reserved/dummy addresses: only real mailboxes get email.
+     */
+    public function hasDeliverableEmail(): bool
+    {
+        return EmailAddress::isDeliverable($this->email);
     }
 
     public function addresses()
