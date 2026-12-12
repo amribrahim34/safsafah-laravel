@@ -22,6 +22,8 @@ class OrderResource extends JsonResource
             'tax' => $this->tax,
             'shipping' => $this->shipping,
             'discount' => $this->discount,
+            'pointsRedeemed' => (int) $this->points_redeemed,
+            'pointsDiscount' => (float) $this->points_discount,
             'status' => $this->status,
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,
