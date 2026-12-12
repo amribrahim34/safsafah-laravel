@@ -19,7 +19,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'mobile' => $this->mobile,
-            'points' => $this->wallet ? $this->wallet->points : 0, // Assuming relationship exists
+            'points' => (int) $this->points,
             'addresses' => $this->addresses, // Assuming relationship exists
         ];
     }

@@ -23,6 +23,8 @@ class OrderResource extends JsonResource
             'tax' => $this->tax,
             'shipping' => $this->shipping,
             'discount' => $this->discount,
+            'points_redeemed' => (int) $this->points_redeemed,
+            'points_discount' => (float) $this->points_discount,
             'status' => $this->status,
             'promo_code' => new PromoCodeResource($this->whenLoaded('promoCode')),
             'address' => new AddressResource($this->whenLoaded('address')),

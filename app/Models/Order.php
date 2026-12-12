@@ -19,6 +19,8 @@ class Order extends Model
         'tax',
         'shipping',
         'discount',
+        'points_redeemed',
+        'points_discount',
         'status',
         'promo_code_id',
         'address_id',

@@ -8,6 +8,7 @@ use App\Models\Address;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Services\PointsService;
 use App\Services\Website\Orders\OrderCalculationService;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,10 @@ use RuntimeException;
 
 class OrderService
 {
-    public function __construct(private OrderCalculationService $calculationService)
-    {
+    public function __construct(
+        private OrderCalculationService $calculationService,
+        private PointsService $pointsService,
+    ) {
     }
 
     public function createOrder($user, array $data)
@@ -48,6 +51,23 @@ class OrderService
                 'address_id' => $address->id,
                 'promo_code_id' => $cart->promo_code_id,
             ]);
+
+            // 4b. Spend loyalty points, if asked. Runs in this transaction, so a failed order
+            //     never keeps the deduction, and once per order.
+            if (!empty($data['usePoints']) || !empty($data['pointsToRedeem'])) {
+                $eligible = max(0, $totals['subtotal'] - $totals['discount']);
+                $redeemed = $this->pointsService->redeemForOrder(
+                    $user,
+                    $order,
+                    $eligible,
+                    isset($data['pointsToRedeem']) ? (int) $data['pointsToRedeem'] : null,
+                );
+                $order->update([
+                    'points_redeemed' => $redeemed['points'],
+                    'points_discount' => $redeemed['discount'],
+                    'total' => max(0, round($order->total - $redeemed['discount'], 2)),
+                ]);
+            }
 
             // 5. Create Order Items
             foreach ($cart->items as $cartItem) {

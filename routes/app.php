@@ -12,6 +12,7 @@ use App\Http\Controllers\App\HomeController;
 use App\Http\Controllers\App\OrderController;
 use App\Http\Controllers\App\ProductController;
 use App\Http\Controllers\App\ProfileController;
+use App\Http\Controllers\App\PointsController;
 use App\Http\Controllers\App\ReviewController;
 use App\Http\Controllers\App\SettingController;
 use App\Http\Controllers\App\WishlistController;
@@ -74,6 +75,7 @@ Route::group(['prefix' => 'app'], function () {
 
         Route::get('profile/addresses', [ProfileController::class, 'addresses']);
         Route::get('profile', [ProfileController::class, 'show']);
+        Route::get('points', [PointsController::class, 'show']);
         Route::put('profile', [ProfileController::class, 'update']);
     });
 

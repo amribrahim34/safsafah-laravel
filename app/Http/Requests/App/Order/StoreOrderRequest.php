@@ -36,6 +36,8 @@ class StoreOrderRequest extends FormRequest
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
             'deliveryNotes' => 'nullable|string',
+            'usePoints' => 'sometimes|boolean',
+            'pointsToRedeem' => 'nullable|integer|min:1',
             'paymentType' => 'required|string|in:CASH_ON_DELIVERY,ONLINE',
         ];
     }

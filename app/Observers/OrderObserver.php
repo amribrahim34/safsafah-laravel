@@ -4,15 +4,18 @@ namespace App\Observers;
 
 use App\Models\Order;
 use App\Services\Collaborators\CollaboratorCommissionService;
+use App\Services\PointsService;
 
 /**
  * Orders change status from several places (admin panel, customer cancel, payment callbacks),
- * so the collaborator commission follows the model itself rather than each of those paths.
+ * so the collaborator commission and loyalty points follow the model itself rather than each of those paths.
  */
 class OrderObserver
 {
-    public function __construct(private readonly CollaboratorCommissionService $commissions)
-    {
+    public function __construct(
+        private readonly CollaboratorCommissionService $commissions,
+        private readonly PointsService $points,
+    ) {
     }
 
     public function created(Order $order): void
@@ -24,6 +27,8 @@ class OrderObserver
     {
         if ($order->wasChanged('status')) {
             $this->commissions->syncWithOrder($order);
+            // Loyalty points follow the status too: earned on COMPLETED, undone on cancel/refund/fail.
+            $this->points->syncWithOrder($order);
         }
     }
 }

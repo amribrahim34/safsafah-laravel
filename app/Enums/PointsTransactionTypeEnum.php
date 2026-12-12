@@ -9,6 +9,8 @@ enum PointsTransactionTypeEnum: string
     case REFERRAL    = 'REFERRAL';
     case SIGNUP_BONUS = 'SIGNUP_BONUS';
     case REDEMPTION  = 'REDEMPTION';
+    case PURCHASE_REVERSAL = 'PURCHASE_REVERSAL';
+    case REDEMPTION_REFUND = 'REDEMPTION_REFUND';
 
     public function label(): string
     {
@@ -18,6 +20,8 @@ enum PointsTransactionTypeEnum: string
             self::REFERRAL    => 'Referral',
             self::SIGNUP_BONUS => 'Signup Bonus',
             self::REDEMPTION  => 'Redemption',
+            self::PURCHASE_REVERSAL => 'Purchase reversal',
+            self::REDEMPTION_REFUND => 'Redemption refund',
         };
     }
 
