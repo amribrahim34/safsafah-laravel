@@ -1,6 +1,13 @@
 @php
     $frontendUrl = config('mail.store.frontend_url');
     $supportAddress = config('mail.store.support_address');
+    $storeSettings = rescue(fn () => \App\Models\Setting::query()->first(), null, false);
+    $contactDigits = fn ($value, $fallback) => preg_replace('/\D+/', '', (string) ($value ?: $fallback));
+    $contactMobile = $contactDigits($storeSettings?->mobile, '201061016045');
+    $contactWhatsapp = $contactDigits($storeSettings?->whatsapp, $contactMobile);
+    $contactEmail = $storeSettings?->email ?: $supportAddress;
+    $mobileDisplay = str_starts_with($contactMobile, '20') ? '0' . substr($contactMobile, 2) : $contactMobile;
+    $contactButton = 'display:inline-block;margin:4px;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;';
 @endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -30,15 +37,23 @@
 
                 @yield('content')
 
+                {{-- Contact --}}
+                <tr>
+                    <td style="padding:24px 24px 8px;text-align:center;border-top:1px solid #e3ebe9;">
+                        <p style="margin:0;font-size:15px;color:#1d2b28;font-weight:700;">عندك أي سؤال أو مشكلة؟ كلمنا</p>
+                        <p style="margin:6px 0 12px;font-size:13px;color:#5b6b67;">فريق صفصافة موجود يساعدك</p>
+                        <a href="https://wa.me/{{ $contactWhatsapp }}" style="{{ $contactButton }}background-color:#25D366;color:#ffffff;">واتساب</a>
+                        <a href="tel:+{{ $contactMobile }}" style="{{ $contactButton }}background-color:#237971;color:#ffffff;">اتصل <span dir="ltr">{{ $mobileDisplay }}</span></a>
+                        <a href="mailto:{{ $contactEmail }}" style="{{ $contactButton }}background-color:#ffffff;color:#237971;border:1px solid #237971;">ابعتلنا إيميل</a>
+                    </td>
+                </tr>
+
                 {{-- Footer --}}
                 <tr>
-                    <td style="background-color:#f7faf9;padding:20px 32px;text-align:center;border-top:1px solid #e3ebe9;">
-                        <p style="margin:0;font-size:13px;color:#5b6b67;line-height:1.8;">
-                            عندك سؤال؟ راسلنا على
-                            <a href="mailto:{{ $supportAddress }}" style="color:#237971;text-decoration:none;">{{ $supportAddress }}</a>
-                        </p>
-                        <p style="margin:6px 0 0;font-size:12px;color:#8a9a96;">
-                            <a href="{{ $frontendUrl }}" style="color:#8a9a96;text-decoration:none;">safsafah.com</a>
+                    <td style="background-color:#f7faf9;padding:16px 32px 20px;text-align:center;">
+                        <a href="{{ $frontendUrl }}" style="display:inline-block;margin:0 0 8px;font-size:14px;font-weight:700;color:#237971;text-decoration:none;">زوروا موقعنا: safsafah.com</a>
+                        <p style="margin:0;font-size:12px;color:#8a9a96;">
+                            <span dir="ltr">{{ $contactEmail }}</span>
                             &nbsp;·&nbsp; &copy; {{ date('Y') }} صفصافة
                         </p>
                     </td>
