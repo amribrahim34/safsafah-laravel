@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductMediaController;
 use App\Http\Controllers\Admin\ProductSupplierPriceController;
 use App\Http\Controllers\Admin\PromoCodeController;
+use App\Http\Controllers\Admin\PushNotificationController;
 use App\Http\Controllers\Admin\SkinConcernController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SkinTypesController;
@@ -92,6 +93,13 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('users/export', [UserController::class, 'export']);           // must be before {user}
         Route::get('users/{user}/favorites', [UserController::class, 'favorites']);
         Route::apiResource('users', UserController::class)->only(['index', 'show']);
+
+        // Push notifications (FCM topics or one customer)
+        Route::get('push-notifications/topics', [PushNotificationController::class, 'topics']);
+        Route::post('push-notifications/estimate', [PushNotificationController::class, 'estimate']);
+        Route::get('push-notifications', [PushNotificationController::class, 'index']);
+        Route::post('push-notifications', [PushNotificationController::class, 'store']);
+        Route::get('push-notifications/{pushNotification}', [PushNotificationController::class, 'show']);
 
         // Settings (singleton resource)
         Route::get('settings', [SettingController::class, 'show']);

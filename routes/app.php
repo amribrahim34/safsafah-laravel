@@ -6,6 +6,7 @@ use App\Http\Controllers\App\BeautyQuestionnaireController;
 use App\Http\Controllers\App\BlogCategoryController;
 use App\Http\Controllers\App\BlogController;
 use App\Http\Controllers\App\CartController;
+use App\Http\Controllers\App\DeviceController;
 use App\Http\Controllers\App\FiltersController;
 use App\Http\Controllers\App\HomeController;
 use App\Http\Controllers\App\OrderController;
@@ -33,6 +34,10 @@ Route::group(['prefix' => 'app'], function () {
     });
 
     Route::get('settings', [SettingController::class, 'show']);
+
+    // Push notifications: the app registers its FCM token (signed in or not).
+    Route::post('devices', [DeviceController::class, 'store'])->middleware('throttle:push-devices');
+    Route::delete('devices', [DeviceController::class, 'destroy'])->middleware('throttle:push-devices');
 
     Route::get('blogs', [BlogController::class, 'index']);
     Route::get('blogs/{slug}', [BlogController::class, 'show']);

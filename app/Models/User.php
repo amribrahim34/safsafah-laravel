@@ -114,6 +114,11 @@ class User extends Authenticatable
         return $this->hasMany(PointsTransaction::class);
     }
 
+    public function deviceTokens()
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
     // ─── Scopes ────────────────────────────────────────────────────────────────
 
     /**

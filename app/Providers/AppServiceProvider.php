@@ -2,6 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Address;
+use App\Models\BeautyProfile;
+use App\Models\Order;
+use App\Observers\PushAudienceObserver;
+use App\Services\Push\FcmClient;
+use App\Services\Push\PushAudience;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,7 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(FcmClient::class);
+        // One per request: collects which users/devices need a push topic re-sync.
+        $this->app->scoped(PushAudience::class);
     }
 
     /**
@@ -23,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureRateLimiting();
+
+        Order::observe(PushAudienceObserver::class);
+        Address::observe(PushAudienceObserver::class);
+        BeautyProfile::observe(PushAudienceObserver::class);
     }
 
     /**
@@ -60,6 +72,11 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(20)->by('google-auth:'.$request->ip()),
                 Limit::perHour(200)->by('google-auth:'.$request->ip()),
             ];
+        });
+
+        // POST/DELETE app/devices: public (guests register too), so limit per client IP.
+        RateLimiter::for('push-devices', function (Request $request) {
+            return Limit::perMinute(30)->by('push-devices:'.$request->ip());
         });
 
         // POST auth/forgot-password and auth/reset-password: slow down guessing and email flooding,
