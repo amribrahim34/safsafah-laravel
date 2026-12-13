@@ -1,5 +1,8 @@
 {{-- Order items, totals, payment method and delivery address. Expects $order and $paymentLabel. --}}
-@php($money = fn ($amount) => number_format((float) $amount, 2) . ' ج.م')
+@php
+    // Keep the block form. The one-line directive breaks this template.
+    $money = fn ($amount) => number_format((float) $amount, 2) . ' ج.م';
+@endphp
 
 <tr>
     <td style="padding:24px 20px 0;">
