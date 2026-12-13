@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Apply SetLocale middleware globally to all requests
         $middleware->append(\App\Http\Middleware\SetLocale::class);
+
+        // This is an API with no login page. Without this, a guest request that doesn't ask for
+        // JSON fails with "Route [login] not defined" (500) instead of 401.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
 
         $middleware->alias([
             'is_admin' => \App\Http\Middleware\IsAdmin::class,

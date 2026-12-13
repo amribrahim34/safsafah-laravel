@@ -251,7 +251,8 @@ class Product extends Model
     {
         $user = auth('sanctum')->user();
 
-        if (! $user) {
+        // Admin tokens reach the shop endpoints too, and admins have no beauty profile.
+        if (! $user instanceof User) {
             return false;
         }
 
