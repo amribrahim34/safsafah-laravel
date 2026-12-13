@@ -14,6 +14,10 @@ use App\Http\Controllers\Admin\GiftWheelPrizeController;
 use App\Http\Controllers\Admin\GiftWheelSpinController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OrderShipmentController;
+use App\Http\Controllers\Admin\OrderShippingQuoteController;
+use App\Http\Controllers\Admin\ShipmentTrackingController;
+use App\Http\Controllers\Admin\ShippingCityController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductMediaController;
 use App\Http\Controllers\Admin\ProductSupplierPriceController;
@@ -89,6 +93,14 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('pending-orders/sourcing', [SupplierSourcingController::class, 'pendingOrders']);
         Route::get('orders/{order}/supplier-availability', [SupplierSourcingController::class, 'order']);
         Route::apiResource('orders', OrderController::class);
+
+        // Shipping (price, book and track with a carrier)
+        Route::get('shipping/cities', [ShippingCityController::class, 'index']);
+        Route::get('orders/{order}/shipment', [OrderShipmentController::class, 'show']);
+        Route::post('orders/{order}/shipment', [OrderShipmentController::class, 'store']);
+        Route::delete('orders/{order}/shipment', [OrderShipmentController::class, 'destroy']);
+        Route::post('orders/{order}/shipment/tracking', [ShipmentTrackingController::class, 'store']);
+        Route::post('orders/{order}/shipping-quotes', [OrderShippingQuoteController::class, 'store']);
 
         // User management
         Route::get('users/export', [UserController::class, 'export']);           // must be before {user}

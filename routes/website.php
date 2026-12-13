@@ -14,6 +14,7 @@ use App\Http\Controllers\Website\FiltersController;
 use App\Http\Controllers\Website\GiftWheelController;
 use App\Http\Controllers\Website\HomeController;
 use App\Http\Controllers\Website\OrderController;
+use App\Http\Controllers\Website\OrderTrackingController;
 use App\Http\Controllers\Website\ProductController;
 use App\Http\Controllers\Website\ProfileController;
 use App\Http\Controllers\Website\PointsController;
@@ -73,6 +74,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('orders', [OrderController::class, 'store']);
     Route::get('orders/paginated', [OrderController::class, 'index']);
     Route::get('orders/{id}', [OrderController::class, 'show']);
+    Route::get('orders/{id}/tracking', [OrderTrackingController::class, 'show'])->whereNumber('id')->middleware('throttle:60,1');
     Route::post('orders/{id}/cancel', [OrderController::class, 'cancel']);
 
     Route::post('beauty-profile', [BeautyProfileController::class, 'store']);

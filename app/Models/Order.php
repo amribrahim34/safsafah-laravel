@@ -24,6 +24,7 @@ class Order extends Model
         'status',
         'promo_code_id',
         'address_id',
+        'recipient_phone',
     ];
 
     public function user()
@@ -34,6 +35,11 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function shipment()
+    {
+        return $this->hasOne(Shipment::class);
     }
 
     public function payment()

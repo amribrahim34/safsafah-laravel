@@ -29,6 +29,7 @@ class OrderResource extends JsonResource
             'promo_code' => new PromoCodeResource($this->whenLoaded('promoCode')),
             'address' => new AddressResource($this->whenLoaded('address')),
             'payment' => new PaymentResource($this->whenLoaded('payment')),
+            'recipient_phone' => $this->recipient_phone,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

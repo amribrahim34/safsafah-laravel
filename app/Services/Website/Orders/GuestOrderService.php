@@ -71,6 +71,7 @@ class GuestOrderService
                 'total'     => $totals['total'],
                 'status'    => OrderStatusEnum::PENDING->value,
                 'address_id' => $address->id,
+                'recipient_phone' => $data['customerMobile'],
             ]);
 
             // 6. Create order items

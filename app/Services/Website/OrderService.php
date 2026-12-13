@@ -49,6 +49,7 @@ class OrderService
                 'total' => $totals['total'],
                 'status' => OrderStatusEnum::PENDING->value,
                 'address_id' => $address->id,
+                'recipient_phone' => $data['customerMobile'],
                 'promo_code_id' => $cart->promo_code_id,
             ]);
 
@@ -141,7 +142,7 @@ class OrderService
     {
         $order = Order::where('id', $id)
             ->where('user_id', $userId)
-            ->with(['items.product.media', 'payment', 'address'])
+            ->with(['items.product.media', 'payment', 'address', 'shipment'])
             ->first();
 
         if (!$order) {
@@ -155,7 +156,8 @@ class OrderService
     {
         $order = $this->getOrderById($id, $userId);
 
-        if ($order->status !== OrderStatusEnum::PENDING->value) {
+        // A booked parcel is already with a courier, whatever the order status still says.
+        if ($order->status !== OrderStatusEnum::PENDING->value || $order->shipment) {
             throw new RuntimeException(__('messages.order_cannot_be_canceled'));
         }
 
@@ -169,7 +171,7 @@ class OrderService
     {
         return Order::where('user_id', $user->id)
             ->when($statuses !== [], fn ($q) => $q->whereIn('status', $statuses))
-            ->with(['items.product.media', 'payment', 'address'])
+            ->with(['items.product.media', 'payment', 'address', 'shipment'])
             ->latest()
             ->paginate($perPage);
     }

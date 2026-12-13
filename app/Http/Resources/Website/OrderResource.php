@@ -25,6 +25,7 @@ class OrderResource extends JsonResource
             'pointsRedeemed' => (int) $this->points_redeemed,
             'pointsDiscount' => (float) $this->points_discount,
             'status' => $this->status,
+            'hasTracking' => $this->relationLoaded('shipment') && (bool) $this->shipment?->status->isBooked(),
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,
             'address' => $this->address, // Assuming it's a JSON field or relation
