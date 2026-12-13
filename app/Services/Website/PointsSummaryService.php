@@ -5,7 +5,6 @@ namespace App\Services\Website;
 use App\Models\User;
 use App\Services\PointsService;
 use App\Services\Website\Orders\OrderCalculationService;
-use Throwable;
 
 /**
  * The customer's points, as the website and the mobile app show them: balance, what it is
@@ -24,17 +23,10 @@ class PointsSummaryService
     {
         $user->refresh();
 
-        $eligible = 0.0;
         $cart = $this->carts->getCart($user);
-        if ($cart->items->isNotEmpty()) {
-            try {
-                $totals = $this->calculator->calculate($cart->items, $cart->promoCode);
-                $eligible = max(0, $totals['subtotal'] - $totals['discount']);
-            } catch (Throwable) {
-                // A promo code that no longer applies fails checkout anyway; quote without it.
-                $eligible = $this->calculator->calculateSubtotal($cart->items);
-            }
-        }
+        $blockedBy = $this->points->blockedBy($cart->items, $cart->promoCode);
+        // With another discount in the cart there is nothing points may be spent on.
+        $eligible = $blockedBy ? 0.0 : $this->calculator->calculateSubtotal($cart->items);
 
         $quote = $this->points->quote($user, $eligible);
 
@@ -49,6 +41,7 @@ class PointsSummaryService
                 'maxRedeemablePoints' => $quote['maxRedeemablePoints'],
                 'maxDiscount'         => $quote['maxDiscount'],
                 'canRedeem'           => $quote['canRedeem'],
+                'blockedBy'           => $blockedBy,
             ],
             'transactions' => $user->pointsTransactions()
                 ->orderByDesc('id')

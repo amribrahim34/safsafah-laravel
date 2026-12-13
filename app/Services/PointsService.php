@@ -9,7 +9,9 @@ use App\Enums\PointsTransactionTypeEnum;
 use App\Models\Order;
 use App\Models\PointsConfig;
 use App\Models\PointsTransaction;
+use App\Models\PromoCode;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -22,8 +24,9 @@ use RuntimeException;
  *
  * Spending: at checkout a signed-in customer can turn points into a discount worth
  * POINTS_TO_CURRENCY_RATIO EGP each, from MIN_POINTS_TO_REDEEM points upwards, up to the
- * products total after any promo / gift wheel code. The points leave the balance when the order
- * is placed and come back if the order is canceled, refunded or failed.
+ * products total. Points never combine with another discount: not with a promo / gift wheel
+ * code, and not while any product in the cart is on sale (see blockedBy). The points leave the
+ * balance when the order is placed and come back if the order is canceled, refunded or failed.
  *
  * Every change is written to points_transactions with the order as reference, and the order's
  * own log is what decides whether an award or a refund already happened, so each runs once.
@@ -138,6 +141,30 @@ class PointsService
     // ---------------------------------------------------------------------------------------
     // Spending
     // ---------------------------------------------------------------------------------------
+
+    /** Points cannot be spent because a promo or gift wheel code is applied. */
+    public const BLOCKED_BY_PROMO = 'promo_code';
+
+    /** Points cannot be spent because a product in the cart is on sale. */
+    public const BLOCKED_BY_DISCOUNT = 'discounted_product';
+
+    /**
+     * Why points cannot be spent on this cart, or null when they can.
+     *
+     * @param  Collection<int, \App\Models\CartItem>  $items  with their product
+     */
+    public function blockedBy(Collection $items, ?PromoCode $promoCode): ?string
+    {
+        if ($promoCode) {
+            return self::BLOCKED_BY_PROMO;
+        }
+
+        $onSale = $items->contains(
+            fn ($item) => $item->product && $item->product->final_price < (float) $item->product->price
+        );
+
+        return $onSale ? self::BLOCKED_BY_DISCOUNT : null;
+    }
 
     /**
      * What the customer could spend against an order worth $eligibleAmount EGP of products.

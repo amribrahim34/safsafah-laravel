@@ -39,4 +39,6 @@ return [
     'points_below_minimum' => 'تحتاج إلى :min نقطة على الأقل لاستخدام النقاط.',
     'points_not_enough' => 'رصيد نقاطك لا يكفي.',
     'points_cannot_be_used' => 'لا يمكن استخدام النقاط في هذا الطلب.',
+    'points_not_with_promo' => 'لا يمكن استخدام النقاط مع كود خصم.',
+    'points_not_with_discount' => 'لا يمكن استخدام النقاط مع منتجات عليها خصم.',
 ];

@@ -187,7 +187,7 @@ test('a chosen number of points can be spent', function () {
         ->and($user->fresh()->points)->toBe(750);
 });
 
-test('points stack after a promo or gift wheel code', function () {
+test('points cannot be used together with a promo or gift wheel code', function (string $prefix) {
     $user = User::factory()->create(['points' => 5000]);
     $promo = PromoCode::factory()->create([
         'code' => 'WHEEL10', 'discount' => 10, 'is_percent' => true, 'active' => true,
@@ -196,12 +196,53 @@ test('points stack after a promo or gift wheel code', function () {
     ]);
     pointsCartFor($user, 300, 1, $promo);
 
-    $res = placeOrder($this, $user, ['usePoints' => true])->assertCreated();
+    $this->actingAs($user)->getJson("$prefix/points")->assertOk()
+        ->assertJsonPath('data.cart.canRedeem', false)
+        ->assertJsonPath('data.cart.maxDiscount', 0)
+        ->assertJsonPath('data.cart.blockedBy', 'promo_code');
 
-    // 300 - 30 promo = 270 left for points -> 2700 points, shipping 50 still due.
-    $res->assertJsonPath('data.pointsRedeemed', 2700);
-    expect((float) $res->json('data.total'))->toBe(50.0)
-        ->and($user->fresh()->points)->toBe(2300);
+    placeOrder($this, $user, ['usePoints' => true], $prefix)->assertStatus(400)
+        ->assertJsonPath('message', __('messages.points_not_with_promo'));
+
+    expect($user->fresh()->points)->toBe(5000)->and(Order::count())->toBe(0);
+
+    // The order still goes through with the code alone.
+    placeOrder($this, $user, [], $prefix)->assertCreated()->assertJsonPath('data.pointsRedeemed', 0);
+})->with(['/api', '/api/app']);
+
+test('points cannot be used when a product in the cart is discounted', function () {
+    $user = User::factory()->create(['points' => 5000]);
+    $cart = pointsCartFor($user, 300);
+    $onSale = Product::factory()->create([
+        'price' => 200, 'discount' => 20,
+        'discount_starts_at' => now()->subDay(), 'discount_ends_at' => now()->addDay(),
+    ]);
+    CartItem::factory()->create(['cart_id' => $cart->id, 'product_id' => $onSale->id, 'quantity' => 1]);
+
+    $this->actingAs($user)->getJson('/api/points')->assertOk()
+        ->assertJsonPath('data.cart.canRedeem', false)
+        ->assertJsonPath('data.cart.blockedBy', 'discounted_product');
+
+    placeOrder($this, $user, ['pointsToRedeem' => 200])->assertStatus(400)
+        ->assertJsonPath('message', __('messages.points_not_with_discount'));
+
+    expect($user->fresh()->points)->toBe(5000)->and(Order::count())->toBe(0);
+});
+
+test('a product discount that has ended does not block points', function () {
+    $user = User::factory()->create(['points' => 1000]);
+    $cart = pointsCartFor($user, 300);
+    $cart->items->first()->product->update([
+        'discount' => 20,
+        'discount_starts_at' => now()->subWeek(), 'discount_ends_at' => now()->subDay(),
+    ]);
+
+    $this->actingAs($user)->getJson('/api/points')->assertOk()
+        ->assertJsonPath('data.cart.canRedeem', true)
+        ->assertJsonPath('data.cart.blockedBy', null);
+
+    placeOrder($this, $user, ['usePoints' => true])->assertCreated()
+        ->assertJsonPath('data.pointsRedeemed', 1000);
 });
 
 test('below the minimum the order is refused and nothing is taken', function () {

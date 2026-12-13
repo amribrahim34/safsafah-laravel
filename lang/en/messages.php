@@ -39,4 +39,6 @@ return [
     'points_below_minimum' => 'You need at least :min points to use them.',
     'points_not_enough' => 'You do not have that many points.',
     'points_cannot_be_used' => 'Points cannot be used on this order.',
+    'points_not_with_promo' => 'Points cannot be used together with a promo code.',
+    'points_not_with_discount' => 'Points cannot be used with discounted products.',
 ];

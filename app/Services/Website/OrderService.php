@@ -55,11 +55,16 @@ class OrderService
             // 4b. Spend loyalty points, if asked. Runs in this transaction, so a failed order
             //     never keeps the deduction, and once per order.
             if (!empty($data['usePoints']) || !empty($data['pointsToRedeem'])) {
-                $eligible = max(0, $totals['subtotal'] - $totals['discount']);
+                $blockedBy = $this->pointsService->blockedBy($cart->items, $cart->promoCode);
+                if ($blockedBy) {
+                    throw new RuntimeException(__($blockedBy === PointsService::BLOCKED_BY_PROMO
+                        ? 'messages.points_not_with_promo'
+                        : 'messages.points_not_with_discount'));
+                }
                 $redeemed = $this->pointsService->redeemForOrder(
                     $user,
                     $order,
-                    $eligible,
+                    $totals['subtotal'],
                     isset($data['pointsToRedeem']) ? (int) $data['pointsToRedeem'] : null,
                 );
                 $order->update([
