@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdatePromoCodeRequest extends FormRequest
 {
@@ -22,7 +23,7 @@ class UpdatePromoCodeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => 'required|string|unique:promo_codes,code,' . $this->route('id'), // Assuming 'id' is route param
+            'code' => ['required', 'string', Rule::unique('promo_codes', 'code')->ignore($this->route('promo_code'))],
             'discount' => 'required|numeric',
             'is_percent' => 'boolean',
             'expiry_date' => 'nullable|date',

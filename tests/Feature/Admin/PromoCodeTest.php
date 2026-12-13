@@ -129,3 +129,36 @@ test('can list promo code orders with customer name and total sum across all pag
         ->assertJsonPath('meta.total', 2)
         ->assertJsonPath('data.0.user.name', 'Sara Ahmed');
 });
+
+test('can deactivate a promo code without changing its code', function () {
+    $admin = Admin::factory()->create();
+    $promoCode = PromoCode::factory()->create(['code' => 'KEEPME', 'active' => true]);
+
+    Sanctum::actingAs($admin, ['*']);
+    $response = $this->putJson("/api/admin/promo-codes/{$promoCode->id}", [
+        'code' => 'KEEPME',
+        'discount' => $promoCode->discount,
+        'is_percent' => $promoCode->is_percent,
+        'active' => false,
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.active', false);
+
+    $this->assertDatabaseHas('promo_codes', ['id' => $promoCode->id, 'active' => false]);
+});
+
+test('cannot rename a promo code to one that is already taken', function () {
+    $admin = Admin::factory()->create();
+    PromoCode::factory()->create(['code' => 'TAKEN']);
+    $promoCode = PromoCode::factory()->create(['code' => 'MINE']);
+
+    Sanctum::actingAs($admin, ['*']);
+    $response = $this->putJson("/api/admin/promo-codes/{$promoCode->id}", [
+        'code' => 'TAKEN',
+        'discount' => 10,
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors('code');
+});
