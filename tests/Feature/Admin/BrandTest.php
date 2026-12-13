@@ -2,6 +2,7 @@
 
 use App\Models\Admin;
 use App\Models\Brand;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 
@@ -103,4 +104,60 @@ test('can create, show, update, and delete brand with seo fields', function () {
         ->assertStatus(204);
 
     $this->assertDatabaseMissing('brands', ['id' => $secondBrandId]);
+});
+
+function brandNames($test, string $query): array
+{
+    Sanctum::actingAs(Admin::factory()->create(), ['*']);
+
+    return $test->getJson("/api/admin/brands?{$query}")->assertOk()->json('data.*.name_en');
+}
+
+test('brand search matches either name and forgives common spelling differences', function (string $term, string $expected) {
+    Brand::factory()->create(['name_ar' => 'ذا أورديناري', 'name_en' => 'The Ordinary', 'slug' => 'the-ordinary']);
+    Brand::factory()->create(['name_ar' => 'باولا تشويس', 'name_en' => 'Paula’s Choice', 'slug' => 'paulas-choice']);
+    Brand::factory()->create(['name_ar' => 'لاروش بوزيه', 'name_en' => 'La Roche-Posay', 'slug' => 'la-roche-posay']);
+    Brand::factory()->create(['name_ar' => 'إيتود', 'name_en' => 'Etude', 'slug' => 'etude']);
+
+    expect(brandNames($this, 'search='.urlencode($term)))->toBe([$expected]);
+})->with([
+    'arabic without hamza' => ['اورديناري', 'The Ordinary'],
+    'arabic hamza below' => ['ايتود', 'Etude'],
+    'ha for ta marbuta' => ['بوزية', 'La Roche-Posay'],
+    'arabic without the space' => ['لا روش', 'La Roche-Posay'],
+    'english any case' => ['ordinary', 'The Ordinary'],
+    'straight apostrophe' => ["paula's", 'Paula’s Choice'],
+    'no hyphen' => ['roche posay', 'La Roche-Posay'],
+]);
+
+test('brands can be filtered to those without products', function () {
+    $stocked = Brand::factory()->create(['name_en' => 'Stocked']);
+    Brand::factory()->create(['name_en' => 'Empty']);
+    Product::factory()->create(['brand_id' => $stocked->id]);
+
+    expect(brandNames($this, 'without_products=1'))->toBe(['Empty'])
+        ->and(brandNames($this, 'without_products=0'))->toBe(['Stocked', 'Empty']);
+});
+
+test('brands can be sorted by how many products they have, across pages', function () {
+    foreach (['None' => 0, 'Few' => 1, 'Many' => 3] as $name => $count) {
+        $brand = Brand::factory()->create(['name_en' => $name]);
+        Product::factory()->count($count)->create(['brand_id' => $brand->id]);
+    }
+    Brand::factory()->count(9)->create()->each(
+        fn (Brand $brand) => Product::factory()->count(2)->create(['brand_id' => $brand->id])
+    );
+
+    Sanctum::actingAs(Admin::factory()->create(), ['*']);
+    $this->getJson('/api/admin/brands?sort=products_desc')->assertOk()
+        ->assertJsonPath('data.0.name_en', 'Many')
+        ->assertJsonPath('data.0.products_count', 3)
+        ->assertJsonPath('meta.total', 12);
+    $this->getJson('/api/admin/brands?sort=products_desc&page=2')->assertOk()
+        ->assertJsonPath('data.1.name_en', 'None')
+        ->assertJsonPath('data.1.products_count', 0);
+    $this->getJson('/api/admin/brands?sort=products_asc')->assertOk()
+        ->assertJsonPath('data.0.name_en', 'None')
+        ->assertJsonPath('data.1.name_en', 'Few');
+    $this->getJson('/api/admin/brands?sort=nonsense')->assertStatus(422);
 });

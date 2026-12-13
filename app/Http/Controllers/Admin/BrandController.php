@@ -20,7 +20,11 @@ class BrandController extends Controller
      */
     public function index(GetBrandsRequest $request)
     {
-        $brands = $this->brandService->getAllBrandsPagenated($request->search);
+        $brands = $this->brandService->getAllBrandsPagenated(
+            $request->search,
+            $request->boolean('without_products'),
+            $request->validated('sort'),
+        );
         return BrandResource::collection($brands);
     }
 

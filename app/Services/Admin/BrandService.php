@@ -12,10 +12,17 @@ class BrandService
     {
     }
 
-    public function getAllBrandsPagenated($search = null)
+    /** @param  string|null  $sort  products_desc or products_asc; the order they were added otherwise */
+    public function getAllBrandsPagenated($search = null, bool $withoutProducts = false, ?string $sort = null)
     {
         return Brand::query()
+            ->withCount('products')
             ->search($search)
+            ->when($withoutProducts, fn ($q) => $q->doesntHave('products'))
+            ->when($sort, fn ($q) => $q
+                ->orderBy('products_count', $sort === 'products_asc' ? 'asc' : 'desc')
+                ->orderBy('name_en'))
+            ->orderBy('id')
             ->paginate(10);
     }
 

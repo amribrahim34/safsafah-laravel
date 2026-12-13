@@ -29,12 +29,31 @@ class Brand extends Model
         return $this->hasMany(Product::class);
     }
 
+    /**
+     * Spellings that must find each other: the hamza forms of alef (and of waw and ya), ta
+     * marbuta / ha, alef maqsura / ya, and the spaces and punctuation people leave out.
+     */
+    private const SEARCH_FOLDS = [
+        'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ؤ' => 'و', 'ئ' => 'ي', 'ة' => 'ه', 'ى' => 'ي',
+        'ـ' => '', ' ' => '', '-' => '', '.' => '', "'" => '', '’' => '',
+    ];
+
+    /** Matches the Arabic name, the English name or the slug. */
     public function scopeSearch($query, $search)
     {
         return $query->when($search, function ($q) use ($search) {
-            $q->where(function ($q) use ($search) {
-                $q->where('name_ar', 'like', "%{$search}%")
-                  ->orWhere('name_en', 'like', "%{$search}%");
+            $term = strtr($search, self::SEARCH_FOLDS) ?: $search;
+
+            $q->where(function ($q) use ($term) {
+                foreach (['name_ar', 'name_en', 'slug'] as $column) {
+                    $sql = $column;
+                    $bindings = [];
+                    foreach (self::SEARCH_FOLDS as $from => $to) {
+                        $sql = "REPLACE({$sql}, ?, ?)";
+                        array_push($bindings, (string) $from, $to);
+                    }
+                    $q->orWhereRaw("{$sql} LIKE ?", [...$bindings, "%{$term}%"]);
+                }
             });
         });
     }
