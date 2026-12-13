@@ -68,6 +68,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::put('cart/items/{cartItem}', [CartController::class, 'update']);
     Route::delete('cart/items/{cartItem}', [CartController::class, 'destroy']);
     Route::post('cart/promo-code', [CartController::class, 'applyPromoCode']);
+    Route::delete('cart/promo-code', [CartController::class, 'removePromoCode']);
 
     Route::post('orders', [OrderController::class, 'store']);
     Route::get('orders/paginated', [OrderController::class, 'index']);

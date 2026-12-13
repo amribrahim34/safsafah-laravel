@@ -45,6 +45,11 @@ class CartController extends Controller
         return new CartResource($cart);
     }
 
+    public function removePromoCode(Request $request)
+    {
+        return new CartResource($this->cartService->removePromo($request->user()));
+    }
+
     public function applyPromoCode(ApplyPromoCodeRequest $request)
     {
         $cart = $this->cartService->applyPromo($request->user(), $request->validated()['code']);

@@ -73,4 +73,13 @@ class CartService
 
         return $cart->load(['items.product', 'promoCode']);
     }
+
+    public function removePromo($user): Cart
+    {
+        $cart = $this->getCart($user);
+        $cart->promo_code_id = null;
+        $cart->save();
+
+        return $cart->load(['items.product', 'promoCode']);
+    }
 }
