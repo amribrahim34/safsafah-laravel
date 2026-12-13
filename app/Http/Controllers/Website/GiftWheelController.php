@@ -49,9 +49,15 @@ class GiftWheelController extends Controller
 
         $spin = $result['spin'];
         $won = $spin->code !== null;
+        $codeStatus = $this->service->codeStatus($spin);
 
         $message = match (true) {
-            $result['already_spun'] => __('website/gift_wheel.already_spun', [
+            $result['already_spun'] => __('website/gift_wheel.'.match ($codeStatus) {
+                'active' => 'already_spun_same_code',
+                'used' => 'already_spun_used',
+                'expired' => 'already_spun_expired',
+                default => 'already_spun',
+            }, [
                 'date' => $spin->created_at->copy()->addDays(GiftWheelService::COOLDOWN_DAYS)->toDateString(),
             ]),
             $won => __('website/gift_wheel.won', ['prize' => $this->label($spin)]),
@@ -76,7 +82,9 @@ class GiftWheelController extends Controller
                 'type' => $spin->prize_type,
                 'value' => $spin->prize_value,
             ],
-            'code' => $spin->code,
+            // A used or expired code is not handed out again, or it looks like a new prize.
+            'code' => $this->service->codeStatus($spin) === 'active' ? $spin->code : null,
+            'code_status' => $this->service->codeStatus($spin),
             'expires_at' => $spin->expires_at?->toIso8601String(),
             'spun_at' => $spin->created_at->toIso8601String(),
             'next_spin_at' => $spin->created_at->copy()->addDays(GiftWheelService::COOLDOWN_DAYS)->toIso8601String(),

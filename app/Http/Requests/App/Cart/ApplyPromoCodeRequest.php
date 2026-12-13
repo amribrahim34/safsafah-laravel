@@ -25,4 +25,9 @@ class ApplyPromoCodeRequest extends FormRequest
             'code' => 'required|exists:promo_codes,code',
         ];
     }
+
+    public function messages(): array
+    {
+        return ['code.exists' => __('website/promo.unknown')];
+    }
 }

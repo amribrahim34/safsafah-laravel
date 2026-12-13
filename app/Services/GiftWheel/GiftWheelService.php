@@ -120,6 +120,26 @@ class GiftWheelService
         });
     }
 
+    /** 'active', 'used' or 'expired' for a spin that won a code; null when it won nothing. */
+    public function codeStatus(GiftWheelSpin $spin): ?string
+    {
+        if ($spin->code === null) {
+            return null;
+        }
+
+        $promo = $spin->promoCode;
+
+        if ($promo && $promo->usage_limit && $promo->times_used >= $promo->usage_limit) {
+            return 'used';
+        }
+
+        if (! $promo || ! $promo->active || $promo->expiry_date?->isPast()) {
+            return 'expired';
+        }
+
+        return 'active';
+    }
+
     /** Where the spin's prize sits on the wheel as currently drawn, or null if it is no longer shown. */
     public function sliceIndex(GiftWheelSpin $spin, Collection $prizes): ?int
     {

@@ -189,3 +189,19 @@ test('the wheel is on by default in the public settings', function () {
 
     $this->getJson('/api/settings')->assertJsonPath('data.gift_wheel_enabled', true);
 });
+
+test('a used or expired code is not handed out again', function (array $change, string $status) {
+    onlyPrizes(GiftWheelPrize::factory()->create(['value' => 15]));
+    $this->postJson('/api/gift-wheel/spin', ['email' => 'sara@gmail.com'])->assertCreated();
+
+    PromoCode::sole()->update($change);
+
+    $this->postJson('/api/gift-wheel/spin', ['email' => 'sara@gmail.com'])
+        ->assertOk()
+        ->assertJsonPath('data.already_spun', true)
+        ->assertJsonPath('data.code_status', $status)
+        ->assertJsonPath('data.code', null);
+})->with([
+    'used' => [['times_used' => 1], 'used'],
+    'expired' => [['expiry_date' => '2020-01-01'], 'expired'],
+]);

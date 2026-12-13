@@ -32,3 +32,16 @@ test('a shopper can take the promo code off the cart', function (string $prefix)
         ->assertJsonPath('data.promoCode', null)
         ->assertJsonPath('data.discountAmount', 0);
 })->with(['/api', '/api/app']);
+
+test('a code that cannot be used says why, in the shopper language', function (array $attributes, string $key) {
+    Sanctum::actingAs(User::factory()->create(), ['*']);
+    promo($attributes);
+
+    $this->postJson('/api/app/cart/promo-code', ['code' => 'TEST10'], ['Accept-Language' => 'ar'])
+        ->assertStatus(422)
+        ->assertJsonPath('message', trans("website/promo.{$key}", [], 'ar'));
+})->with([
+    'used' => [['times_used' => 1], 'used'],
+    'expired' => [['expiry_date' => '2020-01-01'], 'expired'],
+    'inactive' => [['active' => false], 'inactive'],
+]);

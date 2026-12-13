@@ -2,6 +2,7 @@
 
 namespace App\Services\Website\Orders;
 
+use App\Exceptions\PromoCodeException;
 use App\Models\PromoCode;
 use Carbon\Carbon;
 use Exception;
@@ -17,22 +18,23 @@ class OrderCalculationService
         return $items->sum(fn($item) => $item->product->price * $item->quantity);
     }
 
+    /** @throws PromoCodeException with the reason, in the shopper's language. */
     public function validatePromoCode(PromoCode $promoCode, float $subtotal): void
     {
         if (!$promoCode->active) {
-            throw new Exception('Promo code is inactive.');
+            throw new PromoCodeException(__('website/promo.inactive'));
         }
 
         if ($promoCode->expiry_date && $promoCode->expiry_date->isPast()) {
-            throw new Exception('Promo code has expired.');
+            throw new PromoCodeException(__('website/promo.expired'));
         }
 
         if ($promoCode->usage_limit && $promoCode->times_used >= $promoCode->usage_limit) {
-            throw new Exception('Promo code usage limit has been reached.');
+            throw new PromoCodeException(__('website/promo.used'));
         }
 
         if ($promoCode->min_order_value && $subtotal < $promoCode->min_order_value) {
-            throw new Exception("A minimum order value of {$promoCode->min_order_value} is required for this promo code.");
+            throw new PromoCodeException(__('website/promo.min_order', ['amount' => (float) $promoCode->min_order_value]));
         }
     }
 
