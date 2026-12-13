@@ -4,10 +4,13 @@ namespace App\Models;
 
 use App\Enums\CollaboratorCommissionStatusEnum;
 use App\Enums\CollaboratorStatusEnum;
+use App\Observers\CollaboratorObserver;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[ObservedBy(CollaboratorObserver::class)]
 class Collaborator extends Model
 {
     use HasFactory;

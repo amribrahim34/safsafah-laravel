@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GiftWheelPrizeController;
 use App\Http\Controllers\Admin\GiftWheelSpinController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductMediaController;
@@ -93,6 +94,11 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('users/export', [UserController::class, 'export']);           // must be before {user}
         Route::get('users/{user}/favorites', [UserController::class, 'favorites']);
         Route::apiResource('users', UserController::class)->only(['index', 'show']);
+
+        // The dashboard's own notifications (new orders, status changes, applications)
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('notifications/{id}/read', [NotificationController::class, 'read'])->whereNumber('id');
 
         // Push notifications (FCM topics or one customer)
         Route::get('push-notifications/topics', [PushNotificationController::class, 'topics']);

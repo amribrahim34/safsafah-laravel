@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Order;
+use App\Services\Admin\AdminNotifier;
 use App\Services\Collaborators\CollaboratorCommissionService;
 use App\Services\PointsService;
 
@@ -15,12 +16,14 @@ class OrderObserver
     public function __construct(
         private readonly CollaboratorCommissionService $commissions,
         private readonly PointsService $points,
+        private readonly AdminNotifier $notifier,
     ) {
     }
 
     public function created(Order $order): void
     {
         $this->commissions->recordForOrder($order);
+        $this->notifier->orderCreated($order);
     }
 
     public function updated(Order $order): void
@@ -29,6 +32,7 @@ class OrderObserver
             $this->commissions->syncWithOrder($order);
             // Loyalty points follow the status too: earned on COMPLETED, undone on cancel/refund/fail.
             $this->points->syncWithOrder($order);
+            $this->notifier->orderStatusChanged($order, (string) $order->getOriginal('status'), (string) $order->status);
         }
     }
 }
