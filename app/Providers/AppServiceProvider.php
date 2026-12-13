@@ -58,6 +58,14 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // POST orders/guest/quote: public and says whether a code exists, so slow down guessing.
+        RateLimiter::for('promo-quote', function (Request $request) {
+            return [
+                Limit::perMinute(15)->by('promo-quote:'.$request->ip()),
+                Limit::perHour(100)->by('promo-quote-h:'.$request->ip()),
+            ];
+        });
+
         // POST gift-wheel/spin: a few tries per IP, so one visitor can't farm codes with many emails.
         RateLimiter::for('gift-wheel-spin', function (Request $request) {
             return Limit::perHour(5)->by('gift-wheel:' . $request->ip())->response(function () {

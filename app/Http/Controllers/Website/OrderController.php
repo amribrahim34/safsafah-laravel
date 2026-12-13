@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Website;
 
+use App\Exceptions\PromoCodeException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Website\Order\GuestOrderRequest;
+use App\Http\Requests\Website\Order\GuestQuoteRequest;
 use App\Http\Requests\Website\Order\StoreOrderRequest;
 use App\Http\Resources\Website\OrderResource;
 use App\Http\Resources\Website\UserResource;
@@ -62,6 +64,20 @@ class OrderController extends Controller
         }
     }
 
+    /** The price of a guest order with a promo code, before the order is placed. */
+    public function guestQuote(GuestQuoteRequest $request)
+    {
+        $totals = $this->guestOrderService->quote($request->validated());
+
+        return response()->json([
+            'code'     => strtoupper(trim($request->validated('promoCode'))),
+            'subtotal' => (float) $totals['subtotal'],
+            'discount' => (float) $totals['discount'],
+            'shipping' => (float) $totals['shipping'],
+            'total'    => (float) $totals['total'],
+        ]);
+    }
+
     public function guestOrder(GuestOrderRequest $request)
     {
         try {
@@ -71,6 +87,8 @@ class OrderController extends Controller
                 'order' => new OrderResource($result['order']),
                 'token' => $result['token'],
             ], 201);
+        } catch (PromoCodeException $e) {
+            throw $e; // 422 with the reason under `code`
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

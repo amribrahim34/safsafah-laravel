@@ -95,7 +95,7 @@ class OrderCalculationService
         }
 
         $tax = 0;
-        $shipping = $subtotal > self::FREE_SHIPPING_THRESHOLD ? 0 : self::SHIPPING_COST;
+        $shipping = $subtotal >= self::FREE_SHIPPING_THRESHOLD ? 0 : self::SHIPPING_COST;
         $total = max(0, $subtotal - $discount + $tax + $shipping);
 
         return compact('subtotal', 'discount', 'tax', 'shipping', 'total');

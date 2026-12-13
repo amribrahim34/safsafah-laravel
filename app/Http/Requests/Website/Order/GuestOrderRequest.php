@@ -20,6 +20,7 @@ class GuestOrderRequest extends FormRequest
             'latitude'           => 'nullable|numeric',
             'longitude'          => 'nullable|numeric',
             'deliveryNotes'      => 'nullable|string',
+            'promoCode'          => 'nullable|string|max:50',
             'paymentType'        => 'required|string|in:CASH_ON_DELIVERY,ONLINE',
             'items'              => 'required|array|min:1',
             'items.*.product_id' => 'required|integer|exists:products,id',
