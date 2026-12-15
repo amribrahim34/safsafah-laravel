@@ -37,7 +37,8 @@ class HomeService
 
     public function getBrands()
     {
-        return Brand::whereHas('products')
+        return Brand::active()
+        ->whereHas('products')
         ->withCount('products')
         ->orderBy('products_count', 'desc')
         ->take(8)->get();

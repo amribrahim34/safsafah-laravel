@@ -22,6 +22,19 @@ class Brand extends Model
         'meta_description_ar',
         'meta_description_en',
         'logo',
+        'is_active',
+        'is_indexable',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_indexable' => 'boolean',
+    ];
+
+    // Mirror the column defaults so a freshly created model reports them before a refresh.
+    protected $attributes = [
+        'is_active' => true,
+        'is_indexable' => true,
     ];
 
     public function products()
@@ -71,7 +84,11 @@ class Brand extends Model
         return $query->whereHas('products');
     }
 
-    
+    /** Brands shown in the filters, the brands list and the home page. */
+    public function scopeActive($query)
+    {
+        return $query->where($this->qualifyColumn('is_active'), true);
+    }
 
     protected function slugHistoryColumns(): array
     {

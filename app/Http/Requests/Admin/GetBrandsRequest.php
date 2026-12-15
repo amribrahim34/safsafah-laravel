@@ -24,6 +24,7 @@ class GetBrandsRequest extends FormRequest
         return [
             'search' => 'nullable|string|max:255',
             'without_products' => 'nullable|boolean',
+            'without_suppliers' => 'nullable|boolean',
             'sort' => 'nullable|string|in:products_desc,products_asc',
         ];
     }

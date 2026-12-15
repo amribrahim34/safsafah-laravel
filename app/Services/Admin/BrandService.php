@@ -13,12 +13,24 @@ class BrandService
     }
 
     /** @param  string|null  $sort  products_desc or products_asc; the order they were added otherwise */
-    public function getAllBrandsPagenated($search = null, bool $withoutProducts = false, ?string $sort = null)
-    {
+    public function getAllBrandsPagenated(
+        $search = null,
+        bool $withoutProducts = false,
+        ?string $sort = null,
+        bool $withoutSuppliers = false,
+    ) {
         return Brand::query()
-            ->withCount('products')
+            ->withCount([
+                'products',
+                // A product counts once however many suppliers quote it.
+                'products as products_with_suppliers_count' => fn ($q) => $q->whereHas('supplierPrices'),
+            ])
             ->search($search)
             ->when($withoutProducts, fn ($q) => $q->doesntHave('products'))
+            // Brands that do have products, none of which any supplier quotes.
+            ->when($withoutSuppliers, fn ($q) => $q
+                ->has('products')
+                ->whereDoesntHave('products', fn ($p) => $p->whereHas('supplierPrices')))
             ->when($sort, fn ($q) => $q
                 ->orderBy('products_count', $sort === 'products_asc' ? 'asc' : 'desc')
                 ->orderBy('name_en'))

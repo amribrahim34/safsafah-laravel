@@ -31,6 +31,8 @@ class UpdateBrandRequest extends FormRequest
             'meta_title_en' => 'nullable|string|max:255',
             'meta_description_ar' => 'nullable|string|max:255',
             'meta_description_en' => 'nullable|string|max:255',
+            'is_active' => 'sometimes|boolean',
+            'is_indexable' => 'sometimes|boolean',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
         ];
     }

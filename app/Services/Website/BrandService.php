@@ -11,11 +11,13 @@ use Illuminate\Support\Collection;
 class BrandService
 {
     /**
-     * Return all brands with their product counts.
+     * Return all active brands with their product counts. Inactive brands keep their own page
+     * (see getBySlug) but are not listed.
      */
     public function getAllBrands(): Collection
     {
         return Brand::query()
+            ->active()
             ->withCount('products')
             ->orderBy('id')
             ->get();

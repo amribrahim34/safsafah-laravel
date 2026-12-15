@@ -26,6 +26,7 @@ class FilterService
     public function getBrands()
     {
         return Brand::query()
+            ->active()
             ->withCount('products')
             ->hasProducts()
             ->get();

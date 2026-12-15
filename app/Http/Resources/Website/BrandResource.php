@@ -26,6 +26,7 @@ class BrandResource extends JsonResource
             'metaDescriptionAr' => $this->meta_description_ar,
             'metaDescriptionEn' => $this->meta_description_en,
             'logo' => $this->logo_url,
+            'isIndexable' => (bool) $this->is_indexable,
             'productsCount' => (int) ($this->products_count ?? $this->products()->count()),
             'updated_at' => $this->updated_at,
         ];

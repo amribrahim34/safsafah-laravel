@@ -24,6 +24,7 @@ class BrandController extends Controller
             $request->search,
             $request->boolean('without_products'),
             $request->validated('sort'),
+            $request->boolean('without_suppliers'),
         );
         return BrandResource::collection($brands);
     }

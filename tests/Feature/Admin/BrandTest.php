@@ -3,6 +3,7 @@
 use App\Models\Admin;
 use App\Models\Brand;
 use App\Models\Product;
+use App\Models\ProductSupplierPrice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 
@@ -160,4 +161,58 @@ test('brands can be sorted by how many products they have, across pages', functi
         ->assertJsonPath('data.0.name_en', 'None')
         ->assertJsonPath('data.1.name_en', 'Few');
     $this->getJson('/api/admin/brands?sort=nonsense')->assertStatus(422);
+});
+
+test('brands list shows how many products have suppliers and what share that is', function () {
+    $brand = Brand::factory()->create(['name_en' => 'Mixed']);
+    $quoted = Product::factory()->count(2)->create(['brand_id' => $brand->id]);
+    Product::factory()->count(2)->create(['brand_id' => $brand->id]);
+    // Two suppliers on one product, and an unavailable quote, still count that product once.
+    ProductSupplierPrice::factory()->create(['product_id' => $quoted[0]->id]);
+    ProductSupplierPrice::factory()->create(['product_id' => $quoted[0]->id]);
+    ProductSupplierPrice::factory()->unavailable()->create(['product_id' => $quoted[1]->id]);
+    Brand::factory()->create(['name_en' => 'Empty']);
+
+    Sanctum::actingAs(Admin::factory()->create(), ['*']);
+    $rows = collect($this->getJson('/api/admin/brands')->assertOk()->json('data'))->keyBy('name_en');
+
+    expect($rows['Mixed']['products_count'])->toBe(4)
+        ->and($rows['Mixed']['products_with_suppliers_count'])->toBe(2)
+        ->and($rows['Mixed']['suppliers_coverage_percent'])->toEqual(50)
+        ->and($rows['Empty']['products_with_suppliers_count'])->toBe(0)
+        ->and($rows['Empty']['suppliers_coverage_percent'])->toEqual(0);
+});
+
+test('brands can be filtered to those whose products have no suppliers', function () {
+    $none = Brand::factory()->create(['name_en' => 'NoSuppliers']);
+    Product::factory()->count(2)->create(['brand_id' => $none->id]);
+    $some = Brand::factory()->create(['name_en' => 'SomeSuppliers']);
+    $products = Product::factory()->count(2)->create(['brand_id' => $some->id]);
+    ProductSupplierPrice::factory()->create(['product_id' => $products[0]->id]);
+    Brand::factory()->create(['name_en' => 'NoProducts']);
+
+    expect(brandNames($this, 'without_suppliers=1'))->toBe(['NoSuppliers'])
+        ->and(brandNames($this, 'without_suppliers=0'))->toBe(['NoSuppliers', 'SomeSuppliers', 'NoProducts']);
+});
+
+test('brands are active and indexable by default and both can be switched off', function () {
+    Sanctum::actingAs(Admin::factory()->create(), ['*']);
+
+    $id = $this->postJson('/api/admin/brands', ['name_ar' => 'أ', 'name_en' => 'Plain'])
+        ->assertCreated()
+        ->assertJsonPath('data.is_active', true)
+        ->assertJsonPath('data.is_indexable', true)
+        ->json('data.id');
+
+    $this->putJson("/api/admin/brands/{$id}", [
+        'name_ar' => 'أ', 'name_en' => 'Plain', 'is_active' => '0', 'is_indexable' => 0,
+    ])->assertOk()
+        ->assertJsonPath('data.is_active', false)
+        ->assertJsonPath('data.is_indexable', false);
+
+    // Leaving the flags out of an update keeps them as they are.
+    $this->putJson("/api/admin/brands/{$id}", ['name_ar' => 'ب', 'name_en' => 'Plain'])
+        ->assertOk()
+        ->assertJsonPath('data.is_active', false)
+        ->assertJsonPath('data.is_indexable', false);
 });
