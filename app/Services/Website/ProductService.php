@@ -81,6 +81,11 @@ class ProductService
             $query->onSale();
         }
 
+        // Final ordering after every filter: most recently updated first, so freshly
+        // added/refreshed products (live at the supplier) lead instead of the oldest ones.
+        // `id` is the tiebreaker so pagination stays stable when timestamps are equal.
+        $query->orderByDesc('products.updated_at')->orderByDesc('products.id');
+
         $perPage = $filters['limit'] ?? 12;
 
         $data = $query->paginate($perPage);

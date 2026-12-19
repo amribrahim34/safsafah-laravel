@@ -254,3 +254,23 @@ test('uses default pagination limit when not specified', function () {
     $response->assertOk()
         ->assertJsonPath('limit', 12);
 });
+
+test('products list shows the most recently updated products first', function () {
+    $oldest = Product::factory()->create(['updated_at' => now()->subDays(10)]);
+    $newest = Product::factory()->create(['updated_at' => now()->subDay()]);
+    $middle = Product::factory()->create(['updated_at' => now()->subDays(5)]);
+
+    $ids = collect(getJson('/api/products')->assertOk()->json('data'))->pluck('id')->all();
+
+    expect($ids)->toBe([$newest->id, $middle->id, $oldest->id]);
+});
+
+test('products list falls back to newest id first when updated_at ties', function () {
+    $stamp = now()->subDay();
+    $first = Product::factory()->create(['updated_at' => $stamp]);
+    $second = Product::factory()->create(['updated_at' => $stamp]);
+
+    $ids = collect(getJson('/api/products')->assertOk()->json('data'))->pluck('id')->all();
+
+    expect($ids)->toBe([$second->id, $first->id]);
+});
