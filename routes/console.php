@@ -15,3 +15,9 @@ Schedule::command('products:clear-expired-discounts')
 Schedule::command('feeds:google-merchant')
     ->dailyAt('06:30')
     ->timezone('Africa/Cairo');
+
+// Once per winner: 5 days before a lucky-wheel code expires, nudge them to use it.
+Schedule::command('gift-wheel:send-expiry-reminders')
+    ->dailyAt('08:00')
+    ->timezone('Africa/Cairo')
+    ->withoutOverlapping();

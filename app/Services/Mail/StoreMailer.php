@@ -22,9 +22,10 @@ class StoreMailer
     public function __construct(private readonly Application $app) {}
 
     /**
+     * @param  bool  $immediately  Deliver now instead of after the response; for scheduled commands.
      * @return bool Whether the email was accepted for delivery (false when the address was skipped).
      */
-    public function send(?string $to, Mailable $mailable): bool
+    public function send(?string $to, Mailable $mailable, bool $immediately = false): bool
     {
         if (! EmailAddress::isDeliverable($to)) {
             Log::info('Store email skipped: address is not deliverable', ['mailable' => $mailable::class]);
@@ -55,7 +56,7 @@ class StoreMailer
         };
 
         // Artisan commands and queue workers have no response to wait for: send right away.
-        if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
+        if ($immediately || ($this->app->runningInConsole() && ! $this->app->runningUnitTests())) {
             $deliver();
         } else {
             $this->app->terminating($deliver);

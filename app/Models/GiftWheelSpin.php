@@ -22,6 +22,7 @@ class GiftWheelSpin extends Model
         'promo_code_id',
         'code',
         'expires_at',
+        'expiry_reminder_sent_at',
         'ip',
         'user_agent',
     ];
@@ -29,6 +30,7 @@ class GiftWheelSpin extends Model
     protected $casts = [
         'prize_value' => 'float',
         'expires_at' => 'datetime',
+        'expiry_reminder_sent_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

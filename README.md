@@ -127,6 +127,7 @@ tests/                    Pest feature tests
 **Scheduled tasks** (`routes/console.php`, Africa/Cairo timezone)
 - `06:00` — `products:clear-expired-discounts`
 - `06:30` — `feeds:google-merchant`
+- `08:00` — `gift-wheel:send-expiry-reminders` (one reminder email per lucky-wheel code, 5 days before it expires)
 
 ---
 
