@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\Accounting\ExpenseController as AccountingExpense
 use App\Http\Controllers\Admin\Accounting\InventoryController;
 use App\Http\Controllers\Admin\Accounting\JournalEntryController;
 use App\Http\Controllers\Admin\Accounting\PurchaseController;
+use App\Http\Controllers\Admin\Accounting\SalesAccountingController;
 use App\Http\Controllers\Admin\Accounting\OpeningBalanceController;
 use App\Http\Controllers\Admin\Accounting\PeriodController;
 use App\Http\Controllers\Admin\Accounting\ReportController as AccountingReportController;
@@ -163,6 +164,14 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('inventory/opening-stock', [InventoryController::class, 'openingStock']);
             Route::post('inventory/adjustments', [InventoryController::class, 'adjust']);
 
+            Route::get('sales/summary', [SalesAccountingController::class, 'summary']);
+            Route::get('sales/orders', [SalesAccountingController::class, 'orders']);
+            Route::get('sales/products', [SalesAccountingController::class, 'products']);
+            Route::post('sales/settle-costs', [SalesAccountingController::class, 'settleCosts']);
+            Route::post('sales/backfill', [SalesAccountingController::class, 'runBackfill']);
+            Route::get('settings', [SalesAccountingController::class, 'showSettings']);
+            Route::put('settings', [SalesAccountingController::class, 'updateSettings']);
+
             Route::get('periods', [PeriodController::class, 'index']);
             Route::get('periods/{year}/{month}/checklist', [PeriodController::class, 'checklist'])->whereNumber(['year', 'month']);
             Route::post('periods/{year}/{month}/close', [PeriodController::class, 'close'])->whereNumber(['year', 'month']);
@@ -176,6 +185,8 @@ Route::group(['prefix' => 'admin'], function () {
                 Route::get('marketing', [AccountingReportController::class, 'marketing']);
                 Route::get('supplier-payables', [AccountingReportController::class, 'supplierPayables']);
                 Route::get('inventory-valuation', [AccountingReportController::class, 'inventoryValuation']);
+                Route::get('sales-profit', [AccountingReportController::class, 'salesProfit']);
+                Route::get('product-profit', [AccountingReportController::class, 'productProfit']);
             });
         });
 

@@ -11,6 +11,7 @@ use App\Services\Admin\Accounting\PurchaseService;
 use App\Services\Admin\Accounting\ReportPresenter;
 use App\Services\Admin\Accounting\ReportService;
 use App\Services\Admin\Accounting\ReportTables;
+use App\Services\Admin\Accounting\SalesProfitService;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
@@ -20,6 +21,7 @@ class ReportController extends Controller
         private readonly PdfRenderer $pdf,
         private readonly PurchaseService $purchases,
         private readonly InventoryService $inventory,
+        private readonly SalesProfitService $profit,
     )
     {
     }
@@ -75,6 +77,21 @@ class ReportController extends Controller
         $report = ReportPresenter::pounds($this->inventory->summary());
 
         return $this->respond($request, $report, ReportTables::inventoryValuation($report), 'inventory-valuation-'.now()->toDateString());
+    }
+
+    public function salesProfit(ReportRequest $request)
+    {
+        $orders = $this->profit->orders($request->from(), $request->to(), null, false, 1, PHP_INT_MAX);
+        $report = ReportPresenter::pounds(['summary' => $this->profit->summary($request->from(), $request->to()), 'rows' => $orders['rows']]);
+
+        return $this->respond($request, $report, ReportTables::salesProfit($report, $request->from(), $request->to()), "sales-profit-{$request->from()}-{$request->to()}");
+    }
+
+    public function productProfit(ReportRequest $request)
+    {
+        $report = ReportPresenter::pounds($this->profit->products($request->from(), $request->to()));
+
+        return $this->respond($request, $report, ReportTables::productProfit($report, $request->from(), $request->to()), "product-profit-{$request->from()}-{$request->to()}");
     }
 
     private function respond(ReportRequest $request, array $report, array $table, string $filename)

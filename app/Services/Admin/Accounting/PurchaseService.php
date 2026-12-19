@@ -19,6 +19,7 @@ class PurchaseService
     public function __construct(
         private readonly LedgerService $ledger,
         private readonly InventoryService $inventory,
+        private readonly OrderCostService $orderCosts,
     ) {
     }
 
@@ -69,7 +70,7 @@ class PurchaseService
         $path = $attachment?->store('accounting/purchases', 'local');
 
         try {
-            return DB::transaction(function () use ($data, $supplier, $paidFrom, $lines, $total, $path, $adminId) {
+            $purchase = DB::transaction(function () use ($data, $supplier, $paidFrom, $lines, $total, $path, $adminId) {
                 $inventoryAccount = Account::forKey('INVENTORY');
                 $creditAccount = $paidFrom ?? Account::forKey('SUPPLIER_PAYABLE');
 
@@ -112,6 +113,17 @@ class PurchaseService
 
             throw $e;
         }
+
+        // Goods bought for an order that is already completed can now be charged to it.
+        foreach (collect($lines)->where('allocation', PurchaseLine::ORDER)->pluck('order_id')->unique() as $orderId) {
+            try {
+                $this->orderCosts->settleIfCompleted((int) $orderId);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $purchase;
     }
 
     /** A payment against a bill left on credit: Dr Supplier Payable / Cr cash, bank or wallet. */

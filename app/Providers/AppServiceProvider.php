@@ -4,7 +4,11 @@ namespace App\Providers;
 
 use App\Models\Address;
 use App\Models\BeautyProfile;
+use App\Models\CollaboratorCommission;
+use App\Models\CollaboratorPayout;
 use App\Models\Order;
+use App\Models\Shipment;
+use App\Observers\AccountingPostingObserver;
 use App\Observers\PushAudienceObserver;
 use App\Services\Push\FcmClient;
 use App\Services\Push\PushAudience;
@@ -35,6 +39,11 @@ class AppServiceProvider extends ServiceProvider
         Order::observe(PushAudienceObserver::class);
         Address::observe(PushAudienceObserver::class);
         BeautyProfile::observe(PushAudienceObserver::class);
+
+        // The ledger follows shipments, commissions and payouts (orders have their own observer).
+        Shipment::observe(AccountingPostingObserver::class);
+        CollaboratorCommission::observe(AccountingPostingObserver::class);
+        CollaboratorPayout::observe(AccountingPostingObserver::class);
     }
 
     /**

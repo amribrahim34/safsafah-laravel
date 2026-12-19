@@ -70,6 +70,38 @@ class InventoryService
     }
 
     /**
+     * Stock leaving the shelf for a sale, valued at average cost. The caller checks there is enough.
+     *
+     * @return array{value:int, movement:InventoryMovement}
+     */
+    public function issue(int $productId, string $productName, int $quantity, ?int $orderId = null): array
+    {
+        $balance = $this->lockedBalance($productId, $productName);
+        $value = $quantity >= $balance->quantity ? $balance->total_value : (int) round($balance->averageCost() * $quantity);
+
+        $balance->update([
+            'quantity'    => $balance->quantity - $quantity,
+            'total_value' => $balance->total_value - $value,
+        ]);
+
+        $movement = InventoryMovement::create([
+            'product_id'  => $productId,
+            'type'        => 'SALE_OUT',
+            'quantity'    => -$quantity,
+            'total_value' => -$value,
+            'order_id'    => $orderId,
+        ]);
+
+        return ['value' => $value, 'movement' => $movement];
+    }
+
+    /** How many units are on the shelf right now. */
+    public function available(int $productId): int
+    {
+        return (int) InventoryBalance::query()->where('product_id', $productId)->value('quantity');
+    }
+
+    /**
      * Stock already on the shelf when the books start. Subledger only: its value is part of the inventory
      * figure typed into the opening balances, so no journal entry is posted here.
      */

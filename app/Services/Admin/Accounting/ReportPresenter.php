@@ -16,6 +16,7 @@ class ReportPresenter
         'total_revenue', 'total_cogs', 'gross_profit', 'total_expenses', 'net_profit',
         'opening_balance', 'closing_balance',
         'outstanding', 'inventory_value', 'avg_cost', 'pool_value', 'earmarked_value', 'subledger_value', 'ledger_balance', 'difference',
+        'sales', 'discounts', 'shipping_income', 'net_revenue', 'cogs', 'shipping_cost', 'commission', 'profit', 'revenue', 'cost', 'total_cost', 'total_profit',
     ];
 
     /** Keys holding {month => amount} maps (or maps of those). */

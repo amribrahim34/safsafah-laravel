@@ -181,6 +181,29 @@ class ReportTables
         return self::table('Inventory valuation', 'As of '.now()->toDateString(), ['Product', 'Quantity', 'Average cost', 'Value'], $rows, [$n - 4, $n - 1]);
     }
 
+    public static function salesProfit(array $r, string $from, string $to): array
+    {
+        $rows = [];
+        foreach ($r['rows'] as $row) {
+            $rows[] = [$row['order_id'], $row['date'], $row['net_revenue'], $row['cogs'], $row['shipping_cost'], $row['commission'], $row['profit'], $row['cost_complete'] ? '' : 'Missing cost'];
+        }
+        $s = $r['summary'];
+        $rows[] = ['Total', null, $s['net_revenue'], $s['cogs'], $s['shipping_cost'], $s['commission'], $s['profit'], null];
+
+        return self::table('Profit per order', "$from to $to", ['Order', 'Date', 'Revenue', 'Cost of goods', 'Courier fee', 'Commission', 'Profit', 'Note'], $rows, [count($rows) - 1]);
+    }
+
+    public static function productProfit(array $r, string $from, string $to): array
+    {
+        $rows = [];
+        foreach ($r['rows'] as $row) {
+            $rows[] = [$row['product_name'], $row['quantity'], $row['revenue'], $row['cost'], $row['profit'], $row['margin'].'%', $row['items_missing_cost'] ? 'Missing cost' : ''];
+        }
+        $rows[] = ['Total', null, $r['total_revenue'], $r['total_cost'], $r['total_profit'], null, null];
+
+        return self::table('Profit per product', "$from to $to", ['Product', 'Units', 'Sales', 'Cost', 'Profit', 'Margin', 'Note'], $rows, [count($rows) - 1]);
+    }
+
     private static function table(string $title, string $subtitle, array $headings, array $rows, array $bold): array
     {
         return compact('title', 'subtitle', 'headings', 'rows') + ['bold_rows' => $bold];

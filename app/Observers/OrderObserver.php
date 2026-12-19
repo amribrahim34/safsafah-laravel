@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Order;
+use App\Services\Admin\Accounting\SalesPostingService;
 use App\Services\Admin\AdminNotifier;
 use App\Services\Collaborators\CollaboratorCommissionService;
 use App\Services\PointsService;
@@ -17,6 +18,7 @@ class OrderObserver
         private readonly CollaboratorCommissionService $commissions,
         private readonly PointsService $points,
         private readonly AdminNotifier $notifier,
+        private readonly SalesPostingService $accounting,
     ) {
     }
 
@@ -32,6 +34,8 @@ class OrderObserver
             $this->commissions->syncWithOrder($order);
             // Loyalty points follow the status too: earned on COMPLETED, undone on cancel/refund/fail.
             $this->points->syncWithOrder($order);
+            // The books follow too: a completed order books revenue and cost, leaving that status undoes it.
+            $this->accounting->orderStatusChanged($order, (string) $order->getOriginal('status'));
             $this->notifier->orderStatusChanged($order, (string) $order->getOriginal('status'), (string) $order->status);
         }
     }
