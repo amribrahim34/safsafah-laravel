@@ -14,6 +14,7 @@ use App\Http\Controllers\App\ProductController;
 use App\Http\Controllers\App\ProfileController;
 use App\Http\Controllers\App\PointsController;
 use App\Http\Controllers\App\ReviewController;
+use App\Http\Controllers\App\RoutineController;
 use App\Http\Controllers\App\SettingController;
 use App\Http\Controllers\App\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,9 @@ Route::group(['prefix' => 'app'], function () {
     Route::get('blogs', [BlogController::class, 'index']);
     Route::get('blogs/{slug}', [BlogController::class, 'show']);
     Route::get('blog-categories', [BlogCategoryController::class, 'index']);
+
+    Route::get('routines', [RoutineController::class, 'index']);
+    Route::get('routines/{slug}', [RoutineController::class, 'show']);
 
     Route::get('products', [ProductController::class, 'index']);
     Route::get('products/{product}', [ProductController::class, 'show']);

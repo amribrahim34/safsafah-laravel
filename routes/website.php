@@ -19,6 +19,7 @@ use App\Http\Controllers\Website\ProductController;
 use App\Http\Controllers\Website\ProfileController;
 use App\Http\Controllers\Website\PointsController;
 use App\Http\Controllers\Website\ReviewController;
+use App\Http\Controllers\Website\RoutineController;
 use App\Http\Controllers\Website\SettingController;
 use App\Http\Controllers\Website\SkinConcernController;
 use App\Http\Controllers\Website\WishlistController;
@@ -53,6 +54,9 @@ Route::get('active-ingredients/{slug}', [ActiveIngredientController::class, 'sho
 
 Route::get('skin-concerns', [SkinConcernController::class, 'index']);
 Route::get('skin-concerns/{slug}', [SkinConcernController::class, 'show']);
+
+Route::get('routines', [RoutineController::class, 'index']);
+Route::get('routines/{slug}', [RoutineController::class, 'show']);
 
 // Public: the quiz questions are the same for everyone, so guests can take the skin/hair quiz.
 // Only saving the answers (beauty-profile, below) needs an account.

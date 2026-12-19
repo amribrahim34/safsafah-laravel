@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\ProductMediaController;
 use App\Http\Controllers\Admin\ProductSupplierPriceController;
 use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\Admin\PushNotificationController;
+use App\Http\Controllers\Admin\RoutineController;
 use App\Http\Controllers\Admin\SkinConcernController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SkinTypesController;
@@ -52,6 +53,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('categories/select', [CategoryController::class, 'select']);
         Route::get('skin-types/select', [SkinTypesController::class, 'select']);
         Route::get('skin-concerns/select', [SkinConcernController::class, 'select']);
+        Route::get('routines/select', [RoutineController::class, 'select']);
         Route::get('active-ingredients/select', [ActiveIngrediantController::class, 'select']);
         Route::get('suppliers/select', [SupplierController::class, 'select']);
 
@@ -91,6 +93,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::apiResource('brands', BrandController::class);
         Route::apiResource('skin-types', SkinTypesController::class);
         Route::apiResource('skin-concerns', SkinConcernController::class);
+        Route::apiResource('routines', RoutineController::class);
         Route::apiResource('beauty-profiles', BeautyProfileController::class);
         Route::get('pending-orders/sourcing', [SupplierSourcingController::class, 'pendingOrders']);
         Route::get('orders/{order}/supplier-availability', [SupplierSourcingController::class, 'order']);
