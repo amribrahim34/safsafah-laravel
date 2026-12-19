@@ -84,7 +84,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('collaborators/{collaborator}/commissions', [CollaboratorController::class, 'commissions']);
         Route::get('collaborators/{collaborator}/payouts', [CollaboratorController::class, 'payouts']);
         Route::post('collaborators/{collaborator}/payouts', [CollaboratorController::class, 'storePayout']);
-        Route::apiResource('collaborators', CollaboratorController::class)->only(['index', 'show', 'update']);
+        Route::apiResource('collaborators', CollaboratorController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
         Route::apiResource('contact-messages', ContactMessageController::class);
         Route::apiResource('brands', BrandController::class);
         Route::apiResource('skin-types', SkinTypesController::class);

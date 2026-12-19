@@ -32,6 +32,8 @@ return [
     'product_media_primary_image_only' => 'يمكن تعيين الصور فقط كصورة رئيسية للمنتج.',
     'collaborator_already_applied' => 'هذا الحساب قدّم طلب الانضمام إلى برنامج التعاون بالفعل.',
     'collaborator_not_found' => 'لم يتم العثور على ملف المتعاون.',
+    'collaborator_has_history' => 'لا يمكن حذف متعاون لديه عمولات أو مدفوعات مسجّلة. أوقفه بدلاً من ذلك.',
+    'collaborator_user_taken' => 'هذا الحساب مسجّل كمتعاون بالفعل.',
     'payout_nothing_to_pay' => 'لا توجد طلبات تم تسليمها وتنتظر الدفع.',
     'payout_commissions_invalid' => 'بعض العمولات المحددة غير مستحقة الدفع لهذا المتعاون.',
     'supplier_price_already_exists' => 'هذا المورد لديه سعر مسجل لهذا المنتج بالفعل.',

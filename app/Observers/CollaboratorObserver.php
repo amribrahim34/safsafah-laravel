@@ -15,7 +15,9 @@ class CollaboratorObserver
 
     public function created(Collaborator $collaborator): void
     {
-        if ($collaborator->status === CollaboratorStatusEnum::PENDING->value) {
+        // An admin adding someone by hand is not an application to review.
+        if ($collaborator->status === CollaboratorStatusEnum::PENDING->value
+            && ! auth('sanctum')->user() instanceof Admin) {
             $this->notifier->collaboratorApplied($collaborator);
         }
     }

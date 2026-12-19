@@ -205,3 +205,24 @@ test('the delivered list holds earned and paid orders of the chosen month only',
 
     expect($ids->all())->toEqualCanonicalizing([$waiting->id, $paid->id]);
 });
+
+test('a customer applying from the website still notifies the admins and can read their application back', function () {
+    // Notifications are written one row per admin account, so one must exist to receive it.
+    \App\Models\Admin::factory()->create();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->postJson('/api/collaborator/apply', ['instagram_url' => 'https://instagram.com/nour'])
+        ->assertCreated();
+
+    expect(\App\Models\AdminNotification::where('type', 'collaborator_applied')->count())->toBe(1);
+
+    // The same customer sees the pending profile, and an admin sees it first in the list.
+    // fresh(): a real second request loads the user anew; this one object cached "no profile" during apply.
+    $this->actingAs($user->fresh())->getJson('/api/collaborator')
+        ->assertOk()->assertJsonPath('data.status', 'PENDING');
+
+    $this->app['auth']->forgetGuards();
+    \Laravel\Sanctum\Sanctum::actingAs(\App\Models\Admin::factory()->create(), ['*']);
+    $this->getJson('/api/admin/collaborators')
+        ->assertOk()->assertJsonPath('data.0.user.id', $user->id)->assertJsonPath('data.0.status', 'PENDING');
+});

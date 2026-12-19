@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Collaborator;
 use App\Models\CollaboratorCommission;
 use App\Models\PromoCode;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 
@@ -155,4 +156,96 @@ test('paying twice does not pay the same commission twice', function () {
     $this->postJson("/api/admin/collaborators/{$collaborator->id}/payouts", [])->assertUnprocessable();
 
     $this->getJson("/api/admin/collaborators/{$collaborator->id}/payouts")->assertJsonCount(1, 'data');
+});
+
+test('an admin adds an existing customer as an active collaborator', function () {
+    $user = User::factory()->create();
+
+    $this->postJson('/api/admin/collaborators', [
+        'user_id' => $user->id, 'commission_rate' => 12, 'requested_code' => ' nour12 ',
+        'instagram_url' => 'https://instagram.com/nour', 'payout_method' => 'Vodafone Cash', 'payout_details' => '01012345678',
+    ])->assertCreated()
+        ->assertJsonPath('data.status', 'ACTIVE')
+        ->assertJsonPath('data.commission_rate', 12)
+        ->assertJsonPath('data.requested_code', 'NOUR12')
+        ->assertJsonPath('data.user.id', $user->id);
+
+    expect(Collaborator::where('user_id', $user->id)->first()->approved_at)->not->toBeNull();
+});
+
+test('a collaborator added by hand starts at the default rate and raises no application notification', function () {
+    $user = User::factory()->create();
+
+    $this->postJson('/api/admin/collaborators', ['user_id' => $user->id, 'status' => 'PENDING'])
+        ->assertCreated()->assertJsonPath('data.commission_rate', 10)->assertJsonPath('data.status', 'PENDING');
+
+    expect(\App\Models\AdminNotification::count())->toBe(0);
+});
+
+test('the same account cannot join twice and the account must exist', function () {
+    $existing = Collaborator::factory()->create();
+
+    $this->postJson('/api/admin/collaborators', ['user_id' => $existing->user_id])
+        ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+    $this->postJson('/api/admin/collaborators', ['user_id' => 999999])
+        ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+    $this->postJson('/api/admin/collaborators', [])
+        ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+});
+
+test('a requested code that is already a promo code is refused when adding', function () {
+    PromoCode::factory()->create(['code' => 'TAKEN10']);
+
+    $this->postJson('/api/admin/collaborators', ['user_id' => User::factory()->create()->id, 'requested_code' => 'taken10'])
+        ->assertUnprocessable()->assertJsonValidationErrors('requested_code');
+});
+
+test('an admin edits the profile, social links and payout details', function () {
+    $collaborator = Collaborator::factory()->create();
+
+    $this->putJson("/api/admin/collaborators/{$collaborator->id}", [
+        'tiktok_url' => 'https://tiktok.com/@nour', 'payout_method' => 'InstaPay', 'payout_details' => 'nour@instapay',
+        'requested_code' => 'NOUR20', 'instagram_url' => null,
+    ])->assertOk()
+        ->assertJsonPath('data.tiktok_url', 'https://tiktok.com/@nour')
+        ->assertJsonPath('data.payout_method', 'InstaPay')
+        ->assertJsonPath('data.instagram_url', null);
+
+    $this->putJson("/api/admin/collaborators/{$collaborator->id}", ['facebook_url' => 'not a url'])
+        ->assertUnprocessable()->assertJsonValidationErrors('facebook_url');
+});
+
+test('the requested code can stay as it is after it became a real promo code', function () {
+    $collaborator = Collaborator::factory()->create(['requested_code' => 'NOUR10']);
+    PromoCode::factory()->create(['code' => 'NOUR10', 'collaborator_id' => $collaborator->id]);
+
+    $this->putJson("/api/admin/collaborators/{$collaborator->id}", ['requested_code' => 'nour10', 'notes' => 'ok'])
+        ->assertOk();
+
+    PromoCode::factory()->create(['code' => 'OTHER5']);
+    $this->putJson("/api/admin/collaborators/{$collaborator->id}", ['requested_code' => 'OTHER5'])
+        ->assertUnprocessable()->assertJsonValidationErrors('requested_code');
+});
+
+test('a collaborator with no history can be deleted and their code stays as a plain code', function () {
+    $collaborator = Collaborator::factory()->create();
+    $code = PromoCode::factory()->create(['code' => 'GONE10', 'collaborator_id' => $collaborator->id]);
+
+    $this->deleteJson("/api/admin/collaborators/{$collaborator->id}")->assertNoContent();
+
+    expect(Collaborator::find($collaborator->id))->toBeNull()
+        ->and($code->fresh()->collaborator_id)->toBeNull()
+        ->and(User::find($collaborator->user_id))->not->toBeNull();
+});
+
+test('a collaborator with commissions or payouts cannot be deleted, only suspended', function () {
+    $withCommission = Collaborator::factory()->create();
+    CollaboratorCommission::factory()->create(['collaborator_id' => $withCommission->id, 'status' => CommissionStatus::PENDING->value]);
+
+    $this->deleteJson("/api/admin/collaborators/{$withCommission->id}")
+        ->assertUnprocessable()->assertJsonValidationErrors('collaborator');
+    expect(Collaborator::find($withCommission->id))->not->toBeNull();
+
+    $this->putJson("/api/admin/collaborators/{$withCommission->id}", ['status' => 'SUSPENDED'])
+        ->assertOk()->assertJsonPath('data.status', 'SUSPENDED');
 });

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GetCollaboratorsRequest;
 use App\Http\Requests\Admin\StoreCollaboratorPayoutRequest;
+use App\Http\Requests\Admin\StoreCollaboratorRequest;
 use App\Http\Requests\Admin\UpdateCollaboratorRequest;
 use App\Http\Requests\Website\Collaborator\CollaboratorListRequest;
 use App\Http\Resources\Admin\CollaboratorCommissionResource;
@@ -28,6 +29,13 @@ class CollaboratorController extends Controller
         );
     }
 
+    public function store(StoreCollaboratorRequest $request)
+    {
+        return (new CollaboratorResource($this->service->createCollaborator($request->validated())))
+            ->response()
+            ->setStatusCode(201);
+    }
+
     public function show(CollaboratorListRequest $request, string $id)
     {
         $collaborator = $this->service->getCollaborator($id);
@@ -40,6 +48,13 @@ class CollaboratorController extends Controller
     public function update(UpdateCollaboratorRequest $request, string $id)
     {
         return new CollaboratorResource($this->service->updateCollaborator($id, $request->validated()));
+    }
+
+    public function destroy(string $id)
+    {
+        $this->service->deleteCollaborator($id);
+
+        return response()->noContent();
     }
 
     public function commissions(CollaboratorListRequest $request, string $id)

@@ -39,6 +39,35 @@ class CollaboratorService
         return Collaborator::with(['user', 'promoCodes'])->findOrFail($id);
     }
 
+    /** Adds an existing customer account to the program (no application needed). */
+    public function createCollaborator(array $data): Collaborator
+    {
+        if (($data['status'] ?? CollaboratorStatusEnum::ACTIVE->value) === CollaboratorStatusEnum::ACTIVE->value) {
+            $data['approved_at'] = now();
+        }
+
+        $collaborator = Collaborator::create($data + ['status' => CollaboratorStatusEnum::ACTIVE->value]);
+
+        return $collaborator->refresh()->load(['user', 'promoCodes']);
+    }
+
+    /**
+     * Removes the profile. Anyone who already earned a commission or got paid has to stay on record,
+     * so those can only be suspended. Their promo codes stay as plain codes (see the migration).
+     */
+    public function deleteCollaborator($id): void
+    {
+        $collaborator = Collaborator::findOrFail($id);
+
+        if ($collaborator->commissions()->exists() || $collaborator->payouts()->exists()) {
+            throw ValidationException::withMessages([
+                'collaborator' => __('messages.collaborator_has_history'),
+            ]);
+        }
+
+        $collaborator->delete();
+    }
+
     public function updateCollaborator($id, array $data): Collaborator
     {
         $collaborator = Collaborator::findOrFail($id);
