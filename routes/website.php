@@ -54,6 +54,10 @@ Route::get('active-ingredients/{slug}', [ActiveIngredientController::class, 'sho
 Route::get('skin-concerns', [SkinConcernController::class, 'index']);
 Route::get('skin-concerns/{slug}', [SkinConcernController::class, 'show']);
 
+// Public: the quiz questions are the same for everyone, so guests can take the skin/hair quiz.
+// Only saving the answers (beauty-profile, below) needs an account.
+Route::get('beauty-questionnaire', [BeautyQuestionnaireController::class, 'index']);
+
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product}', [ProductController::class, 'show']);
 Route::get('products/{product}/reviews', [ReviewController::class, 'getProductReviews']);
@@ -80,7 +84,6 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::post('beauty-profile', [BeautyProfileController::class, 'store']);
     Route::get('beauty-profile', [BeautyProfileController::class, 'show']);
-    Route::get('beauty-questionnaire', [BeautyQuestionnaireController::class, 'index']);
 
     Route::get('wishlist', [WishlistController::class, 'index']);
     Route::post('wishlist', [WishlistController::class, 'store']); // changed to body based logic usually, but test uses URL. Let's see.

@@ -25,3 +25,17 @@ test('can fetch beauty questionnaire options', function () {
             ]
         ]);
 });
+
+test('a guest can fetch the questionnaire without signing in', function () {
+    SkinType::factory()->create();
+    SkinConcern::factory()->create();
+    ActiveIngredient::factory()->create();
+
+    getJson('/api/beauty-questionnaire')
+        ->assertOk()
+        ->assertJsonStructure(['data' => ['skinTypes', 'skinConcerns', 'activeIngredients']]);
+});
+
+test('saving the beauty profile still needs an account', function () {
+    getJson('/api/beauty-profile')->assertUnauthorized();
+});
