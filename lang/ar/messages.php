@@ -34,6 +34,7 @@ return [
     'collaborator_not_found' => 'لم يتم العثور على ملف المتعاون.',
     'collaborator_has_history' => 'لا يمكن حذف متعاون لديه عمولات أو مدفوعات مسجّلة. أوقفه بدلاً من ذلك.',
     'collaborator_user_taken' => 'هذا الحساب مسجّل كمتعاون بالفعل.',
+    'promo_code_has_collaborator' => 'هذه الأكواد تابعة لمتعاون آخر: :codes. أزلها من المتعاون الآخر أولاً.',
     'payout_nothing_to_pay' => 'لا توجد طلبات تم تسليمها وتنتظر الدفع.',
     'payout_commissions_invalid' => 'بعض العمولات المحددة غير مستحقة الدفع لهذا المتعاون.',
     'supplier_price_already_exists' => 'هذا المورد لديه سعر مسجل لهذا المنتج بالفعل.',

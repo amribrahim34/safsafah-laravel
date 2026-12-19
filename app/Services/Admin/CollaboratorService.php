@@ -6,6 +6,7 @@ use App\Enums\CollaboratorCommissionStatusEnum as CommissionStatus;
 use App\Enums\CollaboratorStatusEnum;
 use App\Models\Collaborator;
 use App\Models\CollaboratorPayout;
+use App\Models\PromoCode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -66,6 +67,42 @@ class CollaboratorService
         }
 
         $collaborator->delete();
+    }
+
+    /**
+     * Gives existing promo codes to a collaborator so their delivered orders earn a commission.
+     * A code that already belongs to another collaborator is refused, never moved silently:
+     * detach it from them first. Orders placed before this are not back-filled.
+     *
+     * @param  array<int, int|string>  $promoCodeIds
+     */
+    public function attachPromoCodes($id, array $promoCodeIds): Collaborator
+    {
+        return DB::transaction(function () use ($id, $promoCodeIds) {
+            $collaborator = Collaborator::findOrFail($id);
+            $codes = PromoCode::whereIn('id', $promoCodeIds)->lockForUpdate()->get();
+
+            $taken = $codes->filter(fn (PromoCode $code) => $code->collaborator_id && $code->collaborator_id !== $collaborator->id);
+
+            if ($taken->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'promo_code_ids' => __('messages.promo_code_has_collaborator', ['codes' => $taken->pluck('code')->implode(', ')]),
+                ]);
+            }
+
+            PromoCode::whereIn('id', $codes->pluck('id'))->update(['collaborator_id' => $collaborator->id]);
+
+            return $collaborator->load(['user', 'promoCodes']);
+        });
+    }
+
+    /** Takes a code back from the collaborator; it stays a plain promo code. Past commissions stay on record. */
+    public function detachPromoCode($id, $promoCodeId): Collaborator
+    {
+        $collaborator = Collaborator::findOrFail($id);
+        $collaborator->promoCodes()->findOrFail($promoCodeId)->update(['collaborator_id' => null]);
+
+        return $collaborator->load(['user', 'promoCodes']);
     }
 
     public function updateCollaborator($id, array $data): Collaborator

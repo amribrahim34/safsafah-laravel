@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AttachCollaboratorPromoCodesRequest;
 use App\Http\Requests\Admin\GetCollaboratorsRequest;
 use App\Http\Requests\Admin\StoreCollaboratorPayoutRequest;
 use App\Http\Requests\Admin\StoreCollaboratorRequest;
@@ -55,6 +56,16 @@ class CollaboratorController extends Controller
         $this->service->deleteCollaborator($id);
 
         return response()->noContent();
+    }
+
+    public function attachPromoCodes(AttachCollaboratorPromoCodesRequest $request, string $id)
+    {
+        return new CollaboratorResource($this->service->attachPromoCodes($id, $request->validated('promo_code_ids')));
+    }
+
+    public function detachPromoCode(string $id, string $promoCodeId)
+    {
+        return new CollaboratorResource($this->service->detachPromoCode($id, $promoCodeId));
     }
 
     public function commissions(CollaboratorListRequest $request, string $id)

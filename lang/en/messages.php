@@ -34,6 +34,7 @@ return [
     'collaborator_not_found' => 'Collaborator profile not found.',
     'collaborator_has_history' => 'A collaborator with commissions or payouts on record cannot be deleted. Suspend them instead.',
     'collaborator_user_taken' => 'This account is already a collaborator.',
+    'promo_code_has_collaborator' => 'These codes already belong to another collaborator: :codes. Remove them from that collaborator first.',
     'payout_nothing_to_pay' => 'There are no delivered orders waiting to be paid.',
     'payout_commissions_invalid' => 'Some of the selected commissions are not payable for this collaborator.',
     'supplier_price_already_exists' => 'This supplier already has a price for this product.',

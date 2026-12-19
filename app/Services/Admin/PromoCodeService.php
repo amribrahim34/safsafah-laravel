@@ -7,16 +7,19 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class PromoCodeService
 {
-    public function getAllPromoCodesPaginated($search = null)
+    public function getAllPromoCodesPaginated($search = null, bool $unassignedOnly = false)
     {
         return PromoCode::query()
+            ->with('collaborator.user')
             ->search($search)
+            ->when($unassignedOnly, fn ($q) => $q->whereNull('collaborator_id'))
             ->paginate(10);
     }
 
     public function getPromoCodeById($id): PromoCode
     {
         return PromoCode::query()
+            ->with('collaborator.user')
             ->withCount('orders')
             ->withSum('orders', 'total')
             ->findOrFail($id);
@@ -45,14 +48,14 @@ class PromoCodeService
 
     public function createPromoCode($data)
     {
-        return PromoCode::create($data);
+        return PromoCode::create($data)->load('collaborator.user');
     }
 
     public function updatePromoCode($id, $data)
     {
         $promoCode = PromoCode::findOrFail($id);
         $promoCode->update($data);
-        return $promoCode;
+        return $promoCode->load('collaborator.user');
     }
 
     public function deletePromoCode($id)

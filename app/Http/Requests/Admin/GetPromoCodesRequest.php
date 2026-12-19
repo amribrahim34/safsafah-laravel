@@ -23,6 +23,7 @@ class GetPromoCodesRequest extends FormRequest
     {
         return [
             'search' => 'nullable|string|max:255',
+            'unassigned' => 'nullable|boolean',
         ];
     }
 }

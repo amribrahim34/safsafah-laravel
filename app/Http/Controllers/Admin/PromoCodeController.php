@@ -23,7 +23,7 @@ class PromoCodeController extends Controller
      */
     public function index(GetPromoCodesRequest $request)
     {
-        $promoCodes = $this->service->getAllPromoCodesPaginated($request->search);
+        $promoCodes = $this->service->getAllPromoCodesPaginated($request->search, $request->boolean('unassigned'));
         return PromoCodeResource::collection($promoCodes);
     }
 

@@ -5,6 +5,7 @@ use App\Enums\CollaboratorStatusEnum;
 use App\Models\Admin;
 use App\Models\Collaborator;
 use App\Models\CollaboratorCommission;
+use App\Models\Order;
 use App\Models\PromoCode;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -248,4 +249,83 @@ test('a collaborator with commissions or payouts cannot be deleted, only suspend
 
     $this->putJson("/api/admin/collaborators/{$withCommission->id}", ['status' => 'SUSPENDED'])
         ->assertOk()->assertJsonPath('data.status', 'SUSPENDED');
+});
+
+test('existing promo codes can be attached to a collaborator in one go', function () {
+    $collaborator = Collaborator::factory()->create();
+    [$first, $second] = PromoCode::factory()->count(2)->create(['collaborator_id' => null]);
+    $untouched = PromoCode::factory()->create(['collaborator_id' => null]);
+
+    $this->postJson("/api/admin/collaborators/{$collaborator->id}/promo-codes", [
+        'promo_code_ids' => [$first->id, $second->id],
+    ])->assertOk()->assertJsonCount(2, 'data.promo_codes');
+
+    expect($first->fresh()->collaborator_id)->toBe($collaborator->id)
+        ->and($second->fresh()->collaborator_id)->toBe($collaborator->id)
+        ->and($untouched->fresh()->collaborator_id)->toBeNull();
+
+    // Attaching the same code again is harmless.
+    $this->postJson("/api/admin/collaborators/{$collaborator->id}/promo-codes", ['promo_code_ids' => [$first->id]])->assertOk();
+});
+
+test('a code that belongs to another collaborator is refused and nothing is attached', function () {
+    $owner = Collaborator::factory()->create();
+    $other = Collaborator::factory()->create();
+    $owned = PromoCode::factory()->create(['collaborator_id' => $owner->id]);
+    $free = PromoCode::factory()->create(['collaborator_id' => null]);
+
+    $this->postJson("/api/admin/collaborators/{$other->id}/promo-codes", ['promo_code_ids' => [$free->id, $owned->id]])
+        ->assertUnprocessable()->assertJsonValidationErrors('promo_code_ids');
+
+    expect($owned->fresh()->collaborator_id)->toBe($owner->id)
+        ->and($free->fresh()->collaborator_id)->toBeNull();
+});
+
+test('attaching needs real promo codes', function () {
+    $collaborator = Collaborator::factory()->create();
+
+    $this->postJson("/api/admin/collaborators/{$collaborator->id}/promo-codes", [])
+        ->assertUnprocessable()->assertJsonValidationErrors('promo_code_ids');
+    $this->postJson("/api/admin/collaborators/{$collaborator->id}/promo-codes", ['promo_code_ids' => [99999]])
+        ->assertUnprocessable()->assertJsonValidationErrors('promo_code_ids.0');
+});
+
+test('a code can be taken back from its collaborator but not from someone else', function () {
+    $collaborator = Collaborator::factory()->create();
+    $other = Collaborator::factory()->create();
+    $code = PromoCode::factory()->create(['collaborator_id' => $collaborator->id]);
+
+    $this->deleteJson("/api/admin/collaborators/{$other->id}/promo-codes/{$code->id}")->assertNotFound();
+    expect($code->fresh()->collaborator_id)->toBe($collaborator->id);
+
+    $this->deleteJson("/api/admin/collaborators/{$collaborator->id}/promo-codes/{$code->id}")
+        ->assertOk()->assertJsonCount(0, 'data.promo_codes');
+    expect($code->fresh()->collaborator_id)->toBeNull();
+});
+
+test('the promo code list shows the collaborator and can be limited to codes nobody owns', function () {
+    $collaborator = Collaborator::factory()->create();
+    $owned = PromoCode::factory()->create(['collaborator_id' => $collaborator->id]);
+    $free = PromoCode::factory()->create(['collaborator_id' => null]);
+
+    $this->getJson('/api/admin/promo-codes')
+        ->assertOk()->assertJsonCount(2, 'data')
+        ->assertJsonFragment(['id' => $owned->id, 'collaborator_name' => $collaborator->user->name]);
+
+    $this->getJson('/api/admin/promo-codes?unassigned=1')
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $free->id);
+});
+
+test('only orders placed after a code is attached earn a commission', function () {
+    $collaborator = Collaborator::factory()->create(['commission_rate' => 10]);
+    $code = PromoCode::factory()->create(['collaborator_id' => null]);
+    $before = Order::factory()->create(['promo_code_id' => $code->id, 'subtotal' => 1000, 'discount' => 0]);
+
+    $this->postJson("/api/admin/collaborators/{$collaborator->id}/promo-codes", ['promo_code_ids' => [$code->id]])->assertOk();
+
+    $after = Order::factory()->create(['promo_code_id' => $code->id, 'subtotal' => 1000, 'discount' => 0]);
+
+    expect($before->fresh()->collaboratorCommission)->toBeNull()
+        ->and($after->fresh()->collaboratorCommission)->not->toBeNull()
+        ->and($after->fresh()->collaboratorCommission->collaborator_id)->toBe($collaborator->id);
 });
