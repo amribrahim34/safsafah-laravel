@@ -68,9 +68,10 @@ class PeriodService
     }
 
     /**
-     * What must be true before a month can be closed.
+     * What must be true before a month can be closed. "blocking" checks stop the close; "warning" checks can be
+     * acknowledged by the owner; "info" lines are shown for awareness only.
      *
-     * @return array{ready:bool, checks:array<int, array{key:string, ok:bool, detail:?string}>}
+     * @return array{ready:bool, warnings:int, checks:array<int, array<string, mixed>>}
      */
     public function checklist(int $year, int $month): array
     {
@@ -88,18 +89,19 @@ class PeriodService
 
         $balanced = (int) $totals->d === (int) $totals->c;
 
-        $checks = [
-            ['key' => 'month_ended', 'ok' => $monthEnded, 'detail' => $monthEnded ? null : __('messages.accounting_month_not_ended')],
-            ['key' => 'ledger_balanced', 'ok' => $balanced, 'detail' => $balanced ? null : (string) ((int) $totals->d - (int) $totals->c)],
-        ];
+        $checks = array_merge([
+            ['key' => 'month_ended', 'severity' => 'blocking', 'ok' => $monthEnded, 'detail' => $monthEnded ? null : __('messages.accounting_month_not_ended')],
+            ['key' => 'ledger_balanced', 'severity' => 'blocking', 'ok' => $balanced, 'detail' => $balanced ? null : (string) ((int) $totals->d - (int) $totals->c)],
+        ], app(ClosingChecks::class)->forMonth($year, $month));
 
         return [
-            'ready'  => collect($checks)->every(fn (array $c) => $c['ok']),
-            'checks' => $checks,
+            'ready'    => collect($checks)->where('severity', 'blocking')->every(fn (array $c) => $c['ok']),
+            'warnings' => collect($checks)->where('severity', 'warning')->where('ok', false)->count(),
+            'checks'   => $checks,
         ];
     }
 
-    public function close(int $year, int $month, ?int $adminId): FiscalPeriod
+    public function close(int $year, int $month, ?int $adminId, bool $acknowledgeWarnings = false): FiscalPeriod
     {
         $checklist = $this->checklist($year, $month);
 
@@ -107,7 +109,13 @@ class PeriodService
             throw ValidationException::withMessages(['period' => __('messages.accounting_period_not_ready')]);
         }
 
-        return DB::transaction(function () use ($year, $month, $adminId) {
+        if ($checklist['warnings'] > 0 && ! $acknowledgeWarnings) {
+            throw ValidationException::withMessages(['period' => __('messages.accounting_period_has_warnings')]);
+        }
+
+        $accepted = collect($checklist['checks'])->where('severity', 'warning')->where('ok', false)->pluck('key')->values()->all();
+
+        return DB::transaction(function () use ($year, $month, $adminId, $accepted) {
             $period = FiscalPeriod::query()->where(['year' => $year, 'month' => $month])->lockForUpdate()->first()
                 ?? new FiscalPeriod(['year' => $year, 'month' => $month]);
 
@@ -121,7 +129,7 @@ class PeriodService
             $pl = $reports->profitAndLoss(sprintf('%04d-%02d-01', $year, $month), $end);
 
             $history = $period->history ?? [];
-            $history[] = ['action' => 'close', 'at' => now()->toIso8601String(), 'admin_id' => $adminId, 'note' => null];
+            $history[] = ['action' => 'close', 'at' => now()->toIso8601String(), 'admin_id' => $adminId, 'note' => null, 'accepted_warnings' => $accepted];
 
             $period->fill([
                 'status'             => PeriodStatusEnum::CLOSED->value,
@@ -133,6 +141,7 @@ class PeriodService
                     'total_credit'  => $trial['total_credit'],
                     'net_profit'    => $pl['net_profit'],
                     'entries_count' => JournalEntry::query()->whereDate('entry_date', '<=', $end)->count(),
+                    'balances'      => app(ClosingChecks::class)->balances($end),
                 ],
             ])->save();
 

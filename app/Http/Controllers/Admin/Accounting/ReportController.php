@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Accounting;
 use App\Exports\Accounting\TableExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Accounting\ReportRequest;
+use App\Services\Admin\Accounting\CodService;
 use App\Services\Admin\Accounting\InventoryService;
 use App\Services\Admin\Accounting\PdfRenderer;
 use App\Services\Admin\Accounting\PurchaseService;
@@ -22,6 +23,7 @@ class ReportController extends Controller
         private readonly PurchaseService $purchases,
         private readonly InventoryService $inventory,
         private readonly SalesProfitService $profit,
+        private readonly CodService $cod,
     )
     {
     }
@@ -77,6 +79,13 @@ class ReportController extends Controller
         $report = ReportPresenter::pounds($this->inventory->summary());
 
         return $this->respond($request, $report, ReportTables::inventoryValuation($report), 'inventory-valuation-'.now()->toDateString());
+    }
+
+    public function codAgeing(ReportRequest $request)
+    {
+        $report = ReportPresenter::pounds($this->cod->ageing($request->asOf()));
+
+        return $this->respond($request, $report, ReportTables::codAgeing($report), 'cod-ageing-'.$request->asOf());
     }
 
     public function salesProfit(ReportRequest $request)

@@ -181,6 +181,23 @@ class ReportTables
         return self::table('Inventory valuation', 'As of '.now()->toDateString(), ['Product', 'Quantity', 'Average cost', 'Value'], $rows, [$n - 4, $n - 1]);
     }
 
+    public static function codAgeing(array $r): array
+    {
+        $rows = [];
+        foreach ($r['rows'] as $row) {
+            $rows[] = [$row['order_id'], $row['customer'], $row['provider'], $row['date'], $row['days'], $row['outstanding']];
+        }
+        $rows[] = ['Total', null, null, null, null, $r['outstanding']];
+        $n = count($rows);
+        foreach ($r['buckets'] as $b) {
+            $rows[] = ['Aged '.$b['key'].' days', $b['count'].' orders', null, null, null, $b['outstanding']];
+        }
+        $rows[] = ['COD receivable in the ledger', null, null, null, null, $r['ledger_balance']];
+        $rows[] = ['Difference (ledger − orders)', null, null, null, null, $r['difference']];
+
+        return self::table('Courier COD ageing', 'As of '.$r['as_of'], ['Order', 'Customer', 'Courier', 'Completed', 'Days', 'Outstanding'], $rows, [$n - 1, count($rows) - 1]);
+    }
+
     public static function salesProfit(array $r, string $from, string $to): array
     {
         $rows = [];

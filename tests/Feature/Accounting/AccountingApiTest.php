@@ -213,10 +213,13 @@ test('closing a month locks it, records a snapshot and can be reopened with a no
     $this->postJson('/api/admin/accounting/expenses', expensePayload(['expense_date' => '2026-11-10']))->assertCreated();
 
     $this->getJson('/api/admin/accounting/periods/2026/11/checklist')->assertOk()->assertJsonPath('data.ready', true);
-    $this->postJson('/api/admin/accounting/periods/2026/11/close')->assertOk()
+
+    // The bank moved but was never compared with the real balance: a warning, so closing needs to be confirmed.
+    $this->postJson('/api/admin/accounting/periods/2026/11/close')->assertUnprocessable();
+    $this->postJson('/api/admin/accounting/periods/2026/11/close', ['acknowledge_warnings' => true])->assertOk()
         ->assertJsonPath('data.status', 'CLOSED')->assertJsonPath('data.snapshot.net_profit', -1250.5);
 
-    $this->postJson('/api/admin/accounting/periods/2026/11/close')->assertUnprocessable();
+    $this->postJson('/api/admin/accounting/periods/2026/11/close', ['acknowledge_warnings' => true])->assertUnprocessable();
     $this->postJson('/api/admin/accounting/expenses', expensePayload(['expense_date' => '2026-11-20']))->assertUnprocessable();
 
     $this->postJson('/api/admin/accounting/periods/2026/11/reopen', [])->assertUnprocessable();

@@ -34,6 +34,8 @@ use App\Http\Controllers\Admin\Accounting\AccountController as AccountingAccount
 use App\Http\Controllers\Admin\Accounting\ExpenseController as AccountingExpenseController;
 use App\Http\Controllers\Admin\Accounting\InventoryController;
 use App\Http\Controllers\Admin\Accounting\JournalEntryController;
+use App\Http\Controllers\Admin\Accounting\CodController;
+use App\Http\Controllers\Admin\Accounting\OverviewController;
 use App\Http\Controllers\Admin\Accounting\PurchaseController;
 use App\Http\Controllers\Admin\Accounting\SalesAccountingController;
 use App\Http\Controllers\Admin\Accounting\OpeningBalanceController;
@@ -172,6 +174,15 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('settings', [SalesAccountingController::class, 'showSettings']);
             Route::put('settings', [SalesAccountingController::class, 'updateSettings']);
 
+            Route::get('overview', OverviewController::class);
+
+            Route::get('cod/outstanding', [CodController::class, 'outstanding']);
+            Route::get('cod/remittances', [CodController::class, 'index']);
+            Route::post('cod/remittances', [CodController::class, 'store']);
+            Route::post('cod/remittances/{remittance}/void', [CodController::class, 'void']);
+
+            Route::get('periods/{year}/{month}/reconciliation', [PeriodController::class, 'reconciliation'])->whereNumber(['year', 'month']);
+            Route::put('periods/{year}/{month}/reconciliation', [PeriodController::class, 'saveReconciliation'])->whereNumber(['year', 'month']);
             Route::get('periods', [PeriodController::class, 'index']);
             Route::get('periods/{year}/{month}/checklist', [PeriodController::class, 'checklist'])->whereNumber(['year', 'month']);
             Route::post('periods/{year}/{month}/close', [PeriodController::class, 'close'])->whereNumber(['year', 'month']);
@@ -185,6 +196,7 @@ Route::group(['prefix' => 'admin'], function () {
                 Route::get('marketing', [AccountingReportController::class, 'marketing']);
                 Route::get('supplier-payables', [AccountingReportController::class, 'supplierPayables']);
                 Route::get('inventory-valuation', [AccountingReportController::class, 'inventoryValuation']);
+                Route::get('cod-ageing', [AccountingReportController::class, 'codAgeing']);
                 Route::get('sales-profit', [AccountingReportController::class, 'salesProfit']);
                 Route::get('product-profit', [AccountingReportController::class, 'productProfit']);
             });
