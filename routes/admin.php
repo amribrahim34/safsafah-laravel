@@ -32,7 +32,9 @@ use App\Http\Controllers\Admin\SupplierSourcingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\Accounting\AccountController as AccountingAccountController;
 use App\Http\Controllers\Admin\Accounting\ExpenseController as AccountingExpenseController;
+use App\Http\Controllers\Admin\Accounting\InventoryController;
 use App\Http\Controllers\Admin\Accounting\JournalEntryController;
+use App\Http\Controllers\Admin\Accounting\PurchaseController;
 use App\Http\Controllers\Admin\Accounting\OpeningBalanceController;
 use App\Http\Controllers\Admin\Accounting\PeriodController;
 use App\Http\Controllers\Admin\Accounting\ReportController as AccountingReportController;
@@ -148,6 +150,19 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('expenses/{expense}/void', [AccountingExpenseController::class, 'void']);
             Route::get('expenses/{expense}/attachment', [AccountingExpenseController::class, 'attachment']);
 
+            Route::get('purchases', [PurchaseController::class, 'index']);
+            Route::post('purchases', [PurchaseController::class, 'store']);
+            Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);
+            Route::post('purchases/{purchase}/void', [PurchaseController::class, 'void']);
+            Route::get('purchases/{purchase}/attachment', [PurchaseController::class, 'attachment']);
+            Route::post('purchases/{purchase}/payments', [PurchaseController::class, 'storePayment']);
+            Route::post('supplier-payments/{payment}/void', [PurchaseController::class, 'voidPayment']);
+
+            Route::get('inventory', [InventoryController::class, 'index']);
+            Route::get('inventory/{productId}/movements', [InventoryController::class, 'movements'])->whereNumber('productId');
+            Route::post('inventory/opening-stock', [InventoryController::class, 'openingStock']);
+            Route::post('inventory/adjustments', [InventoryController::class, 'adjust']);
+
             Route::get('periods', [PeriodController::class, 'index']);
             Route::get('periods/{year}/{month}/checklist', [PeriodController::class, 'checklist'])->whereNumber(['year', 'month']);
             Route::post('periods/{year}/{month}/close', [PeriodController::class, 'close'])->whereNumber(['year', 'month']);
@@ -159,6 +174,8 @@ Route::group(['prefix' => 'admin'], function () {
                 Route::get('balance-sheet', [AccountingReportController::class, 'balanceSheet']);
                 Route::get('general-ledger', [AccountingReportController::class, 'generalLedger']);
                 Route::get('marketing', [AccountingReportController::class, 'marketing']);
+                Route::get('supplier-payables', [AccountingReportController::class, 'supplierPayables']);
+                Route::get('inventory-valuation', [AccountingReportController::class, 'inventoryValuation']);
             });
         });
 

@@ -31,7 +31,7 @@
                 <tr class="{{ in_array($index, $table['bold_rows'], true) ? 'bold' : '' }}">
                     @foreach ($table['headings'] as $i => $heading)
                         @php($cell = $row[$i] ?? null)
-                        <td class="{{ $numeric[$i] ? 'num' : '' }}">{{ is_int($cell) || is_float($cell) ? number_format($cell, 2) : $cell }}</td>
+                        <td class="{{ $numeric[$i] ? 'num' : '' }}">{{ is_int($cell) || is_float($cell) ? number_format($cell, $counts[$i] ? 0 : 2) : $cell }}</td>
                     @endforeach
                 </tr>
             @endforeach

@@ -17,6 +17,8 @@ class PdfRenderer
         $html = view('accounting.report', [
             'table'   => $table,
             'numeric' => $numeric,
+            // Counts are shown without decimals; everything else numeric is money.
+            'counts'  => array_map(fn ($h) => in_array($h, ['Quantity', 'Unpaid bills'], true), $table['headings']),
             'company' => 'Safsafah',
         ])->render();
 

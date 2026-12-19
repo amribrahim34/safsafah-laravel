@@ -154,6 +154,33 @@ class ReportTables
         return self::table('Marketing spend', $r['from'].' → '.$r['to'], ['', 'Amount'], $rows, $bold);
     }
 
+    public static function supplierPayables(array $r): array
+    {
+        $rows = [];
+        foreach ($r['rows'] as $row) {
+            $rows[] = [$row['supplier_name'], $row['bills_count'], $row['oldest_date'], $row['outstanding']];
+        }
+        $rows[] = ['Total', null, null, $r['outstanding']];
+
+        return self::table('Supplier payables', 'As of '.now()->toDateString(), ['Supplier', 'Unpaid bills', 'Oldest bill', 'Outstanding'], $rows, [count($rows) - 1]);
+    }
+
+    public static function inventoryValuation(array $r): array
+    {
+        $rows = [];
+        foreach ($r['rows'] as $row) {
+            $rows[] = [$row['product_name'], $row['quantity'], $row['avg_cost'], $row['inventory_value']];
+        }
+        $rows[] = ['Total on the shelf', $r['total_quantity'], null, $r['pool_value']];
+        $rows[] = ['Bought for specific orders, not yet charged', null, null, $r['earmarked_value']];
+        $rows[] = ['Inventory account in the ledger', null, null, $r['ledger_balance']];
+        $rows[] = ['Difference (ledger − detail)', null, null, $r['difference']];
+
+        $n = count($rows);
+
+        return self::table('Inventory valuation', 'As of '.now()->toDateString(), ['Product', 'Quantity', 'Average cost', 'Value'], $rows, [$n - 4, $n - 1]);
+    }
+
     private static function table(string $title, string $subtitle, array $headings, array $rows, array $bold): array
     {
         return compact('title', 'subtitle', 'headings', 'rows') + ['bold_rows' => $bold];

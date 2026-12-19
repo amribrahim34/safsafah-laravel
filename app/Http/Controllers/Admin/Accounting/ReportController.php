@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin\Accounting;
 use App\Exports\Accounting\TableExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Accounting\ReportRequest;
+use App\Services\Admin\Accounting\InventoryService;
 use App\Services\Admin\Accounting\PdfRenderer;
+use App\Services\Admin\Accounting\PurchaseService;
 use App\Services\Admin\Accounting\ReportPresenter;
 use App\Services\Admin\Accounting\ReportService;
 use App\Services\Admin\Accounting\ReportTables;
@@ -13,7 +15,12 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
-    public function __construct(private readonly ReportService $reports, private readonly PdfRenderer $pdf)
+    public function __construct(
+        private readonly ReportService $reports,
+        private readonly PdfRenderer $pdf,
+        private readonly PurchaseService $purchases,
+        private readonly InventoryService $inventory,
+    )
     {
     }
 
@@ -54,6 +61,20 @@ class ReportController extends Controller
         $report = ReportPresenter::pounds($this->reports->marketing($request->from(), $request->to()));
 
         return $this->respond($request, $report, ReportTables::marketing($report), "marketing-{$request->from()}-{$request->to()}");
+    }
+
+    public function supplierPayables(ReportRequest $request)
+    {
+        $report = ReportPresenter::pounds($this->purchases->payables());
+
+        return $this->respond($request, $report, ReportTables::supplierPayables($report), 'supplier-payables-'.now()->toDateString());
+    }
+
+    public function inventoryValuation(ReportRequest $request)
+    {
+        $report = ReportPresenter::pounds($this->inventory->summary());
+
+        return $this->respond($request, $report, ReportTables::inventoryValuation($report), 'inventory-valuation-'.now()->toDateString());
     }
 
     private function respond(ReportRequest $request, array $report, array $table, string $filename)

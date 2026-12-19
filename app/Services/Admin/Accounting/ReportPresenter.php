@@ -15,6 +15,7 @@ class ReportPresenter
         'total_debit', 'total_credit', 'total_assets', 'total_liabilities', 'total_equity', 'current_earnings',
         'total_revenue', 'total_cogs', 'gross_profit', 'total_expenses', 'net_profit',
         'opening_balance', 'closing_balance',
+        'outstanding', 'inventory_value', 'avg_cost', 'pool_value', 'earmarked_value', 'subledger_value', 'ledger_balance', 'difference',
     ];
 
     /** Keys holding {month => amount} maps (or maps of those). */

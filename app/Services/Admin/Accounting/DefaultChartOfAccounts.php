@@ -57,6 +57,7 @@ class DefaultChartOfAccounts
             ['6200', 'Packaging',                    'مواد التغليف',                     'EXPENSE', 'PACKAGING',          false, null],
             ['6210', 'Rent & utilities',             'الإيجار والمرافق',                 'EXPENSE', null, false, null],
             ['6220', 'Software & subscriptions',     'البرمجيات والاشتراكات',            'EXPENSE', null, false, null],
+            ['6240', 'Inventory adjustments',        'تسويات المخزون',                   'EXPENSE', 'INVENTORY_ADJUSTMENT', false, null],
             ['6230', 'Salaries & wages',             'الرواتب والأجور',                  'EXPENSE', null, false, null],
             ['6290', 'Other expenses',               'مصروفات أخرى',                     'EXPENSE', 'OTHER_EXPENSE',      false, null],
         ];
