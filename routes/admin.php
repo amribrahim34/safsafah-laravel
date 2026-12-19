@@ -30,6 +30,12 @@ use App\Http\Controllers\Admin\SkinTypesController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\SupplierSourcingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\Accounting\AccountController as AccountingAccountController;
+use App\Http\Controllers\Admin\Accounting\ExpenseController as AccountingExpenseController;
+use App\Http\Controllers\Admin\Accounting\JournalEntryController;
+use App\Http\Controllers\Admin\Accounting\OpeningBalanceController;
+use App\Http\Controllers\Admin\Accounting\PeriodController;
+use App\Http\Controllers\Admin\Accounting\ReportController as AccountingReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'admin'], function () {
@@ -123,6 +129,38 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('push-notifications', [PushNotificationController::class, 'index']);
         Route::post('push-notifications', [PushNotificationController::class, 'store']);
         Route::get('push-notifications/{pushNotification}', [PushNotificationController::class, 'show']);
+
+        // Accounting (double-entry books). Only admins flagged can_access_accounting.
+        Route::middleware('accounting')->prefix('accounting')->group(function () {
+            Route::apiResource('accounts', AccountingAccountController::class)->except(['show']);
+
+            Route::get('opening-balances', [OpeningBalanceController::class, 'show']);
+            Route::post('opening-balances', [OpeningBalanceController::class, 'store']);
+
+            Route::get('journal-entries', [JournalEntryController::class, 'index']);
+            Route::post('journal-entries', [JournalEntryController::class, 'store']);
+            Route::get('journal-entries/{id}', [JournalEntryController::class, 'show'])->whereNumber('id');
+            Route::post('journal-entries/{id}/reverse', [JournalEntryController::class, 'reverse'])->whereNumber('id');
+
+            Route::get('expenses', [AccountingExpenseController::class, 'index']);
+            Route::post('expenses', [AccountingExpenseController::class, 'store']);
+            Route::get('expenses/{expense}', [AccountingExpenseController::class, 'show']);
+            Route::post('expenses/{expense}/void', [AccountingExpenseController::class, 'void']);
+            Route::get('expenses/{expense}/attachment', [AccountingExpenseController::class, 'attachment']);
+
+            Route::get('periods', [PeriodController::class, 'index']);
+            Route::get('periods/{year}/{month}/checklist', [PeriodController::class, 'checklist'])->whereNumber(['year', 'month']);
+            Route::post('periods/{year}/{month}/close', [PeriodController::class, 'close'])->whereNumber(['year', 'month']);
+            Route::post('periods/{year}/{month}/reopen', [PeriodController::class, 'reopen'])->whereNumber(['year', 'month']);
+
+            Route::prefix('reports')->group(function () {
+                Route::get('trial-balance', [AccountingReportController::class, 'trialBalance']);
+                Route::get('profit-and-loss', [AccountingReportController::class, 'profitAndLoss']);
+                Route::get('balance-sheet', [AccountingReportController::class, 'balanceSheet']);
+                Route::get('general-ledger', [AccountingReportController::class, 'generalLedger']);
+                Route::get('marketing', [AccountingReportController::class, 'marketing']);
+            });
+        });
 
         // Settings (singleton resource)
         Route::get('settings', [SettingController::class, 'show']);
