@@ -80,6 +80,9 @@ Route::group(['prefix' => 'app'], function () {
         Route::delete('wishlist/{product}', [WishlistController::class, 'destroy']);
 
         Route::get('profile/addresses', [ProfileController::class, 'addresses']);
+        Route::post('profile/addresses', [ProfileController::class, 'storeAddress']);
+        Route::put('profile/addresses/{address}', [ProfileController::class, 'updateAddress'])->whereNumber('address');
+        Route::delete('profile/addresses/{address}', [ProfileController::class, 'destroyAddress'])->whereNumber('address');
         Route::get('profile', [ProfileController::class, 'show']);
         Route::get('points', [PointsController::class, 'show']);
         Route::put('profile', [ProfileController::class, 'update']);

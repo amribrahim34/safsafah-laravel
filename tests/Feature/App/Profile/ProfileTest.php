@@ -31,3 +31,27 @@ test('user can list their addresses', function () {
 
     $response->assertOk();
 });
+
+test('user can add, update and delete an address', function () {
+    $user = User::factory()->create();
+
+    $id = $this->actingAs($user)->postJson('/api/app/profile/addresses', [
+        'name' => 'Home',
+        'details' => '12 Nile St, Cairo',
+    ])->assertCreated()->json('data.id');
+
+    $this->actingAs($user)->putJson("/api/app/profile/addresses/{$id}", ['details' => 'New street 5'])
+        ->assertOk()
+        ->assertJsonPath('data.details', 'New street 5');
+
+    $this->actingAs($user)->deleteJson("/api/app/profile/addresses/{$id}")->assertNoContent();
+
+    expect(Address::find($id))->toBeNull();
+});
+
+test('user cannot change another users address', function () {
+    $user = User::factory()->create();
+    $other = Address::factory()->create();
+
+    $this->actingAs($user)->putJson("/api/app/profile/addresses/{$other->id}", ['details' => 'Hijacked'])->assertNotFound();
+});

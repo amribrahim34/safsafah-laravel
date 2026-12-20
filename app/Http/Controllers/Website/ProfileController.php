@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Http\Requests\Website\Profile\StoreAddressRequest;
+use App\Http\Requests\Website\Profile\UpdateAddressRequest;
 use App\Http\Requests\Website\Profile\UpdateProfileRequest;
 use App\Http\Resources\Website\AddressResource;
 use App\Http\Resources\Website\UserResource;
@@ -37,4 +39,27 @@ class ProfileController extends Controller
         // I'll return a simple response or creating a resource if not exists. I don't see AddressResource in task.md explicitly.
         // Let's check if I have AddressResource. If not, simple JSON or generic JsonResource.
         return  AddressResource::collection($addresses);
-    }}
+    }
+
+    public function storeAddress(StoreAddressRequest $request)
+    {
+        $address = $this->profileService->createAddress($request->user(), $request->validated());
+
+        return (new AddressResource($address))->response()->setStatusCode(201);
+    }
+
+    public function updateAddress(UpdateAddressRequest $request, $address)
+    {
+        $address = $this->profileService->updateAddress($request->user(), $address, $request->validated());
+
+        return new AddressResource($address);
+    }
+
+    public function destroyAddress(Request $request, $address)
+    {
+        $this->profileService->deleteAddress($request->user(), $address);
+
+        return response()->noContent();
+    }
+}
+
