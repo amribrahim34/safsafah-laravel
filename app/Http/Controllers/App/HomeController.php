@@ -7,15 +7,19 @@ use App\Http\Resources\App\BrandResource;
 use App\Http\Resources\App\CategoryResource;
 use App\Http\Resources\App\ProductResource;
 use Illuminate\Http\Request;
+use App\Services\Website\HomeSectionsService;
 use App\Services\Website\HomeService;
 
 class HomeController extends Controller
 {
     protected $homeService;
 
-    public function __construct(HomeService $homeService)
+    protected $sectionsService;
+
+    public function __construct(HomeService $homeService, HomeSectionsService $sectionsService)
     {
         $this->homeService = $homeService;
+        $this->sectionsService = $sectionsService;
     }
 
     public function index()
@@ -33,6 +37,26 @@ class HomeController extends Controller
                 'newArrivals'      => ProductResource::collection($data['newArrivals']),
             ],
         ]);
+    }
+
+    /**
+     * The curated product sections shown on the home page, in order, each with its first
+     * products. `categoryIds` / `brandIds` are the filters that open the same list in the catalog.
+     */
+    public function sections()
+    {
+        $sections = array_map(fn (array $section) => [
+            'key' => $section['key'],
+            'kind' => $section['kind'],
+            'id' => $section['id'],
+            'titleAr' => $section['titleAr'],
+            'titleEn' => $section['titleEn'],
+            'categoryIds' => $section['categoryIds'],
+            'brandIds' => $section['brandIds'],
+            'products' => ProductResource::collection($section['products']),
+        ], $this->sectionsService->getSections());
+
+        return response()->json(['data' => $sections]);
     }
 
     public function newArrivals()

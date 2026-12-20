@@ -97,6 +97,7 @@ Route::group(['prefix' => 'app'], function () {
 
     Route::group(['prefix' => 'home'], function () {
         Route::get('/', [HomeController::class, 'index']);
+        Route::get('sections', [HomeController::class, 'sections']);
         Route::get('new-arrival-products', [HomeController::class, 'newArrivals']);
         Route::get('categories', [HomeController::class, 'categories']);
         Route::get('brands', [HomeController::class, 'brands']);
