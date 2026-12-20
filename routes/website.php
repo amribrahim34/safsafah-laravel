@@ -65,6 +65,7 @@ Route::get('beauty-questionnaire', [BeautyQuestionnaireController::class, 'index
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product}', [ProductController::class, 'show']);
 Route::get('products/{product}/reviews', [ReviewController::class, 'getProductReviews']);
+Route::get('products/{product}/similar', [ProductController::class, 'similar']);
 
 Route::post('orders/guest', [OrderController::class, 'guestOrder'])->middleware('throttle:guest-orders');
 Route::post('orders/guest/quote', [OrderController::class, 'guestQuote'])->middleware('throttle:promo-quote');

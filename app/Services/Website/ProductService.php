@@ -135,6 +135,85 @@ class ProductService
         });
     }
 
+    /**
+     * Products a shopper may also like next to this one, best match first.
+     *
+     * A candidate shares at least one category, the brand, a concern or an active ingredient with
+     * the product. Matches are ranked by how much they share (a category counts most), in-stock
+     * products lead, and the newest catalog products fill the rest so the strip is not left short.
+     * Hair, skin and body products are never mixed once the product-type column exists.
+     */
+    public function getSimilarProducts($selector, int $limit = 10)
+    {
+        $product = $this->getProduct($selector);
+        $product->loadMissing(['categories', 'skinConcerns', 'activeIngredients']);
+
+        $categoryIds = $product->categories->pluck('id')->all();
+        $concernIds = $product->skinConcerns->pluck('id')->all();
+        $ingredientIds = $product->activeIngredients->pluck('id')->all();
+
+        $sameType = \App\Support\CareTarget::columnsReady() && filled($product->product_type);
+
+        $base = fn () => Product::query()
+            ->where('products.id', '!=', $product->id)
+            ->when($sameType, fn ($q) => $q->where('product_type', $product->product_type));
+
+        $candidates = $base()
+            ->where(function ($q) use ($product, $categoryIds, $concernIds, $ingredientIds) {
+                $q->whereRaw('1 = 0');
+                if ($categoryIds) {
+                    $q->orWhereHas('categories', fn ($c) => $c->whereIn('categories.id', $categoryIds));
+                }
+                if ($product->brand_id) {
+                    $q->orWhere('brand_id', $product->brand_id);
+                }
+                if ($concernIds) {
+                    $q->orWhereHas('skinConcerns', fn ($c) => $c->whereIn('skin_concerns.id', $concernIds));
+                }
+                if ($ingredientIds) {
+                    $q->orWhereHas('activeIngredients', fn ($c) => $c->whereIn('active_ingredients.id', $ingredientIds));
+                }
+            })
+            ->with(static::catalogRelations())
+            ->orderByDesc('products.updated_at')
+            ->orderByDesc('products.id')
+            ->limit(80)
+            ->get();
+
+        $ranked = $candidates
+            ->map(function (Product $candidate) use ($product, $categoryIds, $concernIds, $ingredientIds) {
+                $score = 3 * count(array_intersect($categoryIds, $candidate->categories->pluck('id')->all()))
+                    + 2 * count(array_intersect($concernIds, $candidate->skinConcerns->pluck('id')->all()))
+                    + count(array_intersect($ingredientIds, $candidate->activeIngredients->pluck('id')->all()))
+                    + ($product->brand_id && $candidate->brand_id === $product->brand_id ? 2 : 0);
+
+                return ['product' => $candidate, 'score' => $score];
+            })
+            // In stock first, then the closest match; the newest wins a tie (the list is already newest first).
+            ->sortBy([
+                fn ($a, $b) => $b['product']->is_available <=> $a['product']->is_available,
+                fn ($a, $b) => $b['score'] <=> $a['score'],
+            ])
+            ->pluck('product')
+            ->take($limit)
+            ->values();
+
+        if ($ranked->count() < $limit) {
+            $fill = $base()
+                ->whereNotIn('products.id', $ranked->pluck('id'))
+                ->where('is_available', true)
+                ->with(static::catalogRelations())
+                ->orderByDesc('products.updated_at')
+                ->orderByDesc('products.id')
+                ->limit($limit - $ranked->count())
+                ->get();
+
+            $ranked = $ranked->concat($fill)->values();
+        }
+
+        return $ranked;
+    }
+
     public function getProduct($selector)
     {
         $selector = (string) $selector;
