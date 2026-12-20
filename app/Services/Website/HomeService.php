@@ -29,7 +29,7 @@ class HomeService
 
     public function getCategories()
     {
-        $categories = Category::take(6)->get();
+        $categories = Category::take(9)->get();
         CategoryService::attachSubtreeCounts($categories);
 
         return $categories;
