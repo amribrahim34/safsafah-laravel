@@ -108,6 +108,9 @@ Route::group(['prefix' => 'admin'], function () {
         Route::apiResource('beauty-profiles', BeautyProfileController::class);
         Route::get('pending-orders/sourcing', [SupplierSourcingController::class, 'pendingOrders']);
         Route::get('orders/{order}/supplier-availability', [SupplierSourcingController::class, 'order']);
+        // Before the resource, so "customer" is not read as an order id
+        Route::get('orders/customer', [OrderController::class, 'customer']);
+        Route::post('orders/quote', [OrderController::class, 'quote']);
         Route::apiResource('orders', OrderController::class);
 
         // Shipping (price, book and track with a carrier)
