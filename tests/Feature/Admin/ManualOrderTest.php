@@ -96,7 +96,7 @@ test('uses a saved address', function () {
     $user = User::factory()->create(['mobile' => '01012345678']);
     $address = Address::create(['user_id' => $user->id, 'name' => 'Home', 'details' => 'Old Street']);
 
-    postJson('/api/admin/orders', manualOrder($this->product, ['address_id' => $address->id, 'address' => null]))
+    postJson('/api/admin/orders', manualOrder($this->product, ['name' => 'Home', 'address_id' => $address->id, 'address' => null]))
         ->assertCreated();
 
     expect(Order::sole()->address_id)->toBe($address->id)->and(Address::count())->toBe(1);
@@ -168,4 +168,19 @@ test('is closed to customers', function () {
     getJson('/api/admin/orders/customer?mobile=01012345678')->assertForbidden();
 
     expect(Order::count())->toBe(0);
+});
+
+test('keeps a different recipient name on a saved address without rewriting it', function () {
+    $user = User::factory()->create(['mobile' => '01012345678']);
+    $saved = Address::create(['user_id' => $user->id, 'name' => 'Mona', 'details' => 'Old Street', 'notes' => 'Ring twice']);
+
+    postJson('/api/admin/orders', manualOrder($this->product, ['name' => 'Her Sister', 'address_id' => $saved->id]))
+        ->assertCreated();
+
+    $used = Order::sole()->address;
+    expect($used->name)->toBe('Her Sister')
+        ->and($used->details)->toBe('Old Street')
+        ->and($used->notes)->toBe('Ring twice')
+        // Earlier orders still point at the saved row, so it stays as it was.
+        ->and($saved->fresh()->name)->toBe('Mona');
 });

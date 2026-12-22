@@ -168,8 +168,19 @@ class ManualOrderService
     private function address(User $customer, array $data): Address
     {
         if (! empty($data['address_id'])) {
-            return Address::where('user_id', $customer->id)->find($data['address_id'])
+            $saved = Address::where('user_id', $customer->id)->find($data['address_id'])
                 ?? throw ValidationException::withMessages(['address_id' => 'هذا العنوان لا يخص العميل.']);
+
+            if ($saved->name === $data['name']) {
+                return $saved;
+            }
+
+            // The courier reads the name off the address. Earlier orders share the saved row,
+            // so a different recipient gets a copy rather than a rename.
+            $copy = $saved->replicate()->fill(['name' => $data['name']]);
+            $copy->save();
+
+            return $copy;
         }
 
         return Address::create([
