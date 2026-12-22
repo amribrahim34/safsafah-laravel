@@ -28,6 +28,8 @@ class Product extends Model
         'name_en',
         'description_ar',
         'description_en',
+        'faqs_ar',
+        'faqs_en',
         'slug_ar',
         'slug_en',
         'brand_id',
@@ -50,6 +52,8 @@ class Product extends Model
 
     protected $casts = [
         'is_available'       => 'boolean',
+        'faqs_ar'            => 'array',
+        'faqs_en'            => 'array',
         'discount_starts_at' => 'datetime',
         'discount_ends_at'   => 'datetime',
     ];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\ValidatesProductFaqs;
 use App\Rules\ValidGtin;
 use App\Rules\ValidProductMediaFile;
 use App\Rules\ValidProductVideoUrl;
@@ -9,10 +10,14 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProductRequest extends FormRequest
 {
-    private const SYNCABLE_RELATIONS = [
+    use ValidatesProductFaqs;
+
+    private const CLEARABLE_LISTS = [
         'active_ingredients',
         'skin_types',
         'skin_concerns',
+        'faqs_ar',
+        'faqs_en',
     ];
 
     /**
@@ -24,14 +29,14 @@ class UpdateProductRequest extends FormRequest
     }
 
     /**
-     * Normalize empty or marker-only relation fields to [] so sync([]) clears them,
-     * while omitted fields remain absent and leave existing relations untouched.
+     * Normalize empty or marker-only list fields to [] so they are cleared,
+     * while omitted fields remain absent and leave existing values untouched.
      */
     protected function prepareForValidation(): void
     {
         $normalized = [];
 
-        foreach (self::SYNCABLE_RELATIONS as $field) {
+        foreach (self::CLEARABLE_LISTS as $field) {
             $marker = "{$field}_present";
 
             if ($this->exists($field)) {
@@ -82,6 +87,7 @@ class UpdateProductRequest extends FormRequest
             'discount' => 'nullable|numeric|min:0',
             'discount_starts_at' => 'nullable|date|required_with:discount',
             'discount_ends_at' => 'nullable|date|after:discount_starts_at|required_with:discount',
+            ...$this->faqRules(),
         ];
     }
 

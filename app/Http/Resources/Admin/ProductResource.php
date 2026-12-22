@@ -22,6 +22,8 @@ class ProductResource extends JsonResource
             'slug_en' => $this->slug_en,
             'description_ar' => $this->description_ar,
             'description_en' => $this->description_en,
+            'faqs_ar' => $this->faqs_ar ?? [],
+            'faqs_en' => $this->faqs_en ?? [],
             'price' => $this->price,
             'discount' => $this->discount,
             'discount_starts_at' => $this->discount_starts_at,

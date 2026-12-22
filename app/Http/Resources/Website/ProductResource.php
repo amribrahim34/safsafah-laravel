@@ -24,6 +24,9 @@ class ProductResource extends JsonResource
             'slugEn' => $this->slug_en,
             'descriptionAr' => $this->description_ar,
             'descriptionEn' => $this->description_en,
+            // Only the product page shows these, so listings don't carry them.
+            'faqsAr' => $this->when($this->shouldIncludeMedia($request), fn () => $this->faqs_ar ?? []),
+            'faqsEn' => $this->when($this->shouldIncludeMedia($request), fn () => $this->faqs_en ?? []),
             'categories' => CategoryResource::collection($this->categories),
             'brand'=> new BrandResource($this->brand),
             'activeIngredients'=> ActiveIngredientResource::collection($this->activeIngredients),

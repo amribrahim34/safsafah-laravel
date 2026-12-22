@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\ValidatesProductFaqs;
 use App\Rules\ValidGtin;
 use App\Rules\ValidProductMediaFile;
 use App\Rules\ValidProductVideoUrl;
@@ -9,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreProductRequest extends FormRequest
 {
+    use ValidatesProductFaqs;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -48,6 +51,7 @@ class StoreProductRequest extends FormRequest
             'discount' => 'nullable|numeric|min:0',
             'discount_starts_at' => 'nullable|date|required_with:discount',
             'discount_ends_at' => 'nullable|date|after:discount_starts_at|required_with:discount',
+            ...$this->faqRules(),
         ];
     }
 
