@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 class Brand extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\ReindexesProducts;
     use TracksSlugHistory;
 
     protected $fillable = [

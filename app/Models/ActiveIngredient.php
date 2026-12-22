@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class ActiveIngredient extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\ReindexesProducts;
     use TracksSlugHistory;
     use HasSeoLandingPage;
 

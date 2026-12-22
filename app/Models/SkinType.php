@@ -18,6 +18,7 @@ class SkinType extends Model
     }
 
     use HasFactory;
+    use \App\Models\Concerns\ReindexesProducts;
     protected $fillable = [
         'name_ar',
         'name_en',

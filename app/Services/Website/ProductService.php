@@ -4,10 +4,14 @@ namespace App\Services\Website;
 
 use App\Models\Product;
 use App\Services\Slug\SlugRedirectService;
+use App\Support\SearchQuery;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class ProductService
 {
+    /** Algolia returns 20 hits unless asked; 1000 is the most it serves for one query. */
+    private const MAX_SEARCH_HITS = 1000;
+
     /**
      * Eager-load all relations required by Website\ProductResource without N+1 queries.
      */
@@ -68,9 +72,11 @@ class ProductService
             $query->where('price', '<=', $filters['maxPrice']);
         }
 
+        $searchIds = null;
+
         if (isset($filters['searchQuery'])) {
-            $ids = Product::search($filters['searchQuery'])->keys();
-            $query->whereIn('id', $ids);
+            $searchIds = $this->searchIds($filters['searchQuery']);
+            $query->whereIn('id', $searchIds);
         }
 
         if (!empty($filters['recommended'])) {
@@ -81,15 +87,47 @@ class ProductService
             $query->onSale();
         }
 
-        // Final ordering after every filter: most recently updated first, so freshly
-        // added/refreshed products (live at the supplier) lead instead of the oldest ones.
-        // `id` is the tiebreaker so pagination stays stable when timestamps are equal.
-        $query->orderByDesc('products.updated_at')->orderByDesc('products.id');
+        // Final ordering after every filter. A search keeps the engine's relevance order. Browsing
+        // shows the most recently updated first, so freshly added/refreshed products (live at the
+        // supplier) lead instead of the oldest ones. `id` is the tiebreaker so pagination stays
+        // stable when timestamps are equal.
+        if ($searchIds) {
+            $this->orderByIds($query, $searchIds);
+        } else {
+            $query->orderByDesc('products.updated_at')->orderByDesc('products.id');
+        }
 
         $perPage = $filters['limit'] ?? 12;
 
         $data = $query->paginate($perPage);
         return $data;
+    }
+
+    /**
+     * Every product the search engine matches, best match first.
+     *
+     * @return array<int, int>
+     */
+    private function searchIds(string $search): array
+    {
+        return Product::search(SearchQuery::normalize($search))
+            // When nothing matches every word, match any of them rather than return nothing.
+            ->options(['removeWordsIfNoResults' => 'allOptional'])
+            ->take(self::MAX_SEARCH_HITS)
+            ->keys()
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /** CASE rather than MySQL's FIELD(), which SQLite does not have. */
+    private function orderByIds($query, array $ids): void
+    {
+        $cases = '';
+        foreach (array_values($ids) as $position => $id) {
+            $cases .= ' WHEN ' . (int) $id . ' THEN ' . $position;
+        }
+
+        $query->orderByRaw("CASE products.id{$cases} END");
     }
 
     private function applyRecommendedFilter($query, ?string $productType = null): void

@@ -66,7 +66,7 @@ class ProductService
 
         SeoLandingCache::bump();
 
-        return $product->load(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media']);
+        return $this->reindex($product);
     }
 
     public function updateProduct($id, $data)
@@ -107,7 +107,7 @@ class ProductService
 
         SeoLandingCache::bump();
 
-        return $product->load(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media']);
+        return $this->reindex($product);
     }
 
     public function deleteProduct($id)
@@ -120,6 +120,18 @@ class ProductService
         SeoLandingCache::bump();
 
         return $deleted;
+    }
+
+    /**
+     * Saving the product indexes it before its relations are synced, and syncing alone saves
+     * nothing, so it is sent to the search index again once they are in place.
+     */
+    private function reindex(Product $product): Product
+    {
+        $product->load(['categories', 'brand', 'activeIngredients', 'skinTypes', 'skinConcerns', 'media']);
+        $product->searchable();
+
+        return $product;
     }
 
     private function syncRelations(Product $product, array $data)

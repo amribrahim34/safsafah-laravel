@@ -21,6 +21,7 @@ class SkinConcern extends Model
     }
 
     use HasFactory;
+    use \App\Models\Concerns\ReindexesProducts;
     use TracksSlugHistory;
     use HasSeoLandingPage;
 

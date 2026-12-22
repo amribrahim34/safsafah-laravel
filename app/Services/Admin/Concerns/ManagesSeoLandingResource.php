@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin\Concerns;
 
+use App\Models\Product;
 use App\Services\Cache\SeoLandingCache;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -76,15 +77,19 @@ trait ManagesSeoLandingResource
             );
         }
 
-        $record = DB::transaction(function () use ($modelClass, $data, $hasProductIds, $productIds): Model {
+        $relinked = [];
+
+        $record = DB::transaction(function () use ($modelClass, $data, $hasProductIds, $productIds, &$relinked): Model {
             $record = $modelClass::create($data);
 
             if ($hasProductIds) {
-                $record->products()->sync($productIds ?? []);
+                $relinked = $record->products()->sync($productIds ?? []);
             }
 
             return $record;
         });
+
+        $this->reindexRelinked($relinked);
 
         SeoLandingCache::bump();
 
@@ -122,13 +127,17 @@ trait ManagesSeoLandingResource
             $data['slug_ar'] = $this->generateUniqueSlugAr($table, $nameAr, $nameEn, (int) $record->id);
         }
 
-        DB::transaction(function () use ($record, $data, $hasProductIds, $productIds): void {
+        $relinked = [];
+
+        DB::transaction(function () use ($record, $data, $hasProductIds, $productIds, &$relinked): void {
             $record->update($data);
 
             if ($hasProductIds) {
-                $record->products()->sync($productIds ?? []);
+                $relinked = $record->products()->sync($productIds ?? []);
             }
         });
+
+        $this->reindexRelinked($relinked);
 
         SeoLandingCache::bump();
 
@@ -146,6 +155,16 @@ trait ManagesSeoLandingResource
         SeoLandingCache::bump();
 
         return $deleted;
+    }
+
+    /** Products linked or unlinked by a sync are not saved, so the search index is told here. */
+    private function reindexRelinked(array $changes): void
+    {
+        $ids = array_merge($changes['attached'] ?? [], $changes['detached'] ?? []);
+
+        if ($ids) {
+            Product::query()->whereKey($ids)->searchable();
+        }
     }
 
     /**
