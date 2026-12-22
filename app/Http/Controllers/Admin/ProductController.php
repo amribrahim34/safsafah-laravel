@@ -8,6 +8,8 @@ use App\Http\Requests\Admin\GetProductsRequest;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Http\Resources\Admin\ProductResource;
+use App\Models\Product;
+use App\Support\ProductSeoTitle;
 
 class ProductController extends Controller
 {
@@ -39,7 +41,7 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request)
     {
         $product = $this->service->createProduct($request->validated());
-        return new ProductResource($product);
+        return $this->withSeo($product);
     }
 
     /**
@@ -48,7 +50,7 @@ class ProductController extends Controller
     public function show(string $id)
     {
         $product = $this->service->getProductById($id);
-        return new ProductResource($product);
+        return $this->withSeo($product);
     }
 
     /**
@@ -57,7 +59,7 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, string $id)
     {
         $product = $this->service->updateProduct($id, $request->validated());
-        return new ProductResource($product);
+        return $this->withSeo($product);
     }
 
     /**
@@ -67,5 +69,25 @@ class ProductController extends Controller
     {
         $this->service->deleteProduct($id);
         return response()->noContent();
+    }
+
+    /** One product with the title its page will show, and any other product showing the same one. */
+    private function withSeo(Product $product): ProductResource
+    {
+        $title = ProductSeoTitle::finalTitle($product);
+
+        $duplicates = Product::query()
+            ->whereKeyNot($product->getKey())
+            ->get(['id', 'name_ar', 'seo_name_ar', 'seo_name_en'])
+            ->filter(fn (Product $other) => ProductSeoTitle::finalTitle($other) === $title)
+            ->modelKeys();
+
+        return (new ProductResource($product))->additional([
+            'seo' => [
+                'page_title_ar' => $title,
+                'page_title_length' => mb_strlen($title),
+                'duplicate_product_ids' => array_values($duplicates),
+            ],
+        ]);
     }
 }

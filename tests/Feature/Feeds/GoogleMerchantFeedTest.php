@@ -1004,3 +1004,31 @@ test('feed marks products switched off in the admin as out of stock', function (
     expect($service->resolveAvailability(Product::factory()->make()))->toBe('in_stock')
         ->and($service->resolveAvailability(Product::factory()->make(['is_available' => false])))->toBe('out_of_stock');
 });
+
+test('the Arabic feed uses the short names once both are saved, and nothing else changes', function () {
+    $product = Product::factory()->create([
+        'name_ar' => 'سيرافي كريم مرطب للوجه 454 مل',
+        'name_en' => 'CeraVe Moisturising Cream 454ml',
+        'seo_name_ar' => 'سيرافي كريم مرطب',
+        'seo_name_en' => 'CeraVe Cream',
+        'slug_ar' => 'كريم', 'slug_en' => 'cream', 'sku' => 'SEO-1', 'price' => 300,
+        'image' => 'products/cream.png',
+    ]);
+    $service = app(\App\Services\Feeds\GoogleMerchantFeedService::class);
+    config(['feeds.google_merchant.storage_directory' => sys_get_temp_dir().'/feed-seo-'.uniqid()]);
+    $read = function (string $locale) use ($service) {
+        $service->generate($locale);
+        $xml = simplexml_load_file($service->getFeedFilePath($locale));
+
+        return $xml->channel->item[0]->children('http://base.google.com/ns/1.0');
+    };
+
+    $ar = $read('ar');
+    expect((string) $ar->title)->toBe('سيرافي كريم مرطب CeraVe Cream للوجه 454 مل')
+        ->and((string) $ar->id)->toBe('SEO-1')
+        ->and((string) $ar->price)->toBe('300.00 EGP')
+        ->and((string) $read('en')->title)->toBe('CeraVe Moisturising Cream 454ml');
+
+    $product->update(['seo_name_en' => null]);
+    expect((string) $read('ar')->title)->toBe('سيرافي كريم مرطب للوجه 454 مل');
+});

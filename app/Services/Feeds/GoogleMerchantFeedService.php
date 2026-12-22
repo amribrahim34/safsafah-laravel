@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductMedia;
 use App\Models\Setting;
 use App\Rules\ValidGtin;
+use App\Support\ProductSeoTitle;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -233,7 +234,9 @@ class GoogleMerchantFeedService
         array $shippingConfig,
         Collection $categoriesById
     ): array {
-        $rawTitle = $locale === 'ar' ? $product->name_ar : $product->name_en;
+        $rawTitle = $locale === 'ar'
+            ? ProductSeoTitle::merchantTitle($product) ?? $product->name_ar
+            : $product->name_en;
         $title = $this->cleanTitle($rawTitle);
         if ($title === '') {
             return ['skip_reason' => 'missing_title', 'item' => null];

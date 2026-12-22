@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Website;
 
 use App\Http\Resources\Concerns\FormatsProductMedia;
+use App\Support\ProductSeoTitle;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,6 +28,10 @@ class ProductResource extends JsonResource
             // Only the product page shows these, so listings don't carry them.
             'faqsAr' => $this->when($this->shouldIncludeMedia($request), fn () => $this->faqs_ar ?? []),
             'faqsEn' => $this->when($this->shouldIncludeMedia($request), fn () => $this->faqs_en ?? []),
+            // Null until both short names are saved; the page then keeps its current title.
+            'seoTitleAr' => $this->when($this->shouldIncludeMedia($request), fn () => ProductSeoTitle::title($this->resource)),
+            'seoNameEn' => $this->when($this->shouldIncludeMedia($request), fn () => $this->seo_name_en),
+            'metaDescriptionAr' => $this->when($this->shouldIncludeMedia($request), fn () => $this->meta_description_ar),
             'categories' => CategoryResource::collection($this->categories),
             'brand'=> new BrandResource($this->brand),
             'activeIngredients'=> ActiveIngredientResource::collection($this->activeIngredients),
