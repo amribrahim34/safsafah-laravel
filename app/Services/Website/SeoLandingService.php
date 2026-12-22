@@ -319,6 +319,9 @@ class SeoLandingService
         $now = now()->toDateTimeString();
         $effectivePriceSql = '(CASE WHEN products.discount IS NOT NULL AND products.discount_starts_at IS NOT NULL AND products.discount_ends_at IS NOT NULL AND products.discount_starts_at <= ? AND products.discount_ends_at >= ? THEN products.price - products.discount ELSE products.price END)';
 
+        // Ahead of the chosen sort, so a cheap or well rated sold-out product never leads.
+        $query->orderByDesc('products.is_available');
+
         match ($sort) {
             'price_asc' => $query->orderByRaw("{$effectivePriceSql} ASC", [$now, $now])->orderByDesc('products.id'),
             'price_desc' => $query->orderByRaw("{$effectivePriceSql} DESC", [$now, $now])->orderByDesc('products.id'),

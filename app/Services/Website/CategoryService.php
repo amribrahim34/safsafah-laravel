@@ -55,6 +55,8 @@ class CategoryService
 
         $products = Product::whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds))
             ->with(ProductService::catalogRelations())
+            ->inStockFirst()
+            ->orderBy('products.id')
             ->paginate($perPage);
 
         return [

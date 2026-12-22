@@ -24,7 +24,7 @@ class HomeService
 
     public function getNewArrivals()
     {
-        return Product::with(ProductService::catalogRelations())->latest()->take(4)->get();
+        return Product::with(ProductService::catalogRelations())->inStockFirst()->latest()->take(4)->get();
     }
 
     public function getCategories()
@@ -47,6 +47,6 @@ class HomeService
     public function getBestSellers()
     {
         // For now, returning featured products as best sellers
-        return Product::with(ProductService::catalogRelations())->take(4)->get();
+        return Product::with(ProductService::catalogRelations())->inStockFirst()->orderBy('products.id')->take(4)->get();
     }
 }

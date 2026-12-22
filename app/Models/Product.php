@@ -175,6 +175,12 @@ class Product extends Model
         return $this->hasMany(ProductSupplierPrice::class);
     }
 
+    /** Every storefront list leads with what can be bought; call it before any other ordering. */
+    public function scopeInStockFirst($query)
+    {
+        return $query->orderByDesc('products.is_available');
+    }
+
     public function scopeOnSale($query)
     {
         return $query->whereNotNull('discount')

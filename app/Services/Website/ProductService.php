@@ -87,10 +87,17 @@ class ProductService
             $query->onSale();
         }
 
-        // Final ordering after every filter. A search keeps the engine's relevance order. Browsing
+        if (!empty($filters['inStock'])) {
+            $query->where('is_available', true);
+        }
+
+        // Final ordering after every filter. Available products always come before sold-out ones.
+        // Within each group a search keeps the engine's relevance order and browsing
         // shows the most recently updated first, so freshly added/refreshed products (live at the
         // supplier) lead instead of the oldest ones. `id` is the tiebreaker so pagination stays
         // stable when timestamps are equal.
+        $query->inStockFirst();
+
         if ($searchIds) {
             $this->orderByIds($query, $searchIds);
         } else {

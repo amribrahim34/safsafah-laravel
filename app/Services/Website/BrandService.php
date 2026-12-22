@@ -41,6 +41,8 @@ class BrandService
         $products = Product::query()
             ->where('brand_id', $brand->id)
             ->with(ProductService::catalogRelations())
+            ->inStockFirst()
+            ->orderBy('products.id')
             ->paginate($perPage);
 
         return [
