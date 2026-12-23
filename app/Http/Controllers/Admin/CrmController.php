@@ -46,6 +46,7 @@ class CrmController extends Controller
             $order,
             CrmOutcomeEnum::from($request->validated('outcome')),
             $request->validated('note'),
+            $request->validated('next_on'),
             $request->user()->id,
         ));
     }

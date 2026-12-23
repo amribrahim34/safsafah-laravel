@@ -73,13 +73,19 @@ class CrmFollowUpService
         });
     }
 
-    public function logOrder(Order $order, CrmOutcomeEnum $outcome, ?string $note, ?int $adminId): Order
-    {
-        if ($outcome === CrmOutcomeEnum::REACHED) {
-            $this->refuse('outcome', 'اختر تأكيد الطلب أو لم يرد أو تم الإرسال.');
+    public function logOrder(
+        Order $order,
+        CrmOutcomeEnum $outcome,
+        ?string $note,
+        ?string $nextOn,
+        ?int $adminId,
+    ): Order {
+        // Reached but not ready: without a day to try again the order would just sit there.
+        if ($outcome === CrmOutcomeEnum::REACHED && ! $nextOn) {
+            $this->refuse('next_on', 'حدد اليوم اللي هتكلمه فيه تاني.');
         }
 
-        return DB::transaction(function () use ($order, $outcome, $note, $adminId) {
+        return DB::transaction(function () use ($order, $outcome, $note, $nextOn, $adminId) {
             // Locked so a double tap cannot confirm twice and email the customer again.
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
 
@@ -94,14 +100,18 @@ class CrmFollowUpService
                 $this->orders->updateOrderStatus($order->id, OrderStatusEnum::CONFIRMED->value);
             }
 
-            if (in_array($outcome, [CrmOutcomeEnum::NO_ANSWER, CrmOutcomeEnum::MESSAGED], true)) {
+            if (in_array($outcome, [CrmOutcomeEnum::NO_ANSWER, CrmOutcomeEnum::MESSAGED, CrmOutcomeEnum::REACHED], true)) {
                 CrmFollowUp::updateOrCreate(
                     ['order_id' => $order->id, 'done_at' => null],
                     [
                         'contact_id' => $order->crm_contact_id,
                         'kind' => CrmFollowUp::MANUAL,
-                        'due_on' => self::cairoDate(1),
-                        'note' => $outcome === CrmOutcomeEnum::NO_ANSWER ? 'لم يرد' : 'في انتظار الرد',
+                        'due_on' => $outcome === CrmOutcomeEnum::REACHED ? $nextOn : self::cairoDate(1),
+                        'note' => match ($outcome) {
+                            CrmOutcomeEnum::NO_ANSWER => 'لم يرد',
+                            CrmOutcomeEnum::MESSAGED => 'في انتظار الرد',
+                            default => $note ?: 'اتكلمنا، نرجع له',
+                        },
                     ],
                 );
             }

@@ -24,8 +24,9 @@ class CrmOrderSync
         $phone = $order->recipient_phone ?: $user?->mobile;
         $number = EgyptianMobile::normalize($phone);
         $own = EgyptianMobile::normalize($user?->mobile);
-        // A different number is a gift recipient, who is not the account holder.
-        $isHolder = $number === null || $own === null || $number === $own;
+        // A different number is a gift recipient, who is not the account holder. With no number
+        // on the account there is nothing to show the one called is theirs.
+        $isHolder = $number === null || $number === $own;
 
         $contact = $this->contacts->findOrCreate(
             $order->address?->name ?: ($user?->name ?: 'عميل'),

@@ -196,3 +196,16 @@ test('customers cannot use it', function () {
 
     getJson('/api/admin/crm/today')->assertForbidden();
 });
+
+test('a customer who asks to be called later moves to that day', function () {
+    $order = pendingOrder();
+
+    logOrder($order, 'REACHED')->assertStatus(422);
+    logOrder($order, 'REACHED', ['next_on' => '2027-01-17', 'note' => 'call Sunday'])->assertOk()
+        ->assertJsonPath('data.follow_up.state', 'contacted')
+        ->assertJsonPath('data.status', 'PENDING');
+
+    expect(todayOrderIds())->toBe([])
+        ->and(CrmFollowUp::sole()->due_on)->toBe('2027-01-17')
+        ->and(CrmFollowUp::sole()->note)->toBe('call Sunday');
+});

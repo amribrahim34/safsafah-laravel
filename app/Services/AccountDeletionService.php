@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Address;
+use App\Models\CrmActivity;
 use App\Models\CrmContact;
+use App\Models\CrmFollowUp;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Push\DeviceRegistrationService;
@@ -45,11 +47,7 @@ class AccountDeletionService
                 ->whereNotIn('id', Order::whereNotNull('address_id')->select('address_id'))
                 ->delete();
 
-            // Follow-up notes are about the person, so they go with the account.
-            $mobile = EgyptianMobile::normalize($user->mobile);
-            CrmContact::where('user_id', $user->id)
-                ->when($mobile, fn ($query) => $query->orWhere('mobile', $mobile))
-                ->delete();
+            $this->deleteFollowUpData($user);
 
             $user->cart()->delete();
             $user->wishList()->delete();
@@ -78,5 +76,29 @@ class AccountDeletionService
                 'anonymized_at' => now(),
             ])->save();
         });
+    }
+
+    /** Follow-up notes are about the person, so they go with the account. */
+    private function deleteFollowUpData(User $user): void
+    {
+        $orders = Order::where('user_id', $user->id)->pluck('id');
+        $reached = Order::whereIn('id', $orders)->whereNotNull('crm_contact_id')->pluck('crm_contact_id');
+
+        CrmActivity::whereIn('order_id', $orders)->delete();
+        CrmFollowUp::whereIn('order_id', $orders)->delete();
+
+        $mobile = EgyptianMobile::normalize($user->mobile);
+        CrmContact::where('user_id', $user->id)
+            ->when($mobile, fn ($query) => $query->orWhere('mobile', $mobile))
+            ->delete();
+
+        // A second number of theirs is known only through their orders. A contact that also
+        // has a chat of its own, or someone else's order, is not only theirs and stays.
+        CrmContact::whereIn('id', $reached)
+            ->whereNull('user_id')
+            ->whereDoesntHave('activities')
+            ->whereDoesntHave('followUps')
+            ->whereDoesntHave('orders', fn ($query) => $query->whereNotIn('id', $orders))
+            ->delete();
     }
 }

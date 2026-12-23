@@ -50,16 +50,6 @@ class ManualOrderService
 
     public function create(array $data): Order
     {
-        // A chat saved without a number gets it now, so the order lands on the same contact.
-        if (! empty($data['crm_contact_id'])) {
-            rescue(function () use ($data) {
-                if ($contact = CrmContact::find($data['crm_contact_id'])) {
-                    // Resolved here: the contact service itself depends on this class.
-                    app(CrmContactService::class)->adoptMobile($contact, $data['mobile']);
-                }
-            });
-        }
-
         $order = DB::transaction(function () use ($data) {
             $items = $this->itemsFrom($data['items']);
             // Locked so two orders cannot both take the code's last use.
@@ -99,6 +89,8 @@ class ManualOrderService
                 'currency' => 'SAR',
             ]);
 
+            $this->numberChat($data);
+
             return $order;
         });
 
@@ -106,6 +98,24 @@ class ManualOrderService
         OrderCreated::dispatch($order);
 
         return $order;
+    }
+
+    /**
+     * A chat saved without a number gets it from its order, so both land on the same contact.
+     * Inside the order's transaction: a refused order must not leave a mistyped number behind.
+     */
+    private function numberChat(array $data): void
+    {
+        if (empty($data['crm_contact_id'])) {
+            return;
+        }
+
+        rescue(function () use ($data) {
+            if ($contact = CrmContact::find($data['crm_contact_id'])) {
+                // Resolved here: the contact service itself depends on this class.
+                app(CrmContactService::class)->adoptMobile($contact, $data['mobile']);
+            }
+        });
     }
 
     private function itemsFrom(array $rows): Collection
