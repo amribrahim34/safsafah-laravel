@@ -89,6 +89,7 @@ return [
     'accounting_cod_already_voided' => "This courier payment was already cancelled.",
     'accounting_period_has_warnings' => "There are warnings on this month. Review them and confirm that you accept them to close.",
     'accounting_stock_not_enough' => 'Only :available of ":product" are in stock.',
+    'accounting_expiry_not_editable' => 'Only stock that came in can have an expiry date.',
     'accounting_unit_cost_required' => 'Enter the cost per unit for the units being added.',
     'accounting_stock_adjustment_memo' => 'Stock count adjustment: :product',
     'accounting_product_required' => 'Choose a product.',

@@ -100,7 +100,7 @@ class PurchaseService
                     $saved = $purchase->lines()->create($line);
 
                     if ($saved->allocation === PurchaseLine::STOCK) {
-                        $this->inventory->receive($saved->product_id, $saved->product_name, $saved->quantity, $saved->line_total, 'PURCHASE_IN', $saved->id, null, $adminId);
+                        $this->inventory->receive($saved->product_id, $saved->product_name, $saved->quantity, $saved->line_total, 'PURCHASE_IN', $saved->id, null, $adminId, $saved->expiry_date?->toDateString());
                     }
                 }
 
@@ -114,10 +114,11 @@ class PurchaseService
             throw $e;
         }
 
-        // Goods bought for an order that is already completed can now be charged to it.
+        // Goods bought for an order that is already completed can now be charged to it; for a dead order they are stock.
         foreach (collect($lines)->where('allocation', PurchaseLine::ORDER)->pluck('order_id')->unique() as $orderId) {
             try {
                 $this->orderCosts->settleIfCompleted((int) $orderId);
+                $this->orderCosts->releaseIfDead((int) $orderId);
             } catch (\Throwable $e) {
                 report($e);
             }
@@ -272,6 +273,7 @@ class PurchaseService
                 'quantity'     => (int) $line['quantity'],
                 'unit_cost'    => (int) $line['unit_cost'],
                 'line_total'   => (int) $line['quantity'] * (int) $line['unit_cost'],
+                'expiry_date'  => $line['expiry_date'] ?? null,
                 'allocation'   => $allocation,
                 'order_id'     => $orderId,
             ];

@@ -20,6 +20,7 @@ class StoreInventoryAdjustmentRequest extends FormRequest
             'unit_cost'  => 'nullable|numeric|gt:0|max:9999999',
             'date'       => 'required|date|before_or_equal:today',
             'memo'       => 'nullable|string|max:255',
+            'expiry_date' => 'nullable|date_format:Y-m-d',
         ];
     }
 }

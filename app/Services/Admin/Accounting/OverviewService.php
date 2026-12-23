@@ -114,6 +114,10 @@ class OverviewService
         if ($ageing['overdue_count'] > 0) {
             $add('cod_overdue', 'warning', $ageing['overdue_count'], $ageing['overdue_amount']);
         }
+        $expiring = $this->inventory->expiringCount();
+        if ($expiring > 0) {
+            $add('expiring_stock', 'warning', $expiring);
+        }
         if ($stock['difference'] !== 0) {
             $add('inventory_matches', 'warning', null, $stock['difference']);
         }

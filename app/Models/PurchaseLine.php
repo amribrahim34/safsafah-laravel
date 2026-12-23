@@ -16,6 +16,7 @@ class PurchaseLine extends Model
         'quantity',
         'unit_cost',
         'line_total',
+        'expiry_date',
         'allocation',
         'order_id',
         'consumed_at',
@@ -26,6 +27,7 @@ class PurchaseLine extends Model
         'unit_cost'   => 'integer',
         'line_total'  => 'integer',
         'consumed_at' => 'datetime',
+        'expiry_date' => 'date:Y-m-d',
     ];
 
     public function purchase()

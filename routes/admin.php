@@ -183,6 +183,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('inventory/{productId}/movements', [InventoryController::class, 'movements'])->whereNumber('productId');
             Route::post('inventory/opening-stock', [InventoryController::class, 'openingStock']);
             Route::post('inventory/adjustments', [InventoryController::class, 'adjust']);
+            Route::patch('inventory/movements/{movement}/expiry', [InventoryController::class, 'updateExpiry']);
+            Route::patch('purchase-lines/{line}/expiry', [PurchaseController::class, 'updateLineExpiry']);
 
             Route::get('sales/summary', [SalesAccountingController::class, 'summary']);
             Route::get('sales/orders', [SalesAccountingController::class, 'orders']);

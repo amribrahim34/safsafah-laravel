@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin\Accounting;
 
+use App\Enums\OrderStatusEnum;
 use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\Order;
@@ -72,12 +73,45 @@ class OrderCostService
                 }
 
                 if ($cost->product_id && $cost->quantity > 0) {
-                    $this->inventory->receive($cost->product_id, optional(OrderItem::query()->with('product')->find($cost->order_item_id)?->product)->name_ar ?: "#{$cost->product_id}", $cost->quantity, $cost->total_cost, 'SALE_RETURN', null, null, null);
+                    // Goods bought for this order never sat on the shelf, so the return has to say their date.
+                    $expiry = $cost->source === 'ORDER_PURCHASE'
+                        ? PurchaseLine::query()->where(['order_id' => $cost->order_id, 'product_id' => $cost->product_id])->whereNotNull('consumed_at')->min('expiry_date')
+                        : null;
+                    $this->inventory->receive($cost->product_id, optional(OrderItem::query()->with('product')->find($cost->order_item_id)?->product)->name_ar ?: "#{$cost->product_id}", $cost->quantity, $cost->total_cost, 'SALE_RETURN', null, null, null, $expiry ? substr($expiry, 0, 10) : null);
                 }
 
                 $cost->update(['reversed_at' => now()]);
             });
         }
+    }
+
+    /**
+     * Goods bought for an order that will not happen are physically with us, so they join the shelf stock.
+     * Their value already sits in the Inventory account: nothing is posted.
+     */
+    public function releaseIfDead(int $orderId): void
+    {
+        $dead = [OrderStatusEnum::CANCELED->value, OrderStatusEnum::REFUNDED->value, OrderStatusEnum::FAILED->value];
+
+        DB::transaction(function () use ($orderId, $dead) {
+            if (! Order::query()->whereKey($orderId)->whereIn('status', $dead)->exists()) {
+                return;
+            }
+
+            $lines = PurchaseLine::query()
+                ->where('allocation', PurchaseLine::ORDER)
+                ->where('order_id', $orderId)
+                ->whereNotNull('product_id')
+                ->whereNull('consumed_at')
+                ->whereHas('purchase', fn ($q) => $q->whereNull('voided_at'))
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($lines as $line) {
+                $line->update(['allocation' => PurchaseLine::STOCK]);
+                $this->inventory->receive($line->product_id, $line->product_name, $line->quantity, $line->line_total, 'ORDER_RELEASE', $line->id, null, null, $line->expiry_date?->toDateString());
+            }
+        });
     }
 
     private function costItem(Order $order, OrderItem $item, CarbonInterface $date): bool
@@ -132,7 +166,7 @@ class OrderCostService
             $line->update(['consumed_at' => now()]);
         }
         foreach ($leftover as [$qty, $value, $lineId]) {
-            $this->inventory->receive($item->product_id, $name, $qty, $value, 'ORDER_LEFTOVER', $lineId);
+            $this->inventory->receive($item->product_id, $name, $qty, $value, 'ORDER_LEFTOVER', $lineId, null, null, $lines->firstWhere('id', $lineId)->expiry_date?->toDateString());
         }
 
         $shelfValue = 0;

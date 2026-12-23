@@ -17,6 +17,7 @@ class StoreOpeningStockRequest extends FormRequest
             'product_id' => 'required|integer|exists:products,id',
             'quantity'   => 'required|integer|min:1|max:100000',
             'unit_cost'  => 'required|numeric|gt:0|max:9999999',
+            'expiry_date' => 'nullable|date_format:Y-m-d',
         ];
     }
 }

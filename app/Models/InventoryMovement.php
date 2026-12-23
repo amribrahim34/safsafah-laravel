@@ -13,6 +13,7 @@ class InventoryMovement extends Model
         'type',
         'quantity',
         'total_value',
+        'expiry_date',
         'purchase_line_id',
         'order_id',
         'journal_entry_id',
@@ -23,5 +24,6 @@ class InventoryMovement extends Model
     protected $casts = [
         'quantity'    => 'integer',
         'total_value' => 'integer',
+        'expiry_date' => 'date:Y-m-d',
     ];
 }

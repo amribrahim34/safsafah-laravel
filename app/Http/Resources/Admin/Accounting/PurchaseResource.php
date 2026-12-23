@@ -36,6 +36,7 @@ class PurchaseResource extends JsonResource
                 'line_total'   => Money::toPounds($line->line_total),
                 'allocation'   => $line->allocation,
                 'order_id'     => $line->order_id,
+                'expiry_date'  => $line->expiry_date?->toDateString(),
             ])->values()),
             'payments'       => $this->whenLoaded('payments', fn () => $this->payments->map(fn ($payment) => [
                 'id'           => $payment->id,

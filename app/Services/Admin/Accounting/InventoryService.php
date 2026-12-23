@@ -22,7 +22,7 @@ class InventoryService
     }
 
     /** Stock coming in at a known cost (a purchase, or opening stock). */
-    public function receive(int $productId, string $productName, int $quantity, int $totalValue, string $type, ?int $purchaseLineId = null, ?string $memo = null, ?int $adminId = null): InventoryMovement
+    public function receive(int $productId, string $productName, int $quantity, int $totalValue, string $type, ?int $purchaseLineId = null, ?string $memo = null, ?int $adminId = null, ?string $expiryDate = null): InventoryMovement
     {
         $balance = $this->lockedBalance($productId, $productName);
         $balance->update([
@@ -36,6 +36,7 @@ class InventoryService
             'type'                => $type,
             'quantity'            => $quantity,
             'total_value'         => $totalValue,
+            'expiry_date'         => $expiryDate,
             'purchase_line_id'    => $purchaseLineId,
             'memo'                => $memo,
             'created_by_admin_id' => $adminId,
@@ -105,12 +106,12 @@ class InventoryService
      * Stock already on the shelf when the books start. Subledger only: its value is part of the inventory
      * figure typed into the opening balances, so no journal entry is posted here.
      */
-    public function openingStock(int $productId, int $quantity, int $unitCost, ?int $adminId): InventoryMovement
+    public function openingStock(int $productId, int $quantity, int $unitCost, ?int $adminId, ?string $expiryDate = null): InventoryMovement
     {
         $product = Product::query()->findOrFail($productId);
 
         return DB::transaction(fn () => $this->receive(
-            $productId, $this->productName($product), $quantity, $quantity * $unitCost, 'OPENING_STOCK', null, null, $adminId,
+            $productId, $this->productName($product), $quantity, $quantity * $unitCost, 'OPENING_STOCK', null, null, $adminId, $expiryDate,
         ));
     }
 
@@ -120,11 +121,11 @@ class InventoryService
      *
      * @param  int  $delta  units to add (positive) or remove (negative)
      */
-    public function adjust(int $productId, int $delta, ?int $unitCost, string $date, ?string $memo, ?int $adminId): InventoryMovement
+    public function adjust(int $productId, int $delta, ?int $unitCost, string $date, ?string $memo, ?int $adminId, ?string $expiryDate = null): InventoryMovement
     {
         $product = Product::query()->findOrFail($productId);
 
-        return DB::transaction(function () use ($product, $delta, $unitCost, $date, $memo, $adminId) {
+        return DB::transaction(function () use ($product, $delta, $unitCost, $date, $memo, $adminId, $expiryDate) {
             $name = $this->productName($product);
             $balance = $this->lockedBalance($product->id, $name);
 
@@ -166,6 +167,7 @@ class InventoryService
                 'type'                => 'ADJUSTMENT',
                 'quantity'            => $delta,
                 'total_value'         => $valueDelta,
+                'expiry_date'         => $delta > 0 ? $expiryDate : null,
                 'journal_entry_id'    => $entryId,
                 'memo'                => $memo,
                 'created_by_admin_id' => $adminId,
@@ -200,6 +202,8 @@ class InventoryService
             ? (int) JournalLine::query()->where('account_id', $inventory->id)->sum('debit') - (int) JournalLine::query()->where('account_id', $inventory->id)->sum('credit')
             : 0;
 
+        $lots = $this->lots($balances->pluck('product_id')->all());
+
         return [
             'rows' => $balances->map(fn (InventoryBalance $b) => [
                 'product_id'     => $b->product_id,
@@ -207,6 +211,8 @@ class InventoryService
                 'quantity'       => $b->quantity,
                 'avg_cost'       => $b->averageCost(),
                 'inventory_value' => $b->total_value,
+                'lots'           => $lots[$b->product_id] ?? [],
+                'nearest_expiry' => $lots[$b->product_id][0]['expiry_date'] ?? null,
             ])->values()->all(),
             'total_quantity'  => (int) $all->sum('quantity'),
             'pool_value'      => $poolValue,
@@ -215,6 +221,60 @@ class InventoryService
             'ledger_balance'  => $ledger,
             'difference'      => $ledger - ($poolValue + $earmarked),
         ];
+    }
+
+    /** How many products on the shelf have units expiring within the warning window (or already expired). */
+    public function expiringCount(): int
+    {
+        $limit = now()->addMonthsNoOverflow(ExpiryLots::WARNING_MONTHS)->toDateString();
+        $ids = InventoryBalance::query()->where('quantity', '>', 0)->pluck('product_id')->all();
+
+        return collect($this->lots($ids))
+            ->filter(fn (array $lots) => isset($lots[0]['expiry_date']) && $lots[0]['expiry_date'] <= $limit)
+            ->count();
+    }
+
+    /** Corrects the date on stock that came in. Dates do not affect the books. */
+    public function setExpiry(InventoryMovement $movement, ?string $expiryDate): void
+    {
+        $incoming = $movement->quantity > 0 && ($movement->type === 'SALE_RETURN' || in_array($movement->type, ExpiryLots::RECEIPTS, true));
+
+        if (! $incoming) {
+            throw ValidationException::withMessages(['expiry_date' => __('messages.accounting_expiry_not_editable')]);
+        }
+
+        DB::transaction(function () use ($movement, $expiryDate) {
+            $movement->update(['expiry_date' => $expiryDate]);
+
+            if ($movement->purchase_line_id) {
+                $this->setLineExpiry(PurchaseLine::query()->findOrFail($movement->purchase_line_id), $expiryDate);
+            }
+        });
+    }
+
+    /** The same correction made on a purchase line, carried to any stock it brought in. */
+    public function setLineExpiry(PurchaseLine $line, ?string $expiryDate): void
+    {
+        DB::transaction(function () use ($line, $expiryDate) {
+            $line->update(['expiry_date' => $expiryDate]);
+            InventoryMovement::query()->where('purchase_line_id', $line->id)->where('quantity', '>', 0)->update(['expiry_date' => $expiryDate]);
+        });
+    }
+
+    /**
+     * @param  array<int, int>  $productIds
+     * @return array<int, array<int, array{expiry_date:?string, quantity:int, movement_id:int}>>
+     */
+    private function lots(array $productIds): array
+    {
+        return InventoryMovement::query()
+            ->whereIn('product_id', $productIds)
+            ->orderBy('id')
+            ->toBase()
+            ->get(['id', 'product_id', 'type', 'quantity', 'expiry_date', 'purchase_line_id'])
+            ->groupBy('product_id')
+            ->map(fn ($movements) => ExpiryLots::fromMovements($movements->map(fn ($m) => (array) $m)))
+            ->all();
     }
 
     public function movements(int $productId, int $perPage = 20)

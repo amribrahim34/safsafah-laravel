@@ -64,6 +64,8 @@ class SalesPostingService
                 $this->uncompleteOrder($order);
             }
         });
+        // Stock, not bookkeeping, so it does not wait for the posting start date.
+        $this->safely(fn () => $this->costs->releaseIfDead($order->id));
     }
 
     /**

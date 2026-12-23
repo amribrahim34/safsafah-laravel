@@ -27,6 +27,7 @@ class StorePurchaseRequest extends FormRequest
             'lines.*.unit_cost'       => 'required|numeric|gt:0|max:9999999',
             'lines.*.allocation'      => 'nullable|in:STOCK,ORDER',
             'lines.*.order_id'        => 'nullable|integer',
+            'lines.*.expiry_date'     => 'nullable|date_format:Y-m-d',
         ];
     }
 }

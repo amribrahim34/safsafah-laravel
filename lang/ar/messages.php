@@ -89,6 +89,7 @@ return [
     'accounting_cod_already_voided' => "تم إلغاء هذا التحصيل من قبل.",
     'accounting_period_has_warnings' => "توجد تحذيرات على هذا الشهر. راجعها ثم أكّد قبولها لإتمام الإقفال.",
     'accounting_stock_not_enough' => 'المتاح من ":product" في المخزون :available فقط.',
+    'accounting_expiry_not_editable' => 'تاريخ الصلاحية يُسجَّل فقط على البضاعة الواردة.',
     'accounting_unit_cost_required' => 'أدخل تكلفة الوحدة للوحدات المضافة.',
     'accounting_stock_adjustment_memo' => 'تسوية جرد المخزون: :product',
     'accounting_product_required' => 'اختر منتجاً.',

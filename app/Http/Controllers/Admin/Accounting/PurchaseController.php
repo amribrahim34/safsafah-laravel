@@ -8,6 +8,8 @@ use App\Http\Requests\Admin\Accounting\StorePurchaseRequest;
 use App\Http\Requests\Admin\Accounting\StoreSupplierPaymentRequest;
 use App\Http\Resources\Admin\Accounting\PurchaseResource;
 use App\Models\Purchase;
+use App\Models\PurchaseLine;
+use App\Services\Admin\Accounting\InventoryService;
 use App\Models\SupplierPayment;
 use App\Services\Admin\Accounting\PurchaseService;
 use App\Support\Money;
@@ -47,6 +49,14 @@ class PurchaseController extends Controller
         $purchase = $this->service->create($data, $request->file('attachment'), $request->user()->id);
 
         return (new PurchaseResource($purchase))->response()->setStatusCode(201);
+    }
+
+    public function updateLineExpiry(Request $request, PurchaseLine $line, InventoryService $inventory)
+    {
+        $data = $request->validate(['expiry_date' => 'present|nullable|date_format:Y-m-d']);
+        $inventory->setLineExpiry($line, $data['expiry_date']);
+
+        return new PurchaseResource($this->service->find($line->purchase_id));
     }
 
     public function void(ReverseJournalEntryRequest $request, Purchase $purchase)
