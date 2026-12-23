@@ -132,8 +132,16 @@ class GuestOrderService
 
             $order = $order->load(['items.product.media', 'address', 'payment']);
         });
-        $token = $user?->createToken('guest_token')->plainTextToken;
         OrderCreated::dispatch($order);
-        return ['user' => $user, 'order' => $order, 'token' => $token];
+
+        // Typing a mobile number proves nothing, so only the account this order just created is
+        // signed in. An existing customer gets their order placed and nothing about their account.
+        $isNew = $user->wasRecentlyCreated;
+
+        return [
+            'user' => $isNew ? $user : null,
+            'order' => $order,
+            'token' => $isNew ? $user->createToken('guest_token')->plainTextToken : null,
+        ];
     }
 }

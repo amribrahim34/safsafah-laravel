@@ -81,3 +81,25 @@ test('other endpoints are not throttled by the guest order limiter', function ()
         expect(postJson('/api/login', ['mobile' => '01066660001', 'password' => 'x'])->getStatusCode())->not->toBe(429);
     }
 });
+
+test('a guest order on an existing mobile neither signs in nor reveals that customer', function (string $url) {
+    $product = Product::factory()->create(['price' => 250]);
+    $customer = User::factory()->create(['mobile' => '01077770001']);
+
+    postJson($url, guestPayload($product, '01077770001'))
+        ->assertCreated()
+        ->assertJsonPath('token', null)
+        ->assertJsonPath('user', null)
+        ->assertJsonPath('order.userId', $customer->id);
+
+    expect($customer->tokens()->count())->toBe(0);
+})->with(['/api/orders/guest', '/api/app/orders/guest']);
+
+test('a guest order that creates the account still signs the shopper in', function () {
+    $product = Product::factory()->create(['price' => 250]);
+
+    $response = postJson('/api/orders/guest', guestPayload($product, '01077770002'))->assertCreated();
+
+    expect($response->json('token'))->toBeString()
+        ->and($response->json('user.mobile'))->toBe('01077770002');
+});

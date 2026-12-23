@@ -83,7 +83,7 @@ class OrderController extends Controller
         try {
             $result = $this->guestOrderService->create($request->validated());
             return response()->json([
-                'user'  => new UserResource($result['user']),
+                'user'  => $result['user'] ? new UserResource($result['user']) : null,
                 'order' => new OrderResource($result['order']),
                 'token' => $result['token'],
             ], 201);
