@@ -16,7 +16,8 @@
             @if($reminders->isNotEmpty())
                 <p style="margin:16px 0 0;font-weight:700;color:#1d2b28;">تذكيرات ({{ $reminders->count() }})</p>
                 @foreach($reminders->take(20) as $reminder)
-                    <p style="margin:0;">{{ $reminder->contact->name }}{{ $reminder->note ? ' · '.$reminder->note : '' }}</p>
+                    {{-- A note is free text: anything long enough to be a phone number stays out of the inbox. --}}
+                    <p style="margin:0;">{{ $reminder->contact->name }}{{ $reminder->note ? ' · '.preg_replace('/\+?\p{Nd}(?:[\s-]?\p{Nd}){6,}/u', '…', $reminder->note) : '' }}</p>
                 @endforeach
             @endif
         </td>

@@ -169,3 +169,57 @@ test('the summary is scheduled for ten in cairo', function () {
 
     expect($event?->expression)->toBe('0 10 * * *')->and($event->timezone)->toBe('Africa/Cairo');
 });
+
+test('an order put back to pending shows on today again', function () {
+    $order = orderOf([[serum(), 1]]);
+    $order->update(['status' => 'COMPLETED']);
+
+    $order->update(['status' => 'PENDING']);
+
+    expect(openReminders())->toBe([])
+        ->and(array_column(getJson('/api/admin/crm/today')->json('orders'), 'id'))->toBe([$order->id]);
+});
+
+test('two orders of one product leave a single refill reminder', function () {
+    $product = serum(30);
+    $first = orderOf([[$product, 1]]);
+    $second = orderOf([[$product, 1]]);
+
+    $first->update(['status' => 'COMPLETED']);
+    $second->update(['status' => 'COMPLETED']);
+
+    expect(CrmFollowUp::open()->where('kind', 'refill')->sole()->order_id)->toBe($second->id);
+});
+
+test('a postponed refill is still closed by buying again', function () {
+    $product = serum(30);
+    orderOf([[$product, 1]])->update(['status' => 'COMPLETED']);
+    $refill = CrmFollowUp::where('kind', 'refill')->sole();
+
+    postJson("/api/admin/crm/follow-ups/{$refill->id}/log", ['outcome' => 'REACHED', 'next_on' => '2027-07-20'])
+        ->assertOk();
+    $postponed = CrmFollowUp::open()->where('kind', 'refill')->sole();
+    expect($postponed->due_on)->toBe('2027-07-20')->and($postponed->product_id)->toBe($product->id);
+
+    orderOf([[$product, 1]]);
+    app(\App\Services\Crm\CrmOrderSync::class)->orderCreated(Order::latest('id')->first());
+
+    expect(CrmFollowUp::open()->where('kind', 'refill')->count())->toBe(0);
+});
+
+test('the summary email hides numbers typed into a note', function () {
+    Mail::fake();
+    $contact = app(\App\Services\Crm\CrmContactService::class)
+        ->findOrCreate('Mona', null, \App\Enums\CrmChannelEnum::MESSENGER);
+    $contact->followUps()->create([
+        'kind' => 'manual', 'due_on' => '2027-06-01', 'note' => 'call 01012345678 or ٠١٠ ١٢٣٤ ٥٦٧٨ about SPF 50',
+    ]);
+
+    artisan('crm:daily-summary')->assertSuccessful();
+
+    Mail::assertSent(CrmDailySummaryMail::class, function ($mail) {
+        $html = $mail->render();
+
+        return ! str_contains($html, '01012345678') && ! str_contains($html, '٥٦٧٨') && str_contains($html, 'SPF 50');
+    });
+});

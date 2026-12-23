@@ -25,6 +25,8 @@ class CrmReminderService
             $product = $lines->first()->product;
 
             if ($product?->refill_days) {
+                // The newest delivery decides when it runs out.
+                $this->closeRefills($order->crm_contact_id, [$product->id]);
                 // Two of them last twice as long.
                 $this->remind(
                     $order,
@@ -40,10 +42,15 @@ class CrmReminderService
     /** Buying a product again answers the reminder that it was running out. */
     public function orderCreated(Order $order): void
     {
+        $this->closeRefills($order->crm_contact_id, $order->items()->pluck('product_id')->all());
+    }
+
+    private function closeRefills(int $contactId, array $productIds): void
+    {
         CrmFollowUp::open()
-            ->where('contact_id', $order->crm_contact_id)
+            ->where('contact_id', $contactId)
             ->where('kind', CrmFollowUp::REFILL)
-            ->whereIn('product_id', $order->items()->pluck('product_id'))
+            ->whereIn('product_id', $productIds)
             ->update(['done_at' => now()]);
     }
 

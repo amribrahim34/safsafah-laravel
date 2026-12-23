@@ -151,7 +151,9 @@ class CrmFollowUpService
                     CrmFollowUp::create([
                         'contact_id' => $followUp->contact_id,
                         'order_id' => $followUp->order_id,
-                        'kind' => CrmFollowUp::MANUAL,
+                        // Postponed, it is still about the same thing.
+                        'product_id' => $followUp->product_id,
+                        'kind' => $followUp->kind,
                         'due_on' => $nextOn,
                         'note' => $note ?: $followUp->note,
                     ]);

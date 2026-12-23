@@ -60,9 +60,15 @@ class CrmOrderSync
 
     public function orderStatusChanged(Order $order): void
     {
-        if ($order->status !== OrderStatusEnum::PENDING->value) {
-            CrmFollowUp::open()->where('order_id', $order->id)->update(['done_at' => now()]);
-        }
+        // Back to pending, an order keeps what was typed about it, but its after-delivery
+        // reminders would keep it off Today for weeks.
+        CrmFollowUp::open()
+            ->where('order_id', $order->id)
+            ->when(
+                $order->status === OrderStatusEnum::PENDING->value,
+                fn ($query) => $query->whereIn('kind', [CrmFollowUp::CHECK_IN, CrmFollowUp::REFILL]),
+            )
+            ->update(['done_at' => now()]);
 
         if ($order->status === OrderStatusEnum::COMPLETED->value) {
             $this->reminders->orderCompleted($order);
