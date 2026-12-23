@@ -7,8 +7,11 @@ use App\Http\Requests\Admin\GetUsersRequest;
 use App\Http\Resources\Admin\UserDetailResource;
 use App\Http\Resources\Admin\UserFavoritesResource;
 use App\Http\Resources\Admin\UserListResource;
+use App\Models\User;
+use App\Services\AccountDeletionService;
 use App\Services\Admin\UserService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -52,6 +55,17 @@ class UserController extends Controller
         return new UserFavoritesResource(
             $this->userService->getUserFavorites($user)
         );
+    }
+
+    /**
+     * DELETE /admin/users/{user}
+     * Deletes the customer's account for them; orders and the name stay.
+     */
+    public function destroy(int $user, AccountDeletionService $accounts): Response
+    {
+        $accounts->delete(User::findOrFail($user));
+
+        return response()->noContent();
     }
 
     /**

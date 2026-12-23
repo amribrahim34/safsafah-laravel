@@ -86,6 +86,7 @@ Route::group(['prefix' => 'app'], function () {
         Route::get('profile', [ProfileController::class, 'show']);
         Route::get('points', [PointsController::class, 'show']);
         Route::put('profile', [ProfileController::class, 'update']);
+        Route::delete('profile', [\App\Http\Controllers\Website\AccountController::class, 'destroy']);
     });
 
     Route::group(['prefix' => 'filters'], function () {

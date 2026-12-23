@@ -124,7 +124,7 @@ Route::group(['prefix' => 'admin'], function () {
         // User management
         Route::get('users/export', [UserController::class, 'export']);           // must be before {user}
         Route::get('users/{user}/favorites', [UserController::class, 'favorites']);
-        Route::apiResource('users', UserController::class)->only(['index', 'show']);
+        Route::apiResource('users', UserController::class)->only(['index', 'show', 'destroy']);
 
         // The dashboard's own notifications (new orders, status changes, applications)
         Route::get('notifications', [NotificationController::class, 'index']);

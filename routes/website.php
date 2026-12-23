@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Website\AccountController;
 use App\Http\Controllers\Website\ActiveIngredientController;
 use App\Http\Controllers\Website\AuthController;
 use App\Http\Controllers\Website\BeautyProfileController;
@@ -110,6 +111,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('profile', [ProfileController::class, 'show']);
     Route::get('points', [PointsController::class, 'show']);
     Route::put('profile', [ProfileController::class, 'update']);
+    Route::delete('profile', [AccountController::class, 'destroy']);
 });
 
 Route::group(['prefix' => 'filters'], function () {

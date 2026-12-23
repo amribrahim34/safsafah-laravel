@@ -17,4 +17,6 @@ return [
     'reset_link_invalid' => 'This reset link is invalid or has expired. Please ask for a new one.',
     'password_reset_done' => 'Your password has been changed. You can sign in now.',
     'too_many_reset_attempts' => 'Too many attempts. Please wait a few minutes and try again.',
+    'delete_needs_sign_in' => 'To delete your account, sign in with your password or Google, or contact us.',
+    'delete_collaborator' => 'Collaborator accounts are closed by our team so nothing owed to you is lost. Please contact us.',
 ];

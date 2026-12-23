@@ -17,7 +17,7 @@ class UserResource extends JsonResource
         return [
             'id'     => $this->id,
             'name'   => $this->name,
-            'email'  => $this->email,
+            'email'  => $this->anonymized_at ? null : $this->email,
             'mobile' => $this->mobile,
             'points' => $this->points,
         ];

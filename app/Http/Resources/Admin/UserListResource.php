@@ -17,7 +17,7 @@ class UserListResource extends JsonResource
         return [
             'id'              => $this->id,
             'name'            => $this->name,
-            'email'           => $this->email,
+            'email'           => $this->anonymized_at ? null : $this->email,
             'mobile'          => $this->mobile,
             'points'          => $this->points,
             'orders_count'    => $this->orders_count ?? 0,
@@ -25,6 +25,7 @@ class UserListResource extends JsonResource
                                     ? ! is_null($this->beautyProfile)
                                     : (bool) ($this->beauty_profile_count ?? 0),
             'created_at'      => $this->created_at?->toDateTimeString(),
+            'deleted_at'      => $this->anonymized_at?->toDateTimeString(),
         ];
     }
 }

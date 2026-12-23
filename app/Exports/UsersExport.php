@@ -49,7 +49,7 @@ class UsersExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMappin
         return [
             $user->id,
             $user->name,
-            $user->email,
+            $user->anonymized_at ? null : $user->email,
             $user->mobile,
             $user->points,
             $user->orders_count,
