@@ -32,6 +32,7 @@ class OrderResource extends JsonResource
             'address' => new AddressResource($this->whenLoaded('address')),
             'payment' => new PaymentResource($this->whenLoaded('payment')),
             'recipient_phone' => $this->recipient_phone,
+            'crm_contact_id' => $this->crm_contact_id,
             'follow_up' => $this->whenLoaded('crmActivities', fn () => $this->followUp()),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

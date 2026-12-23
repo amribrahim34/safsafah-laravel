@@ -4,20 +4,28 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\CrmOutcomeEnum;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\GetCrmContactsRequest;
+use App\Http\Requests\Admin\StoreCrmOfferRequest;
+use App\Http\Requests\Admin\UpdateCrmContactRequest;
 use App\Http\Requests\Admin\LogCrmOutcomeRequest;
 use App\Http\Requests\Admin\StoreCrmContactRequest;
 use App\Http\Requests\Admin\UpdateCrmFollowUpRequest;
 use App\Http\Resources\Admin\CrmContactResource;
+use App\Http\Resources\Admin\CrmCustomerResource;
 use App\Http\Resources\Admin\CrmFollowUpResource;
 use App\Http\Resources\Admin\OrderResource;
 use App\Models\CrmContact;
 use App\Models\CrmFollowUp;
 use App\Models\Order;
+use App\Services\Crm\CrmCustomerService;
 use App\Services\Crm\CrmFollowUpService;
 
 class CrmController extends Controller
 {
-    public function __construct(private readonly CrmFollowUpService $followUps) {}
+    public function __construct(
+        private readonly CrmFollowUpService $followUps,
+        private readonly CrmCustomerService $customers,
+    ) {}
 
     /** GET /admin/crm/today */
     public function today()
@@ -35,9 +43,33 @@ class CrmController extends Controller
         return (new CrmContactResource($contact))->response()->setStatusCode(201);
     }
 
+    public function contacts(GetCrmContactsRequest $request)
+    {
+        return CrmContactResource::collection(
+            $this->customers->list($request->validated('search'), $request->validated('filter')),
+        );
+    }
+
     public function showContact(CrmContact $contact)
     {
-        return new CrmContactResource($contact);
+        return new CrmCustomerResource($this->customers->history($contact));
+    }
+
+    public function updateContact(UpdateCrmContactRequest $request, CrmContact $contact)
+    {
+        return new CrmContactResource($this->customers->setOptedOut($contact, $request->boolean('opted_out')));
+    }
+
+    public function storeOffer(StoreCrmOfferRequest $request, CrmContact $contact)
+    {
+        $offer = $this->customers->logOffer(
+            $contact,
+            $request->validated('body'),
+            $request->validated('promo_code_id'),
+            $request->user()->id,
+        );
+
+        return response()->json(['data' => ['id' => $offer->id]], 201);
     }
 
     public function logOrder(LogCrmOutcomeRequest $request, Order $order)

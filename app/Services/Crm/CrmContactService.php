@@ -59,6 +59,11 @@ class CrmContactService
             $contact->activities()->update(['contact_id' => $known->id]);
             $contact->followUps()->update(['contact_id' => $known->id]);
             $contact->orders()->update(['crm_contact_id' => $known->id]);
+            // Asking not to be contacted holds for the person, whichever record heard it.
+            $known->update([
+                'opted_out_at' => $known->opted_out_at ?? $contact->opted_out_at,
+                'last_contacted_at' => max($known->last_contacted_at, $contact->last_contacted_at),
+            ]);
             $contact->delete();
 
             return $known;

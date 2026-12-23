@@ -9,6 +9,7 @@ class CrmActivity extends Model
 {
     public const NOTE = 'note';
     public const CONTACT = 'contact';
+    public const OFFER = 'offer';
 
     protected $fillable = ['contact_id', 'order_id', 'type', 'outcome', 'body', 'promo_code_id', 'admin_id'];
 
@@ -17,5 +18,10 @@ class CrmActivity extends Model
     public function contact()
     {
         return $this->belongsTo(CrmContact::class, 'contact_id');
+    }
+
+    public function promoCode()
+    {
+        return $this->belongsTo(PromoCode::class);
     }
 }
