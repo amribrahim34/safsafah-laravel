@@ -20,6 +20,7 @@ class StoreManualOrderRequest extends ManualOrderQuoteRequest
             'address' => ['required_without:address_id', 'nullable', 'string'],
             'notes' => ['nullable', 'string'],
             'payment_method' => ['required', 'in:CASH_ON_DELIVERY,ONLINE'],
+            'crm_contact_id' => ['nullable', 'integer'],
         ];
     }
 

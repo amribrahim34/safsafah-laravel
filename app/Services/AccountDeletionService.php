@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\Address;
+use App\Models\CrmContact;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Push\DeviceRegistrationService;
+use App\Support\EgyptianMobile;
 use App\Support\EmailAddress;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -41,6 +43,12 @@ class AccountDeletionService
             // Addresses an order was delivered to are part of that order and stay.
             Address::where('user_id', $user->id)
                 ->whereNotIn('id', Order::whereNotNull('address_id')->select('address_id'))
+                ->delete();
+
+            // Follow-up notes are about the person, so they go with the account.
+            $mobile = EgyptianMobile::normalize($user->mobile);
+            CrmContact::where('user_id', $user->id)
+                ->when($mobile, fn ($query) => $query->orWhere('mobile', $mobile))
                 ->delete();
 
             $user->cart()->delete();

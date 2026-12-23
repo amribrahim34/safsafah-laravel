@@ -6,7 +6,9 @@ use App\Models\Order;
 use App\Services\Admin\Accounting\SalesPostingService;
 use App\Services\Admin\AdminNotifier;
 use App\Services\Collaborators\CollaboratorCommissionService;
+use App\Services\Crm\CrmOrderSync;
 use App\Services\PointsService;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Orders change status from several places (admin panel, customer cancel, payment callbacks),
@@ -19,6 +21,7 @@ class OrderObserver
         private readonly PointsService $points,
         private readonly AdminNotifier $notifier,
         private readonly SalesPostingService $accounting,
+        private readonly CrmOrderSync $crm,
     ) {
     }
 
@@ -26,6 +29,8 @@ class OrderObserver
     {
         $this->commissions->recordForOrder($order);
         $this->notifier->orderCreated($order);
+        // After the commit and never fatal: following up must not cost an order.
+        DB::afterCommit(fn () => rescue(fn () => $this->crm->orderCreated($order)));
     }
 
     public function updated(Order $order): void
@@ -37,6 +42,7 @@ class OrderObserver
             // The books follow too: a completed order books revenue and cost, leaving that status undoes it.
             $this->accounting->orderStatusChanged($order, (string) $order->getOriginal('status'));
             $this->notifier->orderStatusChanged($order, (string) $order->getOriginal('status'), (string) $order->status);
+            DB::afterCommit(fn () => rescue(fn () => $this->crm->orderStatusChanged($order)));
         }
     }
 }

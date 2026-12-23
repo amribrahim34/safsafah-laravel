@@ -6,10 +6,12 @@ use App\Enums\OrderStatusEnum;
 use App\Events\OrderCreated;
 use App\Exceptions\PromoCodeException;
 use App\Models\Address;
+use App\Models\CrmContact;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\PromoCode;
 use App\Models\User;
+use App\Services\Crm\CrmContactService;
 use App\Services\Website\Orders\OrderCalculationService;
 use App\Support\EgyptianMobile;
 use App\Support\EmailAddress;
@@ -48,6 +50,16 @@ class ManualOrderService
 
     public function create(array $data): Order
     {
+        // A chat saved without a number gets it now, so the order lands on the same contact.
+        if (! empty($data['crm_contact_id'])) {
+            rescue(function () use ($data) {
+                if ($contact = CrmContact::find($data['crm_contact_id'])) {
+                    // Resolved here: the contact service itself depends on this class.
+                    app(CrmContactService::class)->adoptMobile($contact, $data['mobile']);
+                }
+            });
+        }
+
         $order = DB::transaction(function () use ($data) {
             $items = $this->itemsFrom($data['items']);
             // Locked so two orders cannot both take the code's last use.

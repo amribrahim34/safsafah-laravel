@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Services\Crm;
+
+use App\Enums\CrmChannelEnum;
+use App\Enums\OrderStatusEnum;
+use App\Models\CrmFollowUp;
+use App\Models\Order;
+use App\Support\EgyptianMobile;
+
+/** Keeps the follow-up list in step with orders, whichever path created or changed them. */
+class CrmOrderSync
+{
+    public function __construct(private readonly CrmContactService $contacts) {}
+
+    /** Ties the order to whoever will be called about it: the recipient's number, else the account's. */
+    public function link(Order $order): void
+    {
+        if ($order->crm_contact_id) {
+            return;
+        }
+
+        $user = $order->user;
+        $phone = $order->recipient_phone ?: $user?->mobile;
+        $number = EgyptianMobile::normalize($phone);
+        $own = EgyptianMobile::normalize($user?->mobile);
+        // A different number is a gift recipient, who is not the account holder.
+        $isHolder = $number === null || $own === null || $number === $own;
+
+        $contact = $this->contacts->findOrCreate(
+            $order->address?->name ?: ($user?->name ?: 'عميل'),
+            $phone,
+            CrmChannelEnum::WEBSITE,
+            $isHolder ? $order->user_id : null,
+        );
+
+        // Past the model, so linking does not count as an edit of the order.
+        Order::whereKey($order->id)->toBase()->update(['crm_contact_id' => $contact->id]);
+        $order->setAttribute('crm_contact_id', $contact->id);
+        $order->syncOriginalAttribute('crm_contact_id');
+    }
+
+    public function orderCreated(Order $order): void
+    {
+        $this->link($order);
+
+        // The chat turned into an order, so its reminder has done its job.
+        CrmFollowUp::open()
+            ->where('contact_id', $order->crm_contact_id)
+            ->where('kind', CrmFollowUp::MANUAL)
+            ->whereNull('order_id')
+            ->update(['done_at' => now()]);
+    }
+
+    public function orderStatusChanged(Order $order): void
+    {
+        if ($order->status !== OrderStatusEnum::PENDING->value) {
+            CrmFollowUp::open()->where('order_id', $order->id)->update(['done_at' => now()]);
+        }
+    }
+}
