@@ -25,7 +25,23 @@ class Order extends Model
         'promo_code_id',
         'address_id',
         'recipient_phone',
+        'crm_contact_id',
     ];
+
+    public function crmContact()
+    {
+        return $this->belongsTo(CrmContact::class, 'crm_contact_id');
+    }
+
+    public function crmActivities()
+    {
+        return $this->hasMany(CrmActivity::class);
+    }
+
+    public function crmFollowUps()
+    {
+        return $this->hasMany(CrmFollowUp::class);
+    }
 
     public function user()
     {
