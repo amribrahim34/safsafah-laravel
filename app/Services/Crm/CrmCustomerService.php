@@ -6,9 +6,11 @@ use App\Enums\OrderStatusEnum;
 use App\Models\CrmActivity;
 use App\Models\CrmContact;
 use App\Models\CrmFollowUp;
+use App\Models\PromoCode;
 use App\Support\EgyptianMobile;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -31,6 +33,17 @@ class CrmCustomerService
             ->when($filter, fn ($query) => $this->filter($query, $filter))
             ->latest('id')
             ->paginate(20);
+    }
+
+    /** Promo codes a customer could still use, newest first. */
+    public function offerCodes(): Collection
+    {
+        return PromoCode::query()
+            ->where('active', true)
+            ->where(fn ($query) => $query->whereNull('expiry_date')->orWhere('expiry_date', '>', now()))
+            ->where(fn ($query) => $query->whereNull('usage_limit')->orWhereColumn('times_used', '<', 'usage_limit'))
+            ->latest('id')
+            ->get(['id', 'code', 'discount', 'is_percent']);
     }
 
     /** Everything known about one customer. */
@@ -88,11 +101,15 @@ class CrmCustomerService
 
     private function search(Builder $query, string $search): void
     {
-        $mobile = EgyptianMobile::normalize($search);
+        $digits = EgyptianMobile::digits($search);
 
-        $query->where(fn ($query) => $query
-            ->where('name', 'like', "%{$search}%")
-            ->orWhere('mobile', 'like', '%'.($mobile ?? $search).'%'));
+        $query->where(function ($query) use ($search, $digits) {
+            $query->where('name', 'like', "%{$search}%");
+
+            if ($digits !== null) {
+                $query->orWhere('mobile', 'like', "%{$digits}%");
+            }
+        });
     }
 
     private function filter(Builder $query, string $filter): void

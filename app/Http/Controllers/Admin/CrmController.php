@@ -60,6 +60,11 @@ class CrmController extends Controller
         return new CrmContactResource($this->customers->setOptedOut($contact, $request->boolean('opted_out')));
     }
 
+    public function offerCodes()
+    {
+        return response()->json(['data' => $this->customers->offerCodes()]);
+    }
+
     public function storeOffer(StoreCrmOfferRequest $request, CrmContact $contact)
     {
         $offer = $this->customers->logOffer(

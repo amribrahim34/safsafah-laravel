@@ -96,7 +96,8 @@ class AccountDeletionService
         // has a chat of its own, or someone else's order, is not only theirs and stays.
         CrmContact::whereIn('id', $reached)
             ->whereNull('user_id')
-            ->whereDoesntHave('activities')
+            // An offer is something we sent, not a sign that someone else chatted from this number.
+            ->whereDoesntHave('activities', fn ($query) => $query->where('type', '!=', CrmActivity::OFFER))
             ->whereDoesntHave('followUps')
             ->whereDoesntHave('orders', fn ($query) => $query->whereNotIn('id', $orders))
             ->delete();

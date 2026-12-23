@@ -149,3 +149,39 @@ test('merging keeps do not contact and the latest contact date', function () {
     expect($known->fresh()->opted_out_at)->not->toBeNull()
         ->and($known->fresh()->last_contacted_at->toDateString())->toBe(now()->subDay()->toDateString());
 });
+
+test('an offer does not keep a customer\'s second number after they delete their account', function () {
+    $user = \App\Models\User::factory()->create(['mobile' => '01012345678']);
+    Order::factory()->create(['user_id' => $user->id, 'recipient_phone' => '01099999999']);
+    CrmContact::sole()->activities()->create(['type' => 'offer', 'body' => 'private']);
+
+    app(\App\Services\AccountDeletionService::class)->delete($user);
+
+    expect(CrmContact::count())->toBe(0);
+});
+
+test('offers only codes that still work, newest first', function () {
+    $code = fn (string $name, array $attributes = []) => PromoCode::create($attributes + [
+        'code' => $name, 'discount' => 10, 'is_percent' => true, 'active' => true, 'times_used' => 0,
+    ]);
+    foreach (range(1, 12) as $i) {
+        $code("OLD{$i}");
+    }
+    $code('OFF', ['active' => false]);
+    $code('EXPIRED', ['expiry_date' => now()->subDay()]);
+    $code('USEDUP', ['usage_limit' => 2, 'times_used' => 2]);
+    $code('NEW', ['expiry_date' => now()->addDay(), 'usage_limit' => 2]);
+
+    $codes = getJson('/api/admin/crm/offer-codes')->assertOk()->json('data');
+
+    expect($codes)->toHaveCount(13)->and($codes[0]['code'])->toBe('NEW');
+});
+
+test('finds part of a number however it is typed', function () {
+    customer('Mona', '01000000001');
+    customer('Sara', '01222222222');
+
+    foreach (['0100000', '٠١٠٠٠٠٠', '0100 000', '+20100000', '0020 100 000'] as $typed) {
+        expect(listed('search='.urlencode($typed)))->toBe(['Mona']);
+    }
+});

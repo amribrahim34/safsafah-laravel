@@ -117,6 +117,7 @@ Route::group(['prefix' => 'admin'], function () {
         // Follow-up: chats, reminders and what came of each order
         Route::prefix('crm')->group(function () {
             Route::get('today', [CrmController::class, 'today']);
+            Route::get('offer-codes', [CrmController::class, 'offerCodes']);
             Route::get('contacts', [CrmController::class, 'contacts']);
             Route::post('contacts', [CrmController::class, 'storeContact']);
             Route::patch('contacts/{contact}', [CrmController::class, 'updateContact']);
