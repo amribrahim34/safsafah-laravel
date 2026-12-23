@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CollaboratorController;
 use App\Http\Controllers\Admin\ContactMessageController;
+use App\Http\Controllers\Admin\CrmController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GiftWheelPrizeController;
 use App\Http\Controllers\Admin\GiftWheelSpinController;
@@ -112,6 +113,16 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('orders/customer', [OrderController::class, 'customer']);
         Route::post('orders/quote', [OrderController::class, 'quote']);
         Route::apiResource('orders', OrderController::class);
+
+        // Follow-up: chats, reminders and what came of each order
+        Route::prefix('crm')->group(function () {
+            Route::get('today', [CrmController::class, 'today']);
+            Route::post('contacts', [CrmController::class, 'storeContact']);
+            Route::get('contacts/{contact}', [CrmController::class, 'showContact']);
+            Route::post('orders/{order}/log', [CrmController::class, 'logOrder']);
+            Route::post('follow-ups/{followUp}/log', [CrmController::class, 'logFollowUp']);
+            Route::patch('follow-ups/{followUp}', [CrmController::class, 'updateFollowUp']);
+        });
 
         // Shipping (price, book and track with a carrier)
         Route::get('shipping/cities', [ShippingCityController::class, 'index']);
