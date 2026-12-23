@@ -52,7 +52,7 @@ class CrmCustomerService
         return $contact->load([
             'orders' => fn ($query) => $query->latest()->latest('id'),
             'activities' => fn ($query) => $query->with('promoCode')->latest()->latest('id'),
-            'followUps' => fn ($query) => $query->open()->with(['contact', 'order'])->orderBy('due_on'),
+            'followUps' => fn ($query) => $query->open()->with(['contact', 'order', 'product'])->orderBy('due_on'),
         ]);
     }
 
@@ -81,7 +81,10 @@ class CrmCustomerService
 
             // Order reminders stay: a pending order still has to be delivered.
             if ($optedOut) {
-                CrmFollowUp::open()->where('contact_id', $contact->id)->whereNull('order_id')
+                CrmFollowUp::open()->where('contact_id', $contact->id)
+                    ->where(fn ($query) => $query
+                        ->whereNull('order_id')
+                        ->orWhereIn('kind', [CrmFollowUp::CHECK_IN, CrmFollowUp::REFILL]))
                     ->update(['done_at' => now()]);
             }
 

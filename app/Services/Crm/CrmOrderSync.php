@@ -11,7 +11,10 @@ use App\Support\EgyptianMobile;
 /** Keeps the follow-up list in step with orders, whichever path created or changed them. */
 class CrmOrderSync
 {
-    public function __construct(private readonly CrmContactService $contacts) {}
+    public function __construct(
+        private readonly CrmContactService $contacts,
+        private readonly CrmReminderService $reminders,
+    ) {}
 
     /** Ties the order to whoever will be called about it: the recipient's number, else the account's. */
     public function link(Order $order): void
@@ -51,12 +54,18 @@ class CrmOrderSync
             ->where('kind', CrmFollowUp::MANUAL)
             ->whereNull('order_id')
             ->update(['done_at' => now()]);
+
+        $this->reminders->orderCreated($order);
     }
 
     public function orderStatusChanged(Order $order): void
     {
         if ($order->status !== OrderStatusEnum::PENDING->value) {
             CrmFollowUp::open()->where('order_id', $order->id)->update(['done_at' => now()]);
+        }
+
+        if ($order->status === OrderStatusEnum::COMPLETED->value) {
+            $this->reminders->orderCompleted($order);
         }
     }
 }

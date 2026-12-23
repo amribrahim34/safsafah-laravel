@@ -44,7 +44,7 @@ class CrmFollowUpService
     public function dueFollowUps(): Collection
     {
         return CrmFollowUp::open()
-            ->with(['contact', 'order'])
+            ->with(['contact', 'order', 'product'])
             ->where('due_on', '<=', self::cairoDate())
             ->orderBy('due_on')
             ->orderBy('id')
@@ -102,10 +102,9 @@ class CrmFollowUpService
 
             if (in_array($outcome, [CrmOutcomeEnum::NO_ANSWER, CrmOutcomeEnum::MESSAGED, CrmOutcomeEnum::REACHED], true)) {
                 CrmFollowUp::updateOrCreate(
-                    ['order_id' => $order->id, 'done_at' => null],
+                    ['order_id' => $order->id, 'kind' => CrmFollowUp::MANUAL, 'done_at' => null],
                     [
                         'contact_id' => $order->crm_contact_id,
-                        'kind' => CrmFollowUp::MANUAL,
                         'due_on' => $outcome === CrmOutcomeEnum::REACHED ? $nextOn : self::cairoDate(1),
                         'note' => match ($outcome) {
                             CrmOutcomeEnum::NO_ANSWER => 'لم يرد',

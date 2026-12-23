@@ -91,6 +91,7 @@ class UpdateProductRequest extends FormRequest
             'seo_name_ar' => 'nullable|string|max:150',
             'seo_name_en' => 'nullable|string|max:150',
             'meta_description_ar' => 'nullable|string|max:300',
+            'refill_days' => 'nullable|integer|min:1|max:730',
         ];
     }
 

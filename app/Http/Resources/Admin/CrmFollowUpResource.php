@@ -16,6 +16,7 @@ class CrmFollowUpResource extends JsonResource
             'note' => $this->note,
             'order_id' => $this->order_id,
             'order_status' => $this->order?->status,
+            'product_name' => $this->product?->name_ar,
             'contact' => new CrmContactResource($this->contact),
         ];
     }

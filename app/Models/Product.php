@@ -46,6 +46,7 @@ class Product extends Model
         'discount',
         'discount_starts_at',
         'discount_ends_at',
+        'refill_days',
     ];
 
     // Mirrors the column default so a freshly created model reports availability before a refresh.
@@ -55,6 +56,7 @@ class Product extends Model
 
     protected $casts = [
         'is_available'       => 'boolean',
+        'refill_days'        => 'integer',
         'faqs_ar'            => 'array',
         'faqs_en'            => 'array',
         'discount_starts_at' => 'datetime',

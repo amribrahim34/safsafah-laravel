@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Where the dashboard lives, for links in emails to the admins.
+    'admin_url' => env('ADMIN_URL', 'https://admin.safsafah.com'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

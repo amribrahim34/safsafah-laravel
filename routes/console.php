@@ -21,3 +21,9 @@ Schedule::command('gift-wheel:send-expiry-reminders')
     ->dailyAt('08:00')
     ->timezone('Africa/Cairo')
     ->withoutOverlapping();
+
+// Who is waiting for the store today, sent only when someone is.
+Schedule::command('crm:daily-summary')
+    ->dailyAt('10:00')
+    ->timezone('Africa/Cairo')
+    ->withoutOverlapping();

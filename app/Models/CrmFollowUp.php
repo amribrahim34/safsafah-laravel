@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 class CrmFollowUp extends Model
 {
     public const MANUAL = 'manual';
+    public const CHECK_IN = 'check_in';
+    public const REFILL = 'refill';
 
-    protected $fillable = ['contact_id', 'order_id', 'kind', 'due_on', 'note', 'done_at'];
+    protected $fillable = ['contact_id', 'order_id', 'product_id', 'kind', 'due_on', 'note', 'done_at'];
 
     protected $casts = ['done_at' => 'datetime'];
 
@@ -22,6 +24,11 @@ class CrmFollowUp extends Model
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
     }
 
     public function scopeOpen(Builder $query): Builder

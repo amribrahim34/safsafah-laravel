@@ -34,6 +34,7 @@ class ProductResource extends JsonResource
             'discount_percentage' => $this->discount_percentage,
             'final_price' => $this->final_price,
             'sku' => $this->sku,
+            'refill_days' => $this->refill_days,
             'gtin' => filled($this->gtin) ? $this->gtin : null,
             'is_available' => (bool) $this->is_available,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
