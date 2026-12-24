@@ -9,13 +9,13 @@ use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
-function asAdmin(): void
+function asStockAlertAdmin(): void
 {
     Sanctum::actingAs(Admin::factory()->create());
 }
 
 it('ranks products by people waiting', function () {
-    asAdmin();
+    asStockAlertAdmin();
     [$one, $two] = Product::factory()->count(2)->create(['is_available' => false]);
     StockAlert::create(['product_id' => $one->id, 'email' => 'a@gmail.com']);
     StockAlert::create(['product_id' => $two->id, 'email' => 'b@gmail.com']);
@@ -32,7 +32,7 @@ it('ranks products by people waiting', function () {
 });
 
 it('lists a product requests with their status, falling back to the account mobile', function () {
-    asAdmin();
+    asStockAlertAdmin();
     $product = Product::factory()->create(['is_available' => false]);
     $user = User::factory()->create(['name' => 'Mona', 'mobile' => '01012345678']);
     StockAlert::create(['product_id' => $product->id, 'user_id' => $user->id]);
@@ -46,7 +46,7 @@ it('lists a product requests with their status, falling back to the account mobi
 });
 
 it('marks a request as contacted', function () {
-    asAdmin();
+    asStockAlertAdmin();
     $alert = StockAlert::create(['product_id' => Product::factory()->create()->id, 'mobile' => '01012345678', 'notified_at' => now()]);
 
     $this->patchJson("/api/admin/stock-alerts/{$alert->id}/contacted")->assertOk()->assertJsonPath('data.status', 'contacted');
