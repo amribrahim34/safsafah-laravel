@@ -17,7 +17,7 @@ A production-grade REST API powering **Safsafah**, a skincare & beauty e-commerc
 - **Personalized beauty experience** — a *beauty profile* questionnaire (skin **and hair** branches) links users to products tagged with skin/hair types, concerns and **active ingredients**. The questions are public so guests can take the quiz; saving a profile needs an account.
 - **Routines** — named product sets linked to skin/hair types and concerns. Each step carries morning/night, frequency, amount, wait time and a warning; routines also have Do/Don't lists and FAQs. Public list (type/concern/target filters and ranking) and detail by English or Arabic slug, with slug-history redirects. A routine is indexable only when active, with 2+ steps and an intro.
 - **SEO-driven catalog** — dedicated landing pages for categories, brands, active ingredients and skin concerns (meta fields, FAQs, routines, "pairs well with / avoid mixing with"), with a versioned cache for cheap bulk invalidation.
-- **Google Merchant Center feeds** — scheduled generation of XML/TSV product feeds per locale, with GTIN validation, availability from `is_available` and shipping times aligned with the 3–7 day promise.
+- **Google Merchant Center feeds** — scheduled generation of XML/TSV product feeds per locale, with GTIN validation, availability from `is_available` (a sold-out product stays in the feed as `out_of_stock`) and shipping times aligned with the 3–7 day promise.
 - **URL safety** — old product slugs keep working (recorded as they change, and product edits no longer change published URLs); `slugs:import-redirects` imports recovered redirects.
 - **Loyalty & promotions** — points are earned when an order is *completed* (on what was paid for products), reversed on cancel/refund/fail, and can be spent at checkout (`usePoints` / `pointsToRedeem`). Points never combine with a promo code, a gift-wheel code or a discounted product (`GET /points` reports `cart.blockedBy`). Promo codes support usage limits, expiry and minimum order value, return a clear 422 reason when they fail, work on guest orders (`orders/guest/quote`) and can be removed from the cart.
 - **Gift wheel** — weighted prizes, a server-side pick, one spin per email/account every 30 days, 5 spins per IP per hour, and unique single-use codes valid 7 days. A used or expired code is never handed out again, and winners get one branded reminder email 5 days before their code expires.
@@ -28,6 +28,10 @@ A production-grade REST API powering **Safsafah**, a skincare & beauty e-commerc
 - **Email** — order confirmation, status emails (confirmed/shipped/delivered/canceled/refunded) and a welcome email, in Arabic RTL templates with product thumbnails and WhatsApp/call/email buttons. Only sent to real addresses (the guest placeholder and dummy domains are rejected) and sent after the response so they never slow checkout. Password reset has expiring tokens and rate limits.
 - **Google sign-in** — `POST /api/auth/google` verifies the Google ID token, links by email or creates a verified user, and fires `Registered` so the welcome email runs.
 - **Admin notifications** — per-admin notifications for new orders, cancellations, status changes (with who made them) and collaborator applications, served from `/api/admin/notifications`.
+- **Accounting** — double-entry ledger, expenses, supplier purchases and payables, stock at average cost with expiry dates, sales and profit per order, courier COD collections, reports and month close.
+- **Customer follow-up (CRM)** — contacts matched by Egyptian mobile number and linked to orders, a Today list, offer log, do-not-contact, check-in and refill reminders, and a daily summary email.
+- **Admin-created orders** — staff can place an order for a customer, with a saved or new address.
+- **Account deletion** — customers can delete their account; their orders are kept.
 - **Event-driven order lifecycle** — order creation, status changes and payment outcomes emit events handled by decoupled listeners (notifications, email, points).
 - **Rich product media** — multi-image + video uploads with MIME verification via `finfo`, quotas, UUID filenames, reordering, primary image selection and async video thumbnail extraction.
 - **Full-text search** — Algolia via Laravel Scout, with multilingual, relation-aware search documents.
@@ -104,7 +108,7 @@ app/
 └── Services/             Admin · Website · Cache · Collaborators · Feeds · GiftWheel · Mail ·
                           Push · Shipping · Slug · Points · Uploads
 routes/                   api.php → website.php · app.php · admin.php · feeds.php
-database/migrations/      Versioned schema (≈70 migrations)
+database/migrations/      Versioned schema
 docs/                     API contracts (e.g. product-media-api.md)
 tests/                    Pest feature tests
 ```
@@ -120,6 +124,8 @@ tests/                    Pest feature tests
 - **Sourcing** — `Supplier`, `ProductSupplierPrice`.
 - **Loyalty & growth** — `Wallet`, `Reward`, `PointsConfig`, `PointsTransaction` (auditable ledger), `GiftWheelPrize` / `GiftWheelSpin`, `Collaborator`, `CollaboratorCommission`, `CollaboratorPayout`.
 - **Messaging** — `PushNotification`, `DeviceTokenTopic`, `AdminNotification`.
+- **Accounting** — `JournalEntry`/`JournalLine`, `Expense`, `Purchase`/`PurchaseLine`, `SupplierPayment`, `InventoryBalance`/`InventoryMovement`, `OrderCost`, `OrderRevenue`, `CodRemittance`, `FiscalPeriod`.
+- **Follow-up** — `CrmContact`, `CrmActivity`, `CrmFollowUp`.
 - **Content** — `Blog` + `BlogCategory`, `ContactMessages`, `Setting` (singleton store settings, including the gift-wheel switch).
 - **Admin** — separate `Admin` model/guard actor protected by the `is_admin` middleware.
 
@@ -153,6 +159,7 @@ tests/                    Pest feature tests
 - `06:00` — `products:clear-expired-discounts`
 - `06:30` — `feeds:google-merchant`
 - `08:00` — `gift-wheel:send-expiry-reminders` (one reminder email per lucky-wheel code, 5 days before it expires; each spin is claimed with `expiry_reminder_sent_at` so it is mailed at most once)
+- `10:00` — `crm:daily-summary` (who is waiting for a follow-up, sent only when someone is)
 
 ---
 

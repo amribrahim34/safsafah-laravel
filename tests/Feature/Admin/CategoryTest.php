@@ -94,7 +94,7 @@ test('can create and update category with seo fields and auto-generated deduplic
         'name_en'             => 'Skin Care',
         'description_ar'      => '<p>مقدمة عن العناية بالبشرة.</p>',
         'description_en'      => '<b>Gentle</b> daily skincare essentials.',
-        'meta_title_ar'       => 'العناية بالبشرة | صفصفة',
+        'meta_title_ar'       => 'العناية بالبشرة | صفصافة',
         'meta_title_en'       => 'Skin Care | Safsafah',
         'meta_description_ar' => 'وصف ميتا عربي',
         'meta_description_en' => 'Meta description in English',
@@ -104,7 +104,7 @@ test('can create and update category with seo fields and auto-generated deduplic
         ->assertJsonPath('data.slug', 'skin-care')
         ->assertJsonPath('data.description_ar', 'مقدمة عن العناية بالبشرة.')
         ->assertJsonPath('data.description_en', 'Gentle daily skincare essentials.')
-        ->assertJsonPath('data.meta_title_ar', 'العناية بالبشرة | صفصفة')
+        ->assertJsonPath('data.meta_title_ar', 'العناية بالبشرة | صفصافة')
         ->assertJsonPath('data.meta_title_en', 'Skin Care | Safsafah')
         ->assertJsonPath('data.meta_description_ar', 'وصف ميتا عربي')
         ->assertJsonPath('data.meta_description_en', 'Meta description in English');

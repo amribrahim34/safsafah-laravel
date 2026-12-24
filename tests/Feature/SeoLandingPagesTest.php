@@ -275,7 +275,7 @@ test('public landing page detail endpoints resolve slug_en or slug_ar, hydrate c
         'slug_en' => 'niacinamide',
         'slug_ar' => 'نياسيناميد',
         'seo_title_en' => 'Niacinamide Skincare in Egypt | Safsafah',
-        'seo_title_ar' => 'نياسيناميد للعناية بالبشرة في مصر | صفصفة',
+        'seo_title_ar' => 'نياسيناميد للعناية بالبشرة في مصر | صفصافة',
         'meta_description_en' => 'Shop best niacinamide serums in EGP.',
         'meta_description_ar' => 'تسوق أفضل سيروم نياسيناميد.',
         'hero_intro_en' => 'Niacinamide strengthens the skin barrier and reduces enlarged pores.',
