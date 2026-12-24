@@ -6,6 +6,7 @@ use App\Mail\BackInStockMail;
 use App\Models\DeviceToken;
 use App\Models\StockAlert;
 use App\Services\Push\CustomerPush;
+use App\Services\Push\FcmClient;
 use App\Support\EmailAddress;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -18,17 +19,21 @@ use Throwable;
  */
 class StockAlertSender
 {
-    public function __construct(private readonly CustomerPush $push) {}
+    public function __construct(private readonly CustomerPush $push, private readonly FcmClient $fcm) {}
 
     /** @return int How many requests were handled. */
     public function sendDue(int $limit = 100): int
     {
+        $canPush = $this->fcm->isConfigured();
+
         $due = StockAlert::waiting()
             ->whereHas('product', fn ($query) => $query->where('is_available', true))
             // Only the reachable: a mobile-only request is for staff and must not fill the batch.
+            // Without FCM a device cannot be reached, so those wait rather than being used up.
             ->where(fn ($query) => $query->whereNotNull('email')
-                ->orWhereNotNull('device_token')
-                ->orWhereHas('user.deviceTokens'))
+                ->when($canPush, fn ($reachable) => $reachable
+                    ->orWhereNotNull('device_token')
+                    ->orWhereHas('user.deviceTokens')))
             ->with(['product', 'user.deviceTokens'])
             ->oldest('id')
             ->limit($limit)

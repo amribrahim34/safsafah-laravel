@@ -118,3 +118,16 @@ it('is not starved by requests it cannot reach', function () {
 
     Mail::assertSent(BackInStockMail::class, 1);
 });
+
+it('keeps push-only requests waiting while FCM is not configured', function () {
+    config()->set('services.fcm.credentials', null);
+    app()->forgetInstance(\App\Services\Push\FcmClient::class);
+    $product = Product::factory()->create();
+    $pushOnly = alertFor($product, ['email' => null, 'device_token' => 'tok']);
+    $withEmail = alertFor($product, ['device_token' => 'tok2']);
+
+    app(StockAlertSender::class)->sendDue();
+
+    Mail::assertSent(BackInStockMail::class, 1);
+    expect($pushOnly->fresh()->notified_at)->toBeNull()->and($withEmail->fresh()->notified_at)->not->toBeNull();
+});
