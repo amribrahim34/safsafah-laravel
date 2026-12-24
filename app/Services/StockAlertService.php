@@ -25,14 +25,18 @@ class StockAlertService
             // Serialises a double tap on the same product.
             Product::whereKey($product->id)->lockForUpdate()->first();
 
-            $alert = StockAlert::waiting()
-                ->where('product_id', $product->id)
-                ->when(
-                    $user,
-                    fn ($query) => $query->where('user_id', $user->id),
-                    fn ($query) => $query->whereNull('user_id')->where('email', $email),
-                )
-                ->first() ?? new StockAlert(['product_id' => $product->id, 'user_id' => $user?->id]);
+            $waiting = fn () => StockAlert::waiting()->where('product_id', $product->id);
+
+            $alert = $user ? $waiting()->where('user_id', $user->id)->first() : null;
+            $alert ??= $email ? $waiting()->where('email', $email)->first() : null;
+
+            // Knowing an address is not enough to change the request of the account that made it.
+            if (! $user && $alert?->user_id) {
+                return $alert;
+            }
+
+            $alert ??= new StockAlert(['product_id' => $product->id]);
+            $alert->user_id ??= $user?->id;
 
             $alert->fill(['email' => $email, 'locale' => $locale] + array_filter([
                 'mobile' => $data['mobile'] ?? null,

@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use App\Models\User;
 use App\Support\EgyptianMobile;
+use App\Support\EmailAddress;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StockAlertRequest extends FormRequest
@@ -36,8 +38,17 @@ class StockAlertRequest extends FormRequest
 
     public function rules(): array
     {
+        // An address we will never write to would leave the shopper waiting for nothing.
+        $deliverable = function (string $attribute, mixed $value, Closure $fail): void {
+            if (! EmailAddress::isDeliverable($value)) {
+                $fail('messages.stock_alert_email')->translate();
+            }
+        };
+
         return [
-            'email' => [$this->customer() ? 'exclude' : 'required', 'string', 'email:filter', 'max:255'],
+            'email' => $this->customer()
+                ? ['exclude']
+                : ['bail', 'required', 'string', 'email:filter', 'max:255', $deliverable],
             'mobile' => ['nullable', 'string', 'regex:/^01[0125]\d{8}$/'],
             'deviceToken' => ['nullable', 'string', 'max:4096'],
         ];

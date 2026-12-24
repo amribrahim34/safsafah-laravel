@@ -57,6 +57,7 @@ it('rejects bad input', function (array $body, string $field) {
 })->with([
     'no email' => [[], 'email'],
     'bad email' => [['email' => 'nope'], 'email'],
+    'placeholder email' => [['email' => 'test@gmail.com'], 'email'],
     'bad mobile' => [['email' => 'a@gmail.com', 'mobile' => '123'], 'mobile'],
 ]);
 
@@ -107,4 +108,32 @@ it('deletes the requests with the account', function () {
     app(AccountDeletionService::class)->delete($user);
 
     expect(StockAlert::pluck('email')->all())->toBe(['stays@gmail.com']);
+});
+
+it('keeps one request when a guest later asks again signed in', function () {
+    $product = soldOut();
+    $this->postJson(askUrl($product), ['email' => 'me@gmail.com', 'mobile' => '01012345678'])->assertCreated();
+    $user = User::factory()->create(['email' => 'me@gmail.com']);
+
+    Sanctum::actingAs($user);
+    $this->postJson(askUrl($product))->assertCreated();
+
+    expect(StockAlert::sole()->only('user_id', 'email', 'mobile'))
+        ->toBe(['user_id' => $user->id, 'email' => 'me@gmail.com', 'mobile' => '01012345678']);
+});
+
+it('lets no guest change the request of a signed-in shopper with the same email', function () {
+    $product = soldOut();
+    $user = User::factory()->create(['email' => 'me@gmail.com']);
+    StockAlert::create(['product_id' => $product->id, 'user_id' => $user->id, 'email' => 'me@gmail.com', 'mobile' => '01012345678']);
+
+    $this->postJson(askUrl($product), ['email' => 'me@gmail.com', 'mobile' => '01199999999', 'deviceToken' => 'other'])
+        ->assertCreated();
+
+    expect(StockAlert::sole()->only('mobile', 'device_token'))->toBe(['mobile' => '01012345678', 'device_token' => null]);
+});
+
+it('explains a placeholder email in the shopper language', function () {
+    $this->postJson(askUrl(soldOut()), ['email' => 'test@gmail.com'], ['Accept-Language' => 'ar'])
+        ->assertJsonPath('errors.email.0', 'اكتبي إيميل حقيقي تقدري تستقبلي عليه.');
 });

@@ -104,4 +104,5 @@ return [
     'accounting_purchase_consumed' => 'Goods from this purchase have already been charged to a completed order.',
 
     'stock_alert_available' => 'This product is available now.',
+    'stock_alert_email' => 'Enter a real email address you can receive mail on.',
 ];

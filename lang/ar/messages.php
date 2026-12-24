@@ -104,4 +104,5 @@ return [
     'accounting_purchase_consumed' => 'بضاعة هذه الفاتورة حُمّلت بالفعل على طلب مكتمل.',
 
     'stock_alert_available' => 'المنتج متوفر دلوقتي.',
+    'stock_alert_email' => 'اكتبي إيميل حقيقي تقدري تستقبلي عليه.',
 ];
