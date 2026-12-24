@@ -27,3 +27,8 @@ Schedule::command('crm:daily-summary')
     ->dailyAt('10:00')
     ->timezone('Africa/Cairo')
     ->withoutOverlapping();
+
+// Whichever way a product became available again (admin, MCP, import), waiting shoppers hear of it.
+Schedule::command('stock-alerts:send')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
