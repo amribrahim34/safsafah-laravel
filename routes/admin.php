@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\RoutineController;
 use App\Http\Controllers\Admin\SkinConcernController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SkinTypesController;
+use App\Http\Controllers\Admin\StockAlertController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\SupplierSourcingController;
 use App\Http\Controllers\Admin\UserController;
@@ -127,6 +128,11 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('follow-ups/{followUp}/log', [CrmController::class, 'logFollowUp']);
             Route::patch('follow-ups/{followUp}', [CrmController::class, 'updateFollowUp']);
         });
+
+        // Who is waiting for a sold-out product
+        Route::get('stock-alerts', [StockAlertController::class, 'index']);
+        Route::get('stock-alerts/{product}', [StockAlertController::class, 'show'])->whereNumber('product');
+        Route::patch('stock-alerts/{alert}/contacted', [StockAlertController::class, 'contacted'])->whereNumber('alert');
 
         // Shipping (price, book and track with a carrier)
         Route::get('shipping/cities', [ShippingCityController::class, 'index']);
