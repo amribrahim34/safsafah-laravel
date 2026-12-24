@@ -7,6 +7,7 @@ use App\Models\CrmActivity;
 use App\Models\CrmContact;
 use App\Models\CrmFollowUp;
 use App\Models\Order;
+use App\Models\StockAlert;
 use App\Models\User;
 use App\Services\Push\DeviceRegistrationService;
 use App\Support\EgyptianMobile;
@@ -49,6 +50,7 @@ class AccountDeletionService
 
             $this->deleteFollowUpData($user);
 
+            StockAlert::where('user_id', $user->id)->orWhere('email', strtolower((string) $user->email))->delete();
             $user->cart()->delete();
             $user->wishList()->delete();
             $user->beautyProfile()->delete();

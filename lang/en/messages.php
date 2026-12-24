@@ -102,4 +102,6 @@ return [
     'accounting_payment_already_void' => 'This payment is already void.',
     'accounting_purchase_has_payments' => 'Void this purchase\'s payments first.',
     'accounting_purchase_consumed' => 'Goods from this purchase have already been charged to a completed order.',
+
+    'stock_alert_available' => 'This product is available now.',
 ];

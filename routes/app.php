@@ -52,6 +52,7 @@ Route::group(['prefix' => 'app'], function () {
     Route::get('products/{product}', [ProductController::class, 'show']);
     Route::get('products/{product}/reviews', [ReviewController::class, 'getProductReviews']);
     Route::get('products/{product}/similar', [ProductController::class, 'similar']);
+    Route::post('products/{product}/stock-alert', [\App\Http\Controllers\StockAlertController::class, 'store'])->whereNumber('product')->middleware('throttle:stock-alerts');
 
     Route::post('orders/guest', [OrderController::class, 'guestOrder'])->middleware('throttle:guest-orders');
 

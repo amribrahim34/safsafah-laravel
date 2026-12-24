@@ -31,6 +31,7 @@ A production-grade REST API powering **Safsafah**, a skincare & beauty e-commerc
 - **Accounting** — double-entry ledger, expenses, supplier purchases and payables, stock at average cost with expiry dates, sales and profit per order, courier COD collections, reports and month close.
 - **Customer follow-up (CRM)** — contacts matched by Egyptian mobile number and linked to orders, a Today list, offer log, do-not-contact, check-in and refill reminders, and a daily summary email.
 - **Admin-created orders** — staff can place an order for a customer, with a saved or new address.
+- **Back-in-stock alerts** — shoppers ask to be told when a sold-out product returns; they get one email and push, and the admin sees who is waiting.
 - **Account deletion** — customers can delete their account; their orders are kept.
 - **Event-driven order lifecycle** — order creation, status changes and payment outcomes emit events handled by decoupled listeners (notifications, email, points).
 - **Rich product media** — multi-image + video uploads with MIME verification via `finfo`, quotas, UUID filenames, reordering, primary image selection and async video thumbnail extraction.

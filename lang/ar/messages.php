@@ -102,4 +102,6 @@ return [
     'accounting_payment_already_void' => 'هذه الدفعة ملغاة بالفعل.',
     'accounting_purchase_has_payments' => 'ألغِ دفعات هذه الفاتورة أولاً.',
     'accounting_purchase_consumed' => 'بضاعة هذه الفاتورة حُمّلت بالفعل على طلب مكتمل.',
+
+    'stock_alert_available' => 'المنتج متوفر دلوقتي.',
 ];

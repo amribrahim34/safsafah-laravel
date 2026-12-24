@@ -91,6 +91,14 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // POST products/{product}/stock-alert: public, so it can't be used to flood addresses.
+        RateLimiter::for('stock-alerts', function (Request $request) {
+            return [
+                Limit::perMinute(10)->by('stock-alerts:'.$request->ip()),
+                Limit::perHour(30)->by('stock-alerts-h:'.$request->ip()),
+            ];
+        });
+
         // POST/DELETE app/devices: public (guests register too), so limit per client IP.
         RateLimiter::for('push-devices', function (Request $request) {
             return Limit::perMinute(30)->by('push-devices:'.$request->ip());
