@@ -32,7 +32,7 @@ class PushSender
         }
 
         $imageUrl = $image ? $this->storeImage($image) : ($data['image_url'] ?? null);
-        $message = $this->message($data['title'], $data['body'], $imageUrl, $data['link'] ?? null);
+        $message = PushMessage::build($data['title'], $data['body'], $imageUrl, $data['link'] ?? null);
 
         $log = new PushNotification([
             'admin_id' => $admin?->id,
@@ -186,31 +186,6 @@ class PushSender
     private function withTopic(Builder $query, string $topic): Builder
     {
         return $query->whereHas('topicSubscriptions', fn (Builder $q) => $q->where('topic', $topic));
-    }
-
-    private function message(string $title, string $body, ?string $imageUrl, ?string $link): array
-    {
-        $notification = ['title' => $title, 'body' => $body];
-        $androidNotification = ['channel_id' => self::ANDROID_CHANNEL, 'sound' => 'default'];
-        if ($imageUrl) {
-            $notification['image'] = $imageUrl;
-        }
-
-        $message = [
-            'notification' => $notification,
-            // Data values must be strings. The app opens "link" when the notification is tapped.
-            'data' => array_filter(['link' => (string) $link], fn ($v) => $v !== ''),
-            'android' => ['priority' => 'HIGH', 'notification' => $androidNotification],
-            'apns' => ['payload' => ['aps' => ['sound' => 'default', 'mutable-content' => 1]]],
-        ];
-        if ($imageUrl) {
-            $message['apns']['fcm_options'] = ['image' => $imageUrl];
-        }
-        if ($message['data'] === []) {
-            unset($message['data']);
-        }
-
-        return $message;
     }
 
     private function storeImage(UploadedFile $image): string
