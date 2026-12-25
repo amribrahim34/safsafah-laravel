@@ -107,12 +107,18 @@ Route::group(['prefix' => 'admin'], function () {
         Route::apiResource('skin-types', SkinTypesController::class);
         Route::apiResource('skin-concerns', SkinConcernController::class);
         Route::apiResource('routines', RoutineController::class);
+
+        // Gift boxes. The fixed paths come before {box}.
+        Route::get('boxes/products', [\App\Http\Controllers\Admin\BoxController::class, 'products']);
+        Route::put('boxes/order', [\App\Http\Controllers\Admin\BoxController::class, 'reorder']);
+        Route::apiResource('boxes', \App\Http\Controllers\Admin\BoxController::class)->whereNumber('box');
         Route::apiResource('beauty-profiles', BeautyProfileController::class);
         Route::get('pending-orders/sourcing', [SupplierSourcingController::class, 'pendingOrders']);
         Route::get('orders/{order}/supplier-availability', [SupplierSourcingController::class, 'order']);
         // Before the resource, so "customer" is not read as an order id
         Route::get('orders/customer', [OrderController::class, 'customer']);
         Route::post('orders/quote', [OrderController::class, 'quote']);
+        Route::post('orders/{order}/confirm-payment', [OrderController::class, 'confirmPayment'])->whereNumber('order');
         Route::apiResource('orders', OrderController::class);
 
         // Follow-up: chats, reminders and what came of each order

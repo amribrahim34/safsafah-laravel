@@ -33,9 +33,30 @@ class OrderResource extends JsonResource
             'payment' => new PaymentResource($this->whenLoaded('payment')),
             'recipient_phone' => $this->recipient_phone,
             'crm_contact_id' => $this->crm_contact_id,
+            'gift' => $this->whenLoaded('boxes', fn () => $this->gift()),
             'follow_up' => $this->whenLoaded('crmActivities', fn () => $this->followUp()),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+        ];
+    }
+
+    /** The gift slips of the order, or null for an ordinary one. */
+    private function gift(): ?array
+    {
+        if ($this->boxes->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'needed_by' => $this->boxes->min('needed_by')?->format('Y-m-d'),
+            'ships_to_recipient' => $this->boxes->contains('ships_to_recipient', true),
+            'recipient_phone' => $this->boxes->firstWhere('ships_to_recipient', true)?->recipient_phone,
+            'packaging' => round((float) $this->boxes->sum('packaging_price'), 2),
+            'packaging_cost' => round((float) $this->boxes->sum('packaging_cost'), 2),
+            'boxes' => $this->boxes->map(fn ($b) => [
+                ...$b->only(['id', 'box_id', 'box_name', 'packaging_price', 'card_from', 'card_to', 'card_message', 'ships_to_recipient', 'recipient_phone']),
+                'needed_by' => $b->needed_by?->format('Y-m-d'),
+            ])->all(),
         ];
     }
 

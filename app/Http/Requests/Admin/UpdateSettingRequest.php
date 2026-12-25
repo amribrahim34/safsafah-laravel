@@ -29,6 +29,10 @@ class UpdateSettingRequest extends FormRequest
             'email'     => 'nullable|email|max:255',
             'mobile'    => ['nullable', 'string', 'regex:/^(010|011|012|015)\d{8}$/'],
             'gift_wheel_enabled' => 'sometimes|boolean',
+            'gift_packaging_price' => 'sometimes|required|numeric|min:0|max:100000',
+            'gift_packaging_cost'  => 'sometimes|required|numeric|min:0|max:100000',
+            'gift_min_lead_days'   => 'sometimes|required|integer|min:0|max:120',
+            'gift_prepay_details'  => 'sometimes|nullable|string|max:1000',
         ];
     }
 }

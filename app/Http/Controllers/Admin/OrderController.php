@@ -29,6 +29,7 @@ class OrderController extends Controller
             $request->status,
             $request->integer('user_id') ?: null,
             $request->integer('per_page') ?: null,
+            $request->boolean('gift'),
         );
         return OrderResource::collection($orders);
     }
@@ -69,6 +70,11 @@ class OrderController extends Controller
     {
         $order = $this->orderService->getOrder($id);
         return new OrderResource($order);
+    }
+
+    public function confirmPayment(int $order)
+    {
+        return new OrderResource($this->orderService->confirmPayment($order));
     }
 
     /**
