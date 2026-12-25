@@ -35,7 +35,7 @@ class BoxResource extends JsonResource
             'nameEn' => $this->name_en,
             'descriptionAr' => $this->description_ar,
             'descriptionEn' => $this->description_en,
-            'brand' => $this->brand ? ['id' => $this->brand->id, 'nameAr' => $this->brand->name_ar, 'nameEn' => $this->brand->name_en] : null,
+            'brand' => $this->brand ? ['id' => $this->brand->id, 'nameAr' => $this->brand->name_ar, 'nameEn' => $this->brand->name_en, 'logo' => $this->brand->logo_url] : null,
             'skinType' => $this->skinType ? ['id' => $this->skinType->id, 'nameAr' => $this->skinType->name_ar, 'nameEn' => $this->skinType->name_en] : null,
             'image' => $this->image_url,
             'productsTotal' => $productsTotal,

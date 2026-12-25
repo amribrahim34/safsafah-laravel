@@ -28,7 +28,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->travelTo(now()->setDate(2026, 12, 1)->setTime(10, 0));
-    $this->brand = Brand::factory()->create();
+    $this->brand = Brand::factory()->create(['logo' => 'brands/test.png']);
     $this->cleanser = Product::factory()->create(['brand_id' => $this->brand->id, 'price' => 600]);
     $this->cream = Product::factory()->create(['brand_id' => $this->brand->id, 'price' => 400]);
 });
@@ -405,5 +405,13 @@ test('before the migration runs, ordering, the cart and the admin list behave as
         getJson('/api/admin/orders?gift=1')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.gift', null);
     } finally {
         \App\Support\GiftBoxes::forgetReady();
+    }
+});
+
+it('gives each public box its brand logo', function () {
+    Box::query()->update(['is_active' => true]);
+
+    foreach (\Pest\Laravel\getJson('/api/boxes')->assertOk()->json('data') as $box) {
+        expect($box['brand']['logo'])->toEndWith('storage/brands/test.png');
     }
 });

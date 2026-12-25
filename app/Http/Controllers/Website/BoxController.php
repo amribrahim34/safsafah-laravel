@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 /** The public gift boxes, for the website and the mobile app. */
 class BoxController extends Controller
 {
-    private const RELATIONS = ['brand:id,name_ar,name_en', 'skinType:id,name_ar,name_en', 'items.product'];
+    private const RELATIONS = ['brand:id,name_ar,name_en,logo', 'skinType:id,name_ar,name_en', 'items.product'];
 
     public function index(Request $request): JsonResponse
     {
