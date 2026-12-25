@@ -4,6 +4,8 @@ namespace App\Services\Website;
 
 use App\Models\Product;
 use App\Services\Slug\SlugRedirectService;
+use App\Models\Category;
+use App\Support\GiftSearch;
 use App\Support\SearchQuery;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -117,7 +119,57 @@ class ProductService
      */
     private function searchIds(string $search): array
     {
-        return Product::search(SearchQuery::normalize($search))
+        $query = SearchQuery::normalize($search);
+        $rest = GiftSearch::rest($query);
+
+        if ($rest !== null && ($sets = $this->setIds($rest)) !== []) {
+            return $sets;
+        }
+
+        return $this->engineIds($query);
+    }
+
+    /**
+     * Products for a search that asks for a box or a kit: the sets category, narrowed by whatever
+     * else was typed. Empty when the store has no such category, so the normal search runs.
+     *
+     * @return array<int, int>
+     */
+    private function setIds(string $rest): array
+    {
+        $root = Category::query()->where('name_ar', GiftSearch::CATEGORY_NAME_AR)->first();
+        if (! $root) {
+            return [];
+        }
+
+        $categories = [$root->id];
+        for ($level = [$root->id]; $level = Category::query()->whereIn('parent_id', $level)->pluck('id')->all();) {
+            $categories = array_merge($categories, $level);
+        }
+
+        $all = Product::query()
+            ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categories))
+            ->orderByDesc('updated_at')->orderByDesc('id')
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        if ($rest === '') {
+            return $all;
+        }
+
+        $hits = $this->engineIds($rest);
+        // Kits filed outside the category still count when their name says what they are.
+        $namedSets = Product::query()->whereIn('id', array_diff($hits, $all))->get(['id', 'name_ar', 'name_en'])
+            ->filter(fn (Product $p) => GiftSearch::namesASet((string) $p->name_ar, (string) $p->name_en))
+            ->pluck('id')->all();
+        $matching = array_values(array_intersect($hits, array_merge($all, $namedSets)));
+
+        return $matching ?: $all;
+    }
+
+    /** @return array<int, int> */
+    private function engineIds(string $query): array
+    {
+        return Product::search($query)
             // When nothing matches every word, match any of them rather than return nothing.
             ->options(['removeWordsIfNoResults' => 'allOptional'])
             ->take(self::MAX_SEARCH_HITS)
