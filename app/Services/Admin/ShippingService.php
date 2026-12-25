@@ -12,6 +12,7 @@ use App\Services\Shipping\Contracts\ShippingProvider;
 use App\Services\Shipping\Data\ShipmentData;
 use App\Services\Shipping\ShippingManager;
 use App\Support\EmailAddress;
+use App\Support\GiftBoxes;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -33,9 +34,12 @@ class ShippingService
         $isCashOnDelivery = $order->payment?->payment_method === 'CASH_ON_DELIVERY'
             && $order->payment?->payment_status !== 'PAID';
 
+        // A gift sent to her address: the courier deals with her, everything else stays with the buyer.
+        $gift = GiftBoxes::ready() ? $order->boxes()->where('ships_to_recipient', true)->first() : null;
+
         return [
-            'recipient_name' => $order->address?->name ?: $order->user?->name,
-            'phone' => $order->recipient_phone ?: $order->user?->mobile,
+            'recipient_name' => $gift?->card_to ?: ($order->address?->name ?: $order->user?->name),
+            'phone' => $gift?->recipient_phone ?: ($order->recipient_phone ?: $order->user?->mobile),
             'address' => $order->address?->details,
             'weight' => round(max($defaults['min_weight_kg'], $order->items->sum('quantity') * $defaults['weight_per_item_kg']), 2),
             'pieces' => 1,

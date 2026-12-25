@@ -4,10 +4,13 @@ namespace App\Services\Admin\Accounting;
 
 use App\Models\CollaboratorCommission;
 use App\Models\Order;
+use App\Models\OrderBox;
 use App\Models\OrderCost;
 use App\Models\OrderItem;
 use App\Models\OrderRevenue;
 use App\Models\Shipment;
+use App\Support\GiftBoxes;
+use App\Support\Money;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,6 +43,7 @@ class SalesProfitService
             'cogs'                => $sum('cogs'),
             'shipping_cost'       => $sum('shipping_cost'),
             'commission'          => $sum('commission'),
+            'packaging_cost'      => $sum('packaging_cost'),
             'profit'              => $profit,
             'margin'              => $net > 0 ? round($profit / $net * 100, 1) : 0.0,
             'orders_missing_cost' => collect($rows)->where('cost_complete', false)->count(),
@@ -126,6 +130,10 @@ class SalesProfitService
             $shipping = Shipment::query()->whereIn('order_id', $ids)->where(fn ($q) => $q->whereNull('cost_currency')->orWhereIn('cost_currency', ['EGP', 'egp']))->get()->groupBy('order_id');
             $commissions = CollaboratorCommission::query()->whereIn('order_id', $ids)->whereIn('status', ['APPROVED', 'PAID'])->get()->groupBy('order_id');
 
+            $packaging = GiftBoxes::ready()
+                ? OrderBox::query()->whereIn('order_id', $ids)->selectRaw('order_id, SUM(packaging_cost) as cost')->groupBy('order_id')->pluck('cost', 'order_id')
+                : collect();
+
             foreach ($chunk as $revenue) {
                 $cost = $costs->get($revenue->order_id);
                 $itemCount = (int) ($items->get($revenue->order_id)->items ?? 0);
@@ -134,6 +142,7 @@ class SalesProfitService
                 $comm = (int) $commissions->get($revenue->order_id, collect())->sum(fn ($c) => \App\Support\Money::toPiastres($c->amount));
                 $net = $revenue->netRevenue();
                 $cogs = (int) ($cost->cost ?? 0);
+                $wrap = Money::toPiastres($packaging->get($revenue->order_id, 0));
 
                 $out[] = [
                     'order_id'        => $revenue->order_id,
@@ -146,7 +155,8 @@ class SalesProfitService
                     'cogs'            => $cogs,
                     'shipping_cost'   => $ship,
                     'commission'      => $comm,
-                    'profit'          => $net - $cogs - $ship - $comm,
+                    'packaging_cost'  => $wrap,
+                    'profit'          => $net - $cogs - $ship - $comm - $wrap,
                     'cost_complete'   => $itemCount > 0 && $costed >= $itemCount,
                     'items'           => $itemCount,
                     'items_costed'    => $costed,

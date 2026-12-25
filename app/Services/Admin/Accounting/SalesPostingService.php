@@ -12,6 +12,7 @@ use App\Models\JournalEntry;
 use App\Models\Order;
 use App\Models\OrderRevenue;
 use App\Models\Shipment;
+use App\Support\GiftBoxes;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -87,6 +88,7 @@ class SalesPostingService
         $result['revenue'] = $revenue !== null;
 
         $entryDate = $revenue?->entry_date ?? $date;
+        $this->safely(fn () => $this->postPackaging($order, $entryDate));
         $settled = $this->costs->settle($order, $entryDate);
         $result['costed'] = $settled['costed'];
         $result['missing'] = $settled['missing'];
@@ -162,7 +164,40 @@ class SalesPostingService
             }
 
             $this->costs->reverse($order, $date);
+
+            if ($entry = $this->activeEntry('order', $order->id, 'PACKAGING')) {
+                $this->ledger->reverse($entry, $date, __('messages.accounting_packaging_reversal_memo', ['order' => $order->id]));
+            }
         });
+    }
+
+    /** What wrapping the order's gift boxes cost, paid in cash. The price charged for it is already in the sale. */
+    public function postPackaging(Order $order, CarbonInterface $date): ?JournalEntry
+    {
+        if (! GiftBoxes::ready() || ! $this->enabledFor($date) || $this->activeEntry('order', $order->id, 'PACKAGING')) {
+            return null;
+        }
+
+        $cost = Money::toPiastres($order->boxes()->sum('packaging_cost'));
+
+        if ($cost <= 0) {
+            return null;
+        }
+
+        $count = JournalEntry::query()->where(['source_type' => 'order', 'source_id' => $order->id])->where('event', 'like', 'PACKAGING%')->count();
+
+        return $this->ledger->post([
+            'entry_date'  => $this->openDate($date),
+            'memo'        => __('messages.accounting_packaging_memo', ['order' => $order->id]),
+            'kind'        => 'PACKAGING',
+            'source_type' => 'order',
+            'source_id'   => $order->id,
+            'event'       => $count === 0 ? 'PACKAGING' : 'PACKAGING:'.($count + 1),
+            'lines'       => [
+                ['account_id' => Account::forKey('PACKAGING')->id, 'debit' => $cost, 'dimension' => 'order:'.$order->id],
+                ['account_id' => Account::forKey('CASH')->id, 'credit' => $cost, 'dimension' => 'order:'.$order->id],
+            ],
+        ]);
     }
 
     // ---- Shipping ---------------------------------------------------------------------------------------
