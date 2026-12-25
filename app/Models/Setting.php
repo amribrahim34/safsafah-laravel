@@ -14,6 +14,10 @@ class Setting extends Model
         'email',
         'mobile',
         'gift_wheel_enabled',
+        'gift_packaging_price',
+        'gift_packaging_cost',
+        'gift_min_lead_days',
+        'gift_prepay_details',
     ];
 
     protected $casts = [

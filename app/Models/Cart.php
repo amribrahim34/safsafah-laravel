@@ -30,6 +30,11 @@ class Cart extends Model
         ->withPivot('quantity');
     }
 
+    public function boxes()
+    {
+        return $this->hasMany(CartBox::class)->orderBy('id');
+    }
+
     public function promoCode()
     {
         return $this->belongsTo(PromoCode::class);

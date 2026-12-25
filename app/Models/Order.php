@@ -53,6 +53,17 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function boxes()
+    {
+        return $this->hasMany(OrderBox::class)->orderBy('id');
+    }
+
+    /** What to eager load for an order's gift slips; nothing before the migration has run. */
+    public static function boxRelations(): array
+    {
+        return \App\Support\GiftBoxes::ready() ? ['boxes.box'] : [];
+    }
+
     public function shipment()
     {
         return $this->hasOne(Shipment::class);
