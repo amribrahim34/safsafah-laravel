@@ -105,4 +105,15 @@ return [
 
     'stock_alert_available' => 'المنتج متوفر دلوقتي.',
     'stock_alert_email' => 'اكتبي إيميل حقيقي تقدري تستقبلي عليه.',
+
+    'gift_unavailable' => 'بوكسات الهدايا مش متاحة دلوقتي.',
+    'gift_box_unavailable' => 'البوكس ده مش متاح دلوقتي.',
+    'gift_date_too_early' => 'اختار تاريخ بعد :days أيام على الأقل من النهارده.',
+    'gift_one_address' => 'كل البوكسات في الطلب الواحد لازم تروح لنفس العنوان.',
+    'gift_recipient_phone' => 'اكتب رقم موبايل مصري صحيح لصاحبة الهدية.',
+    'gift_ship_to_recipient_off' => 'التوصيل على عنوانها مش متاح دلوقتي.',
+    'gift_no_cod' => 'الدفع عند الاستلام مش متاح لما الهدية تروح على عنوانها.',
+    'gift_fields' => ['cardFrom' => 'اسمك', 'cardTo' => 'اسمها', 'cardMessage' => 'الرسالة', 'neededBy' => 'التاريخ', 'recipientPhone' => 'موبايلها'],
+    'accounting_packaging_memo' => 'تغليف هدية: طلب #:order',
+    'accounting_packaging_reversal_memo' => 'إلغاء تغليف هدية: طلب #:order',
 ];

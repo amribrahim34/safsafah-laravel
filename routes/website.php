@@ -7,6 +7,7 @@ use App\Http\Controllers\Website\BeautyProfileController;
 use App\Http\Controllers\Website\BeautyQuestionnaireController;
 use App\Http\Controllers\Website\BlogCategoryController;
 use App\Http\Controllers\Website\BlogController;
+use App\Http\Controllers\Website\BoxController;
 use App\Http\Controllers\Website\BrandController;
 use App\Http\Controllers\Website\CartController;
 use App\Http\Controllers\Website\CategoryController;
@@ -59,6 +60,9 @@ Route::get('skin-concerns/{slug}', [SkinConcernController::class, 'show']);
 Route::get('routines', [RoutineController::class, 'index']);
 Route::get('routines/{slug}', [RoutineController::class, 'show']);
 
+Route::get('boxes', [BoxController::class, 'index']);
+Route::get('boxes/{slug}', [BoxController::class, 'show']);
+
 // Public: the quiz questions are the same for everyone, so guests can take the skin/hair quiz.
 // Only saving the answers (beauty-profile, below) needs an account.
 Route::get('beauty-questionnaire', [BeautyQuestionnaireController::class, 'index']);
@@ -80,6 +84,9 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('cart/items', [CartController::class, 'store']);
     Route::put('cart/items/{cartItem}', [CartController::class, 'update']);
     Route::delete('cart/items/{cartItem}', [CartController::class, 'destroy']);
+    Route::post('cart/boxes', [CartController::class, 'storeBox']);
+    Route::put('cart/boxes/{cartBox}', [CartController::class, 'updateBox'])->whereNumber('cartBox');
+    Route::delete('cart/boxes/{cartBox}', [CartController::class, 'destroyBox'])->whereNumber('cartBox');
     Route::post('cart/promo-code', [CartController::class, 'applyPromoCode']);
     Route::delete('cart/promo-code', [CartController::class, 'removePromoCode']);
 

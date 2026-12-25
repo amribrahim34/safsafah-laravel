@@ -47,6 +47,8 @@ Route::group(['prefix' => 'app'], function () {
 
     Route::get('routines', [RoutineController::class, 'index']);
     Route::get('routines/{slug}', [RoutineController::class, 'show']);
+    Route::get('boxes', [\App\Http\Controllers\Website\BoxController::class, 'index']);
+    Route::get('boxes/{slug}', [\App\Http\Controllers\Website\BoxController::class, 'show']);
 
     Route::get('products', [ProductController::class, 'index']);
     Route::get('products/{product}', [ProductController::class, 'show']);

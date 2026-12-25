@@ -2,6 +2,10 @@
 @php
     // Keep the block form. The one-line directive breaks this template.
     $money = fn ($amount) => number_format((float) $amount, 2) . ' ج.م';
+    $giftBoxes = \App\Support\GiftBoxes::ready() ? $order->boxes : collect();
+    $prepay = $giftBoxes->contains('ships_to_recipient', true) && $order->payment?->payment_status !== 'PAID'
+        ? \App\Support\GiftBoxes::settings()['prepay_details']
+        : null;
 @endphp
 
 <tr>
@@ -56,6 +60,12 @@
                 <td style="padding:4px 0;font-size:14px;color:#5b6b67;">الشحن</td>
                 <td style="padding:4px 0;font-size:14px;color:#1d2b28;text-align:left;white-space:nowrap;">{{ (float) $order->shipping > 0 ? $money($order->shipping) : 'مجاني' }}</td>
             </tr>
+            @if($giftBoxes->isNotEmpty())
+                <tr>
+                    <td style="padding:4px 0;font-size:14px;color:#5b6b67;">تغليف الهدية</td>
+                    <td style="padding:4px 0;font-size:14px;color:#1d2b28;text-align:left;white-space:nowrap;">{{ $money($giftBoxes->sum('packaging_price')) }}</td>
+                </tr>
+            @endif
             @if((float) $order->tax > 0)
                 <tr>
                     <td style="padding:4px 0;font-size:14px;color:#5b6b67;">الضريبة</td>
@@ -81,6 +91,33 @@
         </table>
     </td>
 </tr>
+
+@foreach($giftBoxes as $gift)
+    <tr>
+        <td style="padding:24px 20px 0;">
+            <p style="margin:0 0 10px;font-size:15px;font-weight:700;color:#1d2b28;">{{ $gift->box_name }}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#faf7f2;border-radius:8px;border:1px solid #e3ebe9;">
+                <tr>
+                    <td style="padding:14px 18px;font-size:14px;color:#1d2b28;line-height:1.9;">
+                        إلى: {{ $gift->card_to }}<br>
+                        {{ $gift->card_message }}<br>
+                        من: {{ $gift->card_from }}<br>
+                        <span style="color:#5b6b67;">هنوصلها قبل <span dir="ltr">{{ $gift->needed_by?->format('Y-m-d') }}</span></span>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+@endforeach
+
+@if($prepay)
+    <tr>
+        <td style="padding:24px 20px 0;">
+            <p style="margin:0 0 6px;font-size:15px;font-weight:700;color:#1d2b28;">ابعت التحويل عشان نشحن الهدية</p>
+            <p style="margin:0;font-size:14px;color:#3d4d49;line-height:1.9;white-space:pre-line;">{{ $prepay }}</p>
+        </td>
+    </tr>
+@endif
 
 @if($order->address)
     <tr>

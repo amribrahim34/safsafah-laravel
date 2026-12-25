@@ -105,4 +105,15 @@ return [
 
     'stock_alert_available' => 'This product is available now.',
     'stock_alert_email' => 'Enter a real email address you can receive mail on.',
+
+    'gift_unavailable' => 'Gift boxes are not available right now.',
+    'gift_box_unavailable' => 'This box is not available right now.',
+    'gift_date_too_early' => 'Choose a date at least :days days from today.',
+    'gift_one_address' => 'All boxes in one order must go to the same address.',
+    'gift_recipient_phone' => 'Enter a valid Egyptian mobile number for the person receiving the gift.',
+    'gift_ship_to_recipient_off' => 'Sending to their address is not available right now.',
+    'gift_no_cod' => 'Cash on delivery is not available when the gift goes to their address.',
+    'gift_fields' => ['cardFrom' => 'your name', 'cardTo' => 'their name', 'cardMessage' => 'message', 'neededBy' => 'date', 'recipientPhone' => 'their mobile'],
+    'accounting_packaging_memo' => 'Gift packaging: order #:order',
+    'accounting_packaging_reversal_memo' => 'Gift packaging reversed: order #:order',
 ];

@@ -19,14 +19,15 @@ class PointsSummaryService
     ) {
     }
 
-    public function summary(User $user, int $historyLimit = 20): array
+    public function summary(User $user, int $historyLimit = 20, bool $withBoxes = false): array
     {
         $user->refresh();
 
         $cart = $this->carts->getCart($user);
-        $blockedBy = $this->points->blockedBy($cart->items, $cart->promoCode);
+        $lines = $this->carts->lines($cart, $withBoxes);
+        $blockedBy = $this->points->blockedBy($lines, $cart->promoCode);
         // With another discount in the cart there is nothing points may be spent on.
-        $eligible = $blockedBy ? 0.0 : $this->calculator->calculateSubtotal($cart->items);
+        $eligible = $blockedBy ? 0.0 : $this->calculator->calculateSubtotal($lines);
 
         $quote = $this->points->quote($user, $eligible);
 

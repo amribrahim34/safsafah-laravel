@@ -12,6 +12,7 @@ use App\Http\Resources\Website\UserResource;
 use App\Services\Website\OrderService;
 use App\Services\Website\Orders\GuestOrderService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -35,8 +36,10 @@ class OrderController extends Controller
     public function store(StoreOrderRequest $request)
     {
         try {
-            $order = $this->orderService->createOrder($request->user(), $request->validated());
+            $order = $this->orderService->createOrder($request->user(), $request->validated(), withCartBoxes: true);
             return new OrderResource($order);
+        } catch (ValidationException $e) {
+            throw $e; // 422 with the reason under its field
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
@@ -74,6 +77,7 @@ class OrderController extends Controller
             'subtotal' => (float) $totals['subtotal'],
             'discount' => (float) $totals['discount'],
             'shipping' => (float) $totals['shipping'],
+            'packaging' => (float) $totals['packaging'],
             'total'    => (float) $totals['total'],
         ]);
     }
@@ -87,8 +91,8 @@ class OrderController extends Controller
                 'order' => new OrderResource($result['order']),
                 'token' => $result['token'],
             ], 201);
-        } catch (PromoCodeException $e) {
-            throw $e; // 422 with the reason under `code`
+        } catch (PromoCodeException | ValidationException $e) {
+            throw $e; // 422 with the reason under `code` or the field
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

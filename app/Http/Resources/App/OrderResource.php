@@ -29,6 +29,9 @@ class OrderResource extends JsonResource
             'updatedAt' => $this->updated_at,
             'address' => $this->address, // Assuming it's a JSON field or relation
             'items' => OrderItemResource::collection($this->items),
+            // Gift boxes. Added fields only: the published app ignores what it does not know.
+            'boxes' => $this->whenLoaded('boxes', fn () => $this->boxes->map->toPublicArray()->all(), []),
+            'packaging' => $this->whenLoaded('boxes', fn () => round((float) $this->boxes->sum('packaging_price'), 2), 0),
         ];
     }
 }

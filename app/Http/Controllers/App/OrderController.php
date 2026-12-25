@@ -10,6 +10,7 @@ use App\Http\Resources\App\UserResource;
 use App\Services\Website\OrderService;
 use App\Services\Website\Orders\GuestOrderService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -35,6 +36,8 @@ class OrderController extends Controller
         try {
             $order = $this->orderService->createOrder($request->user(), $request->validated());
             return new OrderResource($order);
+        } catch (ValidationException $e) {
+            throw $e; // 422 with the reason under its field
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
@@ -71,6 +74,8 @@ class OrderController extends Controller
                 'order' => new OrderResource($result['order']),
                 'token' => $result['token'],
             ], 201);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

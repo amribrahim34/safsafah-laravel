@@ -15,6 +15,6 @@ class PointsController extends Controller
 
     public function show(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->summary->summary($request->user())]);
+        return response()->json(['data' => $this->summary->summary($request->user(), withBoxes: true)]);
     }
 }

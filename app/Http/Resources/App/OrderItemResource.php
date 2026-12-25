@@ -17,6 +17,7 @@ class OrderItemResource extends JsonResource
         return [
             'id' => $this->id,
             'orderId' => $this->order_id,
+            'orderBoxId' => $this->order_box_id,
             'quantity' => $this->quantity,
             'unitPrice' => $this->unit_price,
             'total' => $this->quantity * $this->unit_price,

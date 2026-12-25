@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Website\Order;
 
+use App\Http\Requests\Concerns\GiftBoxRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreOrderRequest extends FormRequest
 {
+    use GiftBoxRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -23,6 +26,7 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->orderBoxRules(),
             'addressId' => [
                 'nullable',
                 'integer',

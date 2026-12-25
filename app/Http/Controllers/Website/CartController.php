@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Website\Cart\AddBoxToCartRequest;
 use App\Http\Requests\Website\Cart\AddToCartRequest;
+use App\Http\Requests\Website\Cart\UpdateCartBoxRequest;
 use App\Http\Requests\Website\Cart\ApplyPromoCodeRequest;
 use App\Http\Requests\Website\Cart\UpdateCartItemRequest;
 use App\Http\Resources\Website\CartResource;
@@ -45,6 +47,21 @@ class CartController extends Controller
         return new CartResource($cart);
     }
 
+    public function storeBox(AddBoxToCartRequest $request)
+    {
+        return new CartResource($this->cartService->addBox($request->user(), $request->validated()));
+    }
+
+    public function updateBox(UpdateCartBoxRequest $request, int $cartBox)
+    {
+        return new CartResource($this->cartService->updateBox($request->user(), $cartBox, $request->validated()));
+    }
+
+    public function destroyBox(Request $request, int $cartBox)
+    {
+        return new CartResource($this->cartService->removeBox($request->user(), $cartBox));
+    }
+
     public function removePromoCode(Request $request)
     {
         return new CartResource($this->cartService->removePromo($request->user()));
@@ -52,7 +69,7 @@ class CartController extends Controller
 
     public function applyPromoCode(ApplyPromoCodeRequest $request)
     {
-        $cart = $this->cartService->applyPromo($request->user(), $request->validated()['code']);
+        $cart = $this->cartService->applyPromo($request->user(), $request->validated()['code'], withBoxes: true);
         return new CartResource($cart);
     }
 }

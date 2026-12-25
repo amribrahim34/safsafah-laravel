@@ -3,8 +3,13 @@
 namespace App\Services\Website;
 
 use App\Models\Cart;
+use App\Models\CartBox;
 use App\Models\PromoCode;
+use App\Services\Website\Boxes\GiftOrder;
 use App\Services\Website\Orders\OrderCalculationService;
+use App\Support\GiftBoxes;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 class CartService
 {
@@ -18,6 +23,31 @@ class CartService
             ['user_id' => $user->id],
             ['promo_code_id' => null]
         )->load(['items.product', 'promoCode']);
+    }
+
+    /**
+     * Everything that counts as products: the loose items, plus what is inside the boxes that can still be bought.
+     * The mobile app does not show boxes, so it leaves them out.
+     */
+    public function lines(Cart $cart, bool $withBoxes): Collection
+    {
+        $lines = $cart->items->toBase();
+
+        if (! $withBoxes || ! GiftBoxes::ready()) {
+            return $lines;
+        }
+
+        $cart->loadMissing('boxes.box.items.product');
+
+        return $lines->concat(
+            $cart->boxes
+                ->filter(fn (CartBox $b) => $b->box?->is_active && $b->box->isAvailable())
+                ->flatMap(fn (CartBox $b) => $b->box->items->map(fn ($item) => (object) [
+                    'product'    => $item->product,
+                    'product_id' => $item->product_id,
+                    'quantity'   => $item->quantity,
+                ]))
+        );
     }
 
     public function addItem($user, array $data): Cart
@@ -60,12 +90,48 @@ class CartService
         return $cart->load(['items.product', 'promoCode']);
     }
 
-    public function applyPromo($user, string $code): Cart
+    /** @param  array<string, mixed>  $data  the box, its card and delivery choice */
+    public function addBox($user, array $data): Cart
+    {
+        $attributes = $this->checkedBox($data);
+        $cart = $this->getCart($user);
+
+        if ($cart->boxes()->count() >= 20) {
+            throw ValidationException::withMessages(['boxId' => __('messages.gift_box_unavailable')]);
+        }
+
+        $cart->boxes()->create($attributes);
+        $this->sendAllTo($cart, $attributes);
+
+        return $cart->load(['items.product', 'promoCode']);
+    }
+
+    public function updateBox($user, int $cartBoxId, array $data): Cart
+    {
+        $cart = $this->getCart($user);
+        $cartBox = $cart->boxes()->findOrFail($cartBoxId);
+        $attributes = $this->checkedBox([...$cartBox->toOrderInput(), ...$data]);
+
+        $cartBox->update($attributes);
+        $this->sendAllTo($cart, $attributes);
+
+        return $cart->load(['items.product', 'promoCode']);
+    }
+
+    public function removeBox($user, int $cartBoxId): Cart
+    {
+        $cart = $this->getCart($user);
+        $cart->boxes()->whereKey($cartBoxId)->delete();
+
+        return $cart->load(['items.product', 'promoCode']);
+    }
+
+    public function applyPromo($user, string $code, bool $withBoxes = false): Cart
     {
         $cart = $this->getCart($user);
         $promoCode = PromoCode::where('code', $code)->firstOrFail();
 
-        $subtotal = $this->calculationService->calculateSubtotal($cart->items);
+        $subtotal = $this->calculationService->calculateSubtotal($this->lines($cart, $withBoxes));
         $this->calculationService->validatePromoCode($promoCode, $subtotal);
 
         $cart->promo_code_id = $promoCode->id;
@@ -81,5 +147,38 @@ class CartService
         $cart->save();
 
         return $cart->load(['items.product', 'promoCode']);
+    }
+
+    /** The same checks an order makes, reported on the field of the box form. */
+    private function checkedBox(array $data): array
+    {
+        try {
+            GiftOrder::from([$data]);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(
+                collect($e->errors())->mapWithKeys(fn ($messages, $key) => [preg_replace('/^boxes\.0\./', '', $key) => $messages])->all()
+            );
+        }
+
+        $toRecipient = (bool) ($data['shipsToRecipient'] ?? false);
+
+        return [
+            'box_id'             => $data['boxId'],
+            'card_from'          => trim($data['cardFrom']),
+            'card_to'            => trim($data['cardTo']),
+            'card_message'       => trim($data['cardMessage']),
+            'needed_by'          => $data['neededBy'],
+            'ships_to_recipient' => $toRecipient,
+            'recipient_phone'    => $toRecipient ? \App\Support\EgyptianMobile::normalize($data['recipientPhone'] ?? null) : null,
+        ];
+    }
+
+    /** One order ships to one address, so the latest choice applies to every box in the cart. */
+    private function sendAllTo(Cart $cart, array $attributes): void
+    {
+        $cart->boxes()->update([
+            'ships_to_recipient' => $attributes['ships_to_recipient'],
+            'recipient_phone'    => $attributes['recipient_phone'],
+        ]);
     }
 }

@@ -9,6 +9,8 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Services\PointsService;
+use App\Services\Website\Boxes\GiftOrder;
+use App\Support\GiftBoxes;
 use App\Services\Website\Orders\OrderCalculationService;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -22,19 +24,32 @@ class OrderService
     ) {
     }
 
-    public function createOrder($user, array $data)
+    /**
+     * @param  bool  $withCartBoxes  take the gift boxes waiting in the cart. Only the website asks: the published
+     *                               mobile app cannot show them, so it must never charge for them.
+     */
+    public function createOrder($user, array $data, bool $withCartBoxes = false)
     {
         $order = null;
-        DB::transaction(function () use ($user, $data , &$order) {
+        DB::transaction(function () use ($user, $data, $withCartBoxes, &$order) {
             // 1. Get User's Cart
             $cart = $user->cart()->with('items.product', 'promoCode')->first();
 
-            if (!$cart || $cart->items->isEmpty()) {
+            $cartBoxes = $cart && $withCartBoxes && GiftBoxes::ready() ? $cart->boxes()->get() : collect();
+            $boxRows = $data['boxes'] ?? $cartBoxes->map->toOrderInput()->all();
+
+            if (!$cart || ($cart->items->isEmpty() && $boxRows === [])) {
                 throw new Exception(__('messages.cart_is_empty'));
             }
 
-            // 2. Calculate totals (validates promo code if present)
-            $totals = $this->calculationService->calculate($cart->items, $cart->promoCode);
+            $gift = GiftOrder::from($boxRows, lock: true);
+            $gift->assertPaymentAllowed($data['paymentType']);
+            $lines = $cart->items->toBase()->concat($gift->lines());
+
+            // 2. Calculate totals (validates promo code if present). Packaging is added after, so it never
+            //    counts toward free shipping or a discount.
+            $totals = $this->calculationService->calculate($lines, $cart->promoCode);
+            $totals['total'] += $gift->packagingTotal();
 
             // 3. Resolve saved address or create a new Address
             $address = $this->resolveOrderAddress($user, $data);
@@ -56,7 +71,7 @@ class OrderService
             // 4b. Spend loyalty points, if asked. Runs in this transaction, so a failed order
             //     never keeps the deduction, and once per order.
             if (!empty($data['usePoints']) || !empty($data['pointsToRedeem'])) {
-                $blockedBy = $this->pointsService->blockedBy($cart->items, $cart->promoCode);
+                $blockedBy = $this->pointsService->blockedBy($lines, $cart->promoCode);
                 if ($blockedBy) {
                     throw new RuntimeException(__($blockedBy === PointsService::BLOCKED_BY_PROMO
                         ? 'messages.points_not_with_promo'
@@ -87,6 +102,8 @@ class OrderService
                 ]);
             }
 
+            $gift->writeTo($order);
+
             // 6. Create Payment Record
             Payment::create([
                 'order_id' => $order->id,
@@ -103,9 +120,12 @@ class OrderService
 
             // 8. Clear Cart
             $cart->items()->delete();
+            if ($cartBoxes->isNotEmpty() && ! isset($data['boxes'])) {
+                $cart->boxes()->delete();
+            }
             $cart->update(['promo_code_id' => null]);
 
-            $order = $order->load(['items.product.media', 'address', 'payment']);
+            $order = $order->load(['items.product.media', 'address', 'payment', ...Order::boxRelations()]);
         });
         OrderCreated::dispatch($order);
         return $order;
@@ -142,7 +162,7 @@ class OrderService
     {
         $order = Order::where('id', $id)
             ->where('user_id', $userId)
-            ->with(['items.product.media', 'payment', 'address', 'shipment'])
+            ->with(['items.product.media', 'payment', 'address', 'shipment', ...Order::boxRelations()])
             ->first();
 
         if (!$order) {
@@ -171,7 +191,7 @@ class OrderService
     {
         return Order::where('user_id', $user->id)
             ->when($statuses !== [], fn ($q) => $q->whereIn('status', $statuses))
-            ->with(['items.product.media', 'payment', 'address', 'shipment'])
+            ->with(['items.product.media', 'payment', 'address', 'shipment', ...Order::boxRelations()])
             ->latest()
             ->paginate($perPage);
     }

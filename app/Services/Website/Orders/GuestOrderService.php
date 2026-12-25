@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\PromoCode;
 use App\Models\User;
+use App\Services\Website\Boxes\GiftOrder;
 use App\Support\EmailAddress;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,14 +28,18 @@ class GuestOrderService
     /**
      * What a guest would pay with this promo code, computed exactly as create() charges it.
      *
-     * @return array{subtotal: float, discount: float, tax: int, shipping: int, total: float}
+     * @return array{subtotal: float, discount: float, tax: int, shipping: int, total: float, packaging: float}
      */
     public function quote(array $data): array
     {
-        return $this->calculationService->calculate(
-            $this->itemsFrom($data['items']),
+        $gift = GiftOrder::from($data['boxes'] ?? []);
+        $totals = $this->calculationService->calculate(
+            $this->itemsFrom($data['items'] ?? [])->concat($gift->lines()),
             $this->findPromoCode($data['promoCode']),
         );
+        $totals['total'] += $gift->packagingTotal();
+
+        return [...$totals, 'packaging' => $gift->packagingTotal()];
     }
 
     private function itemsFrom(array $rows): Collection
@@ -60,7 +65,8 @@ class GuestOrderService
     public function create(array $data): array
     {
         $order = null;
-        // A code that cannot be used must stop the order before an account is created for it.
+        // A box or code that cannot be used must stop the order before an account is created for it.
+        GiftOrder::from($data['boxes'] ?? [])->assertPaymentAllowed($data['paymentType']);
         if (! empty($data['promoCode'])) {
             $this->quote($data);
         }
@@ -78,11 +84,14 @@ class GuestOrderService
         );
         DB::transaction(function () use ($data , &$order , &$user) {
             // 2. Load products and build items collection for calculation
-            $items = $this->itemsFrom($data['items']);
+            $items = $this->itemsFrom($data['items'] ?? []);
+            $gift = GiftOrder::from($data['boxes'] ?? [], lock: true);
+            $lines = $items->toBase()->concat($gift->lines());
 
             // 3. Calculate totals. The code is locked so two orders cannot both take its last use.
             $promoCode = empty($data['promoCode']) ? null : $this->findPromoCode($data['promoCode'], lock: true);
-            $totals = $this->calculationService->calculate($items, $promoCode);
+            $totals = $this->calculationService->calculate($lines, $promoCode);
+            $totals['total'] += $gift->packagingTotal();
 
             // 4. Create address
             $address = Address::create([
@@ -121,6 +130,8 @@ class GuestOrderService
                 ]);
             }
 
+            $gift->writeTo($order);
+
             // 7. Create payment record
             Payment::create([
                 'order_id'       => $order->id,
@@ -130,7 +141,7 @@ class GuestOrderService
                 'currency'       => 'SAR',
             ]);
 
-            $order = $order->load(['items.product.media', 'address', 'payment']);
+            $order = $order->load(['items.product.media', 'address', 'payment', ...Order::boxRelations()]);
         });
         OrderCreated::dispatch($order);
 
