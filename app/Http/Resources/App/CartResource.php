@@ -4,9 +4,20 @@ namespace App\Http\Resources\App;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 class CartResource extends JsonResource
 {
+    private ?Collection $boxLines = null;
+
+    /** Counts the products of the app's gift boxes in the subtotal and the discount. */
+    public function withBoxLines(Collection $lines): static
+    {
+        $this->boxLines = $lines;
+
+        return $this;
+    }
+
     public function toArray(Request $request): array
     {
         $items = CartItemResource::collection($this->items);
@@ -28,7 +39,8 @@ class CartResource extends JsonResource
 
     private function calculateSubtotal(): float
     {
-        return $this->items->sum(fn($item) => $item->product->price * $item->quantity);
+        return $this->items->toBase()->concat($this->boxLines ?? [])
+            ->sum(fn($item) => $item->product->price * $item->quantity);
     }
 
     private function calculateDiscount(float $subtotal): float

@@ -23,6 +23,8 @@ class ApplyPromoCodeRequest extends FormRequest
     {
         return [
             'code' => 'required|exists:promo_codes,code',
+            'boxes' => 'sometimes|array|max:20',
+            'boxes.*.boxId' => 'required|integer',
         ];
     }
 

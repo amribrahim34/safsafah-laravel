@@ -2,6 +2,7 @@
 
 namespace App\Services\Website;
 
+use App\Models\Box;
 use App\Models\Cart;
 use App\Models\CartBox;
 use App\Models\PromoCode;
@@ -126,12 +127,33 @@ class CartService
         return $cart->load(['items.product', 'promoCode']);
     }
 
-    public function applyPromo($user, string $code, bool $withBoxes = false): Cart
+    /** The products inside these boxes, once per box asked for. Boxes that cannot be bought count for nothing. */
+    public function boxLines(array $boxIds): Collection
+    {
+        if ($boxIds === [] || ! GiftBoxes::ready()) {
+            return collect();
+        }
+
+        $boxes = Box::query()->active()->with('items.product')->findMany($boxIds)->keyBy('id');
+
+        return collect($boxIds)
+            ->map(fn ($id) => $boxes->get($id))
+            ->filter(fn (?Box $box) => $box !== null && $box->isAvailable())
+            ->flatMap(fn (Box $box) => $box->items->map(fn ($item) => (object) [
+                'product'    => $item->product,
+                'product_id' => $item->product_id,
+                'quantity'   => $item->quantity,
+            ]))
+            ->values();
+    }
+
+    /** @param  Collection|null  $extra  lines that are bought with the order but are not in the server cart */
+    public function applyPromo($user, string $code, bool $withBoxes = false, ?Collection $extra = null): Cart
     {
         $cart = $this->getCart($user);
         $promoCode = PromoCode::where('code', $code)->firstOrFail();
 
-        $subtotal = $this->calculationService->calculateSubtotal($this->lines($cart, $withBoxes));
+        $subtotal = $this->calculationService->calculateSubtotal($this->lines($cart, $withBoxes)->concat($extra ?? []));
         $this->calculationService->validatePromoCode($promoCode, $subtotal);
 
         $cart->promo_code_id = $promoCode->id;

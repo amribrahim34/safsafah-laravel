@@ -52,7 +52,11 @@ class CartController extends Controller
 
     public function applyPromoCode(ApplyPromoCodeRequest $request)
     {
-        $cart = $this->cartService->applyPromo($request->user(), $request->validated()['code']);
-        return new CartResource($cart);
+        // The app keeps gift boxes on the phone and sends them with the order, so it names them here too.
+        $data = $request->validated();
+        $boxLines = $this->cartService->boxLines(array_column($data['boxes'] ?? [], 'boxId'));
+        $cart = $this->cartService->applyPromo($request->user(), $data['code'], extra: $boxLines);
+
+        return (new CartResource($cart))->withBoxLines($boxLines);
     }
 }
