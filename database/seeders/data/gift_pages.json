@@ -1,0 +1,734 @@
+{
+ "note": "Starting content for the gift pages, read by GiftPageSeeder. The admin panel owns it after that.",
+ "groups": {
+  "budget": {
+   "title": "هدية رقيقة بـ{price} جنيه",
+   "title_many_prices": "هدايا رقيقة من {min} جنيه",
+   "subtitle": "أطقم كاملة بمقاسات صغيرة"
+  },
+  "oily": {
+   "title": "وشها بيلمع بعد ساعة؟",
+   "title_many_prices": null,
+   "subtitle": "يبقى بشرتها دهنية"
+  },
+  "dry": {
+   "title": "بشرتها بتشد بعد الغسيل؟",
+   "title_many_prices": null,
+   "subtitle": "يبقى بشرتها جافة"
+  },
+  "combination": {
+   "title": "بيلمع في النص بس؟",
+   "title_many_prices": null,
+   "subtitle": "الجبهة والمناخير، يبقى مختلطة"
+  },
+  "normal": {
+   "title": "بشرتها رايقة؟",
+   "title_many_prices": null,
+   "subtitle": "لا بتلمع ولا بتشد، يبقى عادية"
+  }
+ },
+ "boxes": [
+  {
+   "slug": "skin1004-centella-travel-kit",
+   "group": "budget",
+   "card_color": "#f9efdd",
+   "steps": [
+    {
+     "short_label": "زيت التنظيف",
+     "image": "k_oil.webp",
+     "display_height": 102
+    },
+    {
+     "short_label": "الغسول الرغوي",
+     "image": "k_foam.webp",
+     "display_height": 115
+    },
+    {
+     "short_label": "التونر",
+     "image": "k_toner.webp",
+     "display_height": 102
+    },
+    {
+     "short_label": "أمبول السنتيلا",
+     "image": "k_amp.webp",
+     "display_height": 117
+    },
+    {
+     "short_label": "الكريم المهدئ",
+     "image": "k_cream.webp",
+     "display_height": 126
+    }
+   ],
+   "gift_name": "سكين 1004 سنتيلا"
+  },
+  {
+   "slug": "cosrx-snail-kit-dry-skin",
+   "group": "budget",
+   "card_color": "#fff2c4",
+   "steps": [
+    {
+     "short_label": "الغسول الجل",
+     "image": "s_clean.webp",
+     "display_height": 118
+    },
+    {
+     "short_label": "إيسنس الحلزون 96",
+     "image": "s_ess.webp",
+     "display_height": 101
+    },
+    {
+     "short_label": "كريم العين",
+     "image": "s_eye.webp",
+     "display_height": 105
+    },
+    {
+     "short_label": "كريم الحلزون 92",
+     "image": "s_cream.webp",
+     "display_height": 118
+    }
+   ],
+   "gift_name": "كوزركس الحلزون"
+  },
+  {
+   "slug": "cosrx-oily-skin",
+   "group": "oily",
+   "card_color": "#e5f0fa",
+   "steps": [
+    {
+     "short_label": "غسول جل، 150 مل",
+     "image": "o_clean.webp",
+     "display_height": 137
+    },
+    {
+     "short_label": "لوشن البتولا، 100 مل",
+     "image": "o_lot.webp",
+     "display_height": 132
+    },
+    {
+     "short_label": "واقي شمس خفيف، 50 مل",
+     "image": "o_sun.webp",
+     "display_height": 122
+    }
+   ],
+   "gift_name": "كوزركس للدهنية"
+  },
+  {
+   "slug": "skin1004-oily-skin",
+   "group": "oily",
+   "card_color": "#fce9ec",
+   "steps": [
+    {
+     "short_label": "غسول رغوي، 125 مل",
+     "image": "po_foam.webp",
+     "display_height": 127
+    },
+    {
+     "short_label": "جل كريم خفيف، 75 مل",
+     "image": "po_gel.webp",
+     "display_height": 118
+    },
+    {
+     "short_label": "واقي شمس، 50 مل",
+     "image": "po_sun.webp",
+     "display_height": 120
+    }
+   ],
+   "gift_name": "سكين 1004 للدهنية"
+  },
+  {
+   "slug": "cosrx-dry-skin",
+   "group": "dry",
+   "card_color": "#e0ecf6",
+   "steps": [
+    {
+     "short_label": "غسول جل، 150 مل",
+     "image": "o_clean.webp",
+     "display_height": 137
+    },
+    {
+     "short_label": "كريم هيالورونيك، 100 جم",
+     "image": "cd_cream.webp",
+     "display_height": 68
+    },
+    {
+     "short_label": "واقي شمس بالصبار، 50 مل",
+     "image": "n_sun.webp",
+     "display_height": 118
+    }
+   ],
+   "gift_name": "كوزركس للجافة"
+  },
+  {
+   "slug": "skin1004-dry-skin",
+   "group": "dry",
+   "card_color": "#e9f3f7",
+   "steps": [
+    {
+     "short_label": "حليب منظف، 200 مل",
+     "image": "pd_milk.webp",
+     "display_height": 126
+    },
+    {
+     "short_label": "كريم هيالو سيكا، 75 مل",
+     "image": "pd_cream.webp",
+     "display_height": 122
+    },
+    {
+     "short_label": "واقي شمس سيروم، 50 مل",
+     "image": "pd_sun.webp",
+     "display_height": 118
+    }
+   ],
+   "gift_name": "سكين 1004 للجافة"
+  },
+  {
+   "slug": "axis-y-combination-skin",
+   "group": "combination",
+   "card_color": "#ddf0e8",
+   "steps": [
+    {
+     "short_label": "غسول جل بالكينوا، 180 مل",
+     "image": "a_clean.webp",
+     "display_height": 141
+    },
+    {
+     "short_label": "كريم مزدوج، 60 مل",
+     "image": "a_cream.webp",
+     "display_height": 59
+    },
+    {
+     "short_label": "واقي شمس فيزيائي",
+     "image": "a_sun.webp",
+     "display_height": 127
+    }
+   ],
+   "gift_name": "أكسيس واي للمختلطة"
+  },
+  {
+   "slug": "cosrx-combination-skin",
+   "group": "combination",
+   "card_color": "#fde5e2",
+   "steps": [
+    {
+     "short_label": "غسول ساليسيليك، 150 مل",
+     "image": "cc_clean.webp",
+     "display_height": 132
+    },
+    {
+     "short_label": "لوشن البتولا، 100 مل",
+     "image": "o_lot.webp",
+     "display_height": 132
+    },
+    {
+     "short_label": "واقي شمس خفيف، 50 مل",
+     "image": "o_sun.webp",
+     "display_height": 122
+    }
+   ],
+   "gift_name": "كوزركس للمختلطة"
+  },
+  {
+   "slug": "medicube-combination-skin",
+   "group": "combination",
+   "card_color": "#fae6eb",
+   "steps": [
+    {
+     "short_label": "غسول كريمي، 120 جم",
+     "image": "md_clean.webp",
+     "display_height": 130
+    },
+    {
+     "short_label": "كريم كبسولات، 55 جم",
+     "image": "md_cream.webp",
+     "display_height": 73
+    },
+    {
+     "short_label": "واقي شمس بلون، 50 مل",
+     "image": "md_sun.webp",
+     "display_height": 111
+    }
+   ],
+   "gift_name": "ميديكيوب للمختلطة"
+  },
+  {
+   "slug": "cosrx-normal-skin",
+   "group": "normal",
+   "card_color": "#eff4de",
+   "steps": [
+    {
+     "short_label": "غسول جل، 150 مل",
+     "image": "o_clean.webp",
+     "display_height": 137
+    },
+    {
+     "short_label": "كريم الحلزون 92، 100 جم",
+     "image": "n_cream.webp",
+     "display_height": 62
+    },
+    {
+     "short_label": "واقي شمس بالصبار، 50 مل",
+     "image": "n_sun.webp",
+     "display_height": 118
+    }
+   ],
+   "gift_name": "كوزركس للعادية"
+  }
+ ],
+ "pages": [
+  {
+   "slug": "fiancee",
+   "sort_order": 1,
+   "buyer_gender": "male",
+   "recipient": "fiancee",
+   "nav_label": "خطيبتك أو حبيبتك",
+   "page_title": "هدايا لخطيبتك",
+   "meta_description": "بوكسات سكين كير جاهزة على حسب بشرتها، متغلفة ومعاها كارت بكلامك. اختار الهدية وشوف السعر واللي جواها.",
+   "headline": "نطلّعك من المأزق؟",
+   "intro": "مش لازم تفهم في حاجات البنات. اختار بوكس على حسب بشرتها، والتغليف والكارت علينا.",
+   "background": "#fbf1ee",
+   "hero_products": [
+    {
+     "image": "po_foam.webp",
+     "height": 136
+    },
+    {
+     "image": "md_cream.webp",
+     "height": 77
+    },
+    {
+     "image": "k_amp.webp",
+     "height": 130
+    },
+    {
+     "image": "a_clean.webp",
+     "height": 154
+    },
+    {
+     "image": "pd_cream.webp",
+     "height": 138
+    }
+   ],
+   "featured_box": "skin1004-centella-travel-kit",
+   "featured_label": "محتار؟ ابدأ بيها",
+   "group_order": [
+    "budget",
+    "dry",
+    "oily",
+    "combination",
+    "normal"
+   ],
+   "card_heading": "اللي بتتكسف تقوله، اكتبه",
+   "card_to": "منى",
+   "card_from": "أحمد",
+   "card_message": "كل يوم بيعدي بيقربني من بيتنا سوا. بحبك.",
+   "closing_heading": "وعدّي الليلة على خير",
+   "whatsapp_message": "أهلًا صفصافة، عايز هدية لخطيبتي ومحتار أختار إيه.",
+   "boxes": [
+    {
+     "slug": "skin1004-centella-travel-kit",
+     "line": "روتين كامل صغنن، تاخده في أي شنطة"
+    },
+    {
+     "slug": "cosrx-snail-kit-dry-skin",
+     "line": "ترطيب على أربع خطوات، من الغسول للكريم"
+    },
+    {
+     "slug": "cosrx-oily-skin",
+     "line": "للي بتشتكي إن وشها بيلمع بعد ساعة"
+    },
+    {
+     "slug": "skin1004-oily-skin",
+     "line": "بمبي وشيك، يليق على التسريحة"
+    },
+    {
+     "slug": "cosrx-dry-skin",
+     "line": "للي بشرتها بتشد أول ما تغسل وشها"
+    },
+    {
+     "slug": "skin1004-dry-skin",
+     "line": "ألوانه هادية، وبيبدأ بحليب تنظيف لطيف"
+    },
+    {
+     "slug": "axis-y-combination-skin",
+     "line": "جل للجبهة وكريم للخدود، في علبة واحدة"
+    },
+    {
+     "slug": "cosrx-combination-skin",
+     "line": "غسول بالساليسيليك، ومرطب من غير زيوت"
+    },
+    {
+     "slug": "medicube-combination-skin",
+     "line": "بمبي وأزرق، وواقي شمس بلمسة لون"
+    },
+    {
+     "slug": "cosrx-normal-skin",
+     "line": "تلات حاجات بس، وهتستعملهم كل يوم"
+    }
+   ]
+  },
+  {
+   "slug": "mother",
+   "sort_order": 2,
+   "buyer_gender": "male",
+   "recipient": "mom",
+   "nav_label": "مامتك، من ابنها",
+   "page_title": "هدايا لمامتك",
+   "meta_description": "بوكسات سكين كير لست الحبايب على حسب نوع بشرتها، متغلفة ومعاها كارت بكلامك. الأسعار واللي جوه كل بوكس قدامك.",
+   "headline": "السنة دي مفيش طقم كوبايات",
+   "intro": "ست الحبايب بتهتم بالكل. هات لها حاجة تهتم بيها هي، وإحنا نلفها ونحط كلامك معاها.",
+   "background": "#faf5ea",
+   "hero_products": [
+    {
+     "image": "s_clean.webp",
+     "height": 119
+    },
+    {
+     "image": "n_cream.webp",
+     "height": 62
+    },
+    {
+     "image": "k_toner.webp",
+     "height": 114
+    },
+    {
+     "image": "pd_milk.webp",
+     "height": 134
+    },
+    {
+     "image": "s_ess.webp",
+     "height": 120
+    }
+   ],
+   "featured_box": "cosrx-snail-kit-dry-skin",
+   "featured_label": "أول سكين كير ليها؟ دي حلوة",
+   "group_order": [
+    "budget",
+    "dry",
+    "oily",
+    "combination",
+    "normal"
+   ],
+   "card_heading": "قولها اللي مابتقولوش",
+   "card_to": "ماما",
+   "card_from": "كريم",
+   "card_message": "لأحلى أم في الدنيا، ربنا يخليكي لينا وميحرمناش منك أبدًا.",
+   "closing_heading": "وخليها تقولك: ليه تعبت نفسك؟",
+   "whatsapp_message": "أهلًا صفصافة، عايز هدية لماما ومحتار أختار إيه.",
+   "boxes": [
+    {
+     "slug": "cosrx-snail-kit-dry-skin",
+     "line": "أربع خطوات ترطيب للبشرة الجافة"
+    },
+    {
+     "slug": "skin1004-centella-travel-kit",
+     "line": "خمس خطوات صغيرين، وخمس دقايق ليها لوحدها"
+    },
+    {
+     "slug": "cosrx-oily-skin",
+     "line": "مرطب من غير زيوت، خفيف على وشها"
+    },
+    {
+     "slug": "skin1004-oily-skin",
+     "line": "ألوانه ناعمة، ومرطبه جل خفيف"
+    },
+    {
+     "slug": "cosrx-dry-skin",
+     "line": "كريم كبير للي بشرتها بتشد في البرد"
+    },
+    {
+     "slug": "skin1004-dry-skin",
+     "line": "بيبدأ بحليب تنظيف لطيف، زيها"
+    },
+    {
+     "slug": "axis-y-combination-skin",
+     "line": "كريمين في علبة: واحد للجبهة وواحد للخدود"
+    },
+    {
+     "slug": "cosrx-combination-skin",
+     "line": "غسول بالساليسيليك، ومرطب من غير زيوت"
+    },
+    {
+     "slug": "medicube-combination-skin",
+     "line": "واقي شمس بلون خوخي، تنزل بيه على طول"
+    },
+    {
+     "slug": "cosrx-normal-skin",
+     "line": "كريم الحلزون بالحجم الكبير، يقعد معاها"
+    }
+   ]
+  },
+  {
+   "slug": "wife",
+   "sort_order": 3,
+   "buyer_gender": "male",
+   "recipient": "wife",
+   "nav_label": "مراتك",
+   "page_title": "هدايا لمراتك",
+   "meta_description": "هدية ليها هي، مش للبيت. بوكسات سكين كير على حسب بشرتها، متغلفة ومعاها كارت منك.",
+   "headline": "قولها شكرًا، بس بحاجة تفرّحها",
+   "intro": "شايلة البيت والعيال طول السنة. دي هدية ليها هي، مش للبيت، ومعاها كلمتين منك.",
+   "background": "#f6f3ec",
+   "hero_products": [
+    {
+     "image": "o_clean.webp",
+     "height": 128
+    },
+    {
+     "image": "md_cream.webp",
+     "height": 72
+    },
+    {
+     "image": "md_sun.webp",
+     "height": 122
+    },
+    {
+     "image": "a_clean.webp",
+     "height": 144
+    },
+    {
+     "image": "k_cream.webp",
+     "height": 130
+    }
+   ],
+   "featured_box": "cosrx-normal-skin",
+   "featured_label": "ليها هي، كل يوم",
+   "group_order": [
+    "normal",
+    "budget",
+    "dry",
+    "oily",
+    "combination"
+   ],
+   "card_heading": "زي أيام الخطوبة",
+   "card_to": "هبة",
+   "card_from": "محمود",
+   "card_message": "إنتي شايلة البيت كله. الوقت ده ليكي إنتي.",
+   "closing_heading": "وإنت كده كده فيك اللي مكفيك",
+   "whatsapp_message": "أهلًا صفصافة، عايز هدية لمراتي ومحتار أختار إيه.",
+   "boxes": [
+    {
+     "slug": "cosrx-normal-skin",
+     "line": "تلات حاجات بس، وهتستعملهم كل يوم"
+    },
+    {
+     "slug": "skin1004-centella-travel-kit",
+     "line": "روتين كامل صغنن، تاخده في أي شنطة"
+    },
+    {
+     "slug": "cosrx-snail-kit-dry-skin",
+     "line": "ترطيب على أربع خطوات، من الغسول للكريم"
+    },
+    {
+     "slug": "cosrx-oily-skin",
+     "line": "للي بتشتكي إن وشها بيلمع بعد ساعة"
+    },
+    {
+     "slug": "skin1004-oily-skin",
+     "line": "بمبي وشيك، يليق على التسريحة"
+    },
+    {
+     "slug": "cosrx-dry-skin",
+     "line": "للي بشرتها بتشد أول ما تغسل وشها"
+    },
+    {
+     "slug": "skin1004-dry-skin",
+     "line": "ألوانه هادية، وبيبدأ بحليب تنظيف لطيف"
+    },
+    {
+     "slug": "axis-y-combination-skin",
+     "line": "جل للجبهة وكريم للخدود، في علبة واحدة"
+    },
+    {
+     "slug": "cosrx-combination-skin",
+     "line": "غسول بالساليسيليك، ومرطب من غير زيوت"
+    },
+    {
+     "slug": "medicube-combination-skin",
+     "line": "بمبي وأزرق، وواقي شمس بلمسة لون"
+    }
+   ]
+  },
+  {
+   "slug": "mother-from-daughter",
+   "sort_order": 4,
+   "buyer_gender": "female",
+   "recipient": "mom",
+   "nav_label": "مامتك، من بنتها",
+   "page_title": "هدايا لمامتك من بنتها",
+   "meta_description": "اختاري لماما غسول ومرطب وواقي شمس على نوع بشرتها، ونقفلهم في علبة هدية ومعاهم كارت منك.",
+   "headline": "إنتي الخبيرة، وماما أول زبونة",
+   "intro": "إنتي عارفة بشرتها محتاجة إيه. اختاري لها غسول ومرطب وواقي شمس، وإحنا نقفلهم في علبة هدية.",
+   "background": "#f1f5ec",
+   "hero_products": [
+    {
+     "image": "pd_milk.webp",
+     "height": 129
+    },
+    {
+     "image": "cd_cream.webp",
+     "height": 73
+    },
+    {
+     "image": "n_sun.webp",
+     "height": 124
+    },
+    {
+     "image": "a_clean.webp",
+     "height": 146
+    },
+    {
+     "image": "pd_cream.webp",
+     "height": 131
+    }
+   ],
+   "featured_box": "cosrx-dry-skin",
+   "featured_label": "بشرتها بتشد في الشتا؟ دي ليها",
+   "group_order": [
+    "dry",
+    "oily",
+    "combination",
+    "normal",
+    "budget"
+   ],
+   "card_heading": "دورك تدلعيها",
+   "card_to": "ماما",
+   "card_from": "سلمى",
+   "card_message": "علّمتيني كل حاجة. النهارده أنا هعلّمك الروتين.",
+   "closing_heading": "وسيبيها تقول للناس: بنتي اللي جابته",
+   "whatsapp_message": "أهلًا صفصافة، عايزة هدية لماما ومحتارة أختار إيه.",
+   "boxes": [
+    {
+     "slug": "cosrx-dry-skin",
+     "line": "كريم كبير للي بشرتها بتشد في البرد"
+    },
+    {
+     "slug": "skin1004-centella-travel-kit",
+     "line": "خمس خطوات صغيرين، وخمس دقايق ليها لوحدها"
+    },
+    {
+     "slug": "cosrx-snail-kit-dry-skin",
+     "line": "أربع خطوات ترطيب للبشرة الجافة"
+    },
+    {
+     "slug": "cosrx-oily-skin",
+     "line": "مرطب من غير زيوت، خفيف على وشها"
+    },
+    {
+     "slug": "skin1004-oily-skin",
+     "line": "ألوانه ناعمة، ومرطبه جل خفيف"
+    },
+    {
+     "slug": "skin1004-dry-skin",
+     "line": "بيبدأ بحليب تنظيف لطيف، زيها"
+    },
+    {
+     "slug": "axis-y-combination-skin",
+     "line": "كريمين في علبة: واحد للجبهة وواحد للخدود"
+    },
+    {
+     "slug": "cosrx-combination-skin",
+     "line": "غسول بالساليسيليك، ومرطب من غير زيوت"
+    },
+    {
+     "slug": "medicube-combination-skin",
+     "line": "واقي شمس بلون خوخي، تنزل بيه على طول"
+    },
+    {
+     "slug": "cosrx-normal-skin",
+     "line": "كريم الحلزون بالحجم الكبير، يقعد معاها"
+    }
+   ]
+  },
+  {
+   "slug": "friend",
+   "sort_order": 5,
+   "buyer_gender": "female",
+   "recipient": "friend",
+   "nav_label": "صاحبتك",
+   "page_title": "هدايا لصاحبتك",
+   "meta_description": "بوكس سكين كير على نوع بشرتها، متغلف ومعاه كارت بكلامك. اختاري هدية صاحبتك وشوفي اللي جواها.",
+   "headline": "هدية تقولها: أنا عارفاكي",
+   "intro": "مش ترند وخلاص. بوكس على نوع بشرتها، وكارت بكلام محدش هيفهمه غيركم.",
+   "background": "#f3f3fa",
+   "hero_products": [
+    {
+     "image": "md_clean.webp",
+     "height": 138
+    },
+    {
+     "image": "md_cream.webp",
+     "height": 78
+    },
+    {
+     "image": "po_sun.webp",
+     "height": 132
+    },
+    {
+     "image": "k_amp.webp",
+     "height": 156
+    },
+    {
+     "image": "a_clean.webp",
+     "height": 140
+    }
+   ],
+   "featured_box": "medicube-combination-skin",
+   "featured_label": "دي هتتصور قبل ما تتفتح",
+   "group_order": [
+    "combination",
+    "dry",
+    "oily",
+    "normal",
+    "budget"
+   ],
+   "card_heading": "كلام محدش هيفهمه غيركم",
+   "card_to": "فرح",
+   "card_from": "نور",
+   "card_message": "كل سنة وإنتي أحلى صاحبة في الدنيا.",
+   "closing_heading": "وابعتيها قبل ما هي تلمّحلك",
+   "whatsapp_message": "أهلًا صفصافة، عايزة هدية لصاحبتي ومحتارة أختار إيه.",
+   "boxes": [
+    {
+     "slug": "medicube-combination-skin",
+     "line": "للي بتحب الميكب الخفيف: واقي الشمس فيه لون"
+    },
+    {
+     "slug": "skin1004-centella-travel-kit",
+     "line": "تاخده معاها في كل سفرية وتفتكرك"
+    },
+    {
+     "slug": "cosrx-snail-kit-dry-skin",
+     "line": "للي بتسمع عن الحلزون ولسه ماجربتوش"
+    },
+    {
+     "slug": "cosrx-oily-skin",
+     "line": "للي شايلة مناديل في شنطتها طول اليوم"
+    },
+    {
+     "slug": "skin1004-oily-skin",
+     "line": "بمبي كله، هتصوره قبل ما تفتحه"
+    },
+    {
+     "slug": "cosrx-dry-skin",
+     "line": "عشان الشتا، وبشرتها اللي بتشد"
+    },
+    {
+     "slug": "skin1004-dry-skin",
+     "line": "أزرق هادي، للي بتحب الحاجة الرايقة"
+    },
+    {
+     "slug": "axis-y-combination-skin",
+     "line": "للي بشرتها مش عارفة هي دهنية ولا جافة"
+    },
+    {
+     "slug": "cosrx-combination-skin",
+     "line": "للي حافظة أسامي المكونات كلها"
+    },
+    {
+     "slug": "cosrx-normal-skin",
+     "line": "تلات خطوات، للي بتكسل عن الروتين الطويل"
+    }
+   ]
+  }
+ ]
+}
