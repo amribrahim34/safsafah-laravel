@@ -415,3 +415,15 @@ it('gives each public box its brand logo', function () {
         expect($box['brand']['logo'])->toEndWith('storage/brands/test.png');
     }
 });
+
+it('never shows the wrapping fee on its own line in the order email', function () {
+    $order = \App\Models\Order::factory()->create(['subtotal' => 1000, 'shipping' => 50, 'total' => 1190]);
+    $order->boxes()->create([
+        'box_name' => 'Box', 'packaging_price' => 140, 'packaging_cost' => 100,
+        'card_from' => 'a', 'card_to' => 'b', 'card_message' => 'c', 'needed_by' => now()->addDays(20),
+    ]);
+
+    $html = view('emails.orders._summary', ['order' => $order->fresh(), 'paymentLabel' => null])->render();
+
+    expect($html)->toContain('1,140.00')->not->toContain('تغليف');
+});

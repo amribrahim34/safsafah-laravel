@@ -52,20 +52,15 @@
 <tr>
     <td style="padding:16px 20px 0;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid #e3ebe9;">
+            {{-- Gift wrapping is part of a box's price, so the subtotal carries it. --}}
             <tr>
                 <td style="padding:8px 0;font-size:14px;color:#5b6b67;">المجموع الفرعي</td>
-                <td style="padding:8px 0;font-size:14px;color:#1d2b28;text-align:left;white-space:nowrap;">{{ $money($order->subtotal) }}</td>
+                <td style="padding:8px 0;font-size:14px;color:#1d2b28;text-align:left;white-space:nowrap;">{{ $money($order->subtotal + $giftBoxes->sum('packaging_price')) }}</td>
             </tr>
             <tr>
                 <td style="padding:4px 0;font-size:14px;color:#5b6b67;">الشحن</td>
                 <td style="padding:4px 0;font-size:14px;color:#1d2b28;text-align:left;white-space:nowrap;">{{ (float) $order->shipping > 0 ? $money($order->shipping) : 'مجاني' }}</td>
             </tr>
-            @if($giftBoxes->isNotEmpty())
-                <tr>
-                    <td style="padding:4px 0;font-size:14px;color:#5b6b67;">تغليف الهدية</td>
-                    <td style="padding:4px 0;font-size:14px;color:#1d2b28;text-align:left;white-space:nowrap;">{{ $money($giftBoxes->sum('packaging_price')) }}</td>
-                </tr>
-            @endif
             @if((float) $order->tax > 0)
                 <tr>
                     <td style="padding:4px 0;font-size:14px;color:#5b6b67;">الضريبة</td>
