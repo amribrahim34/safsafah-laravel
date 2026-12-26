@@ -14,12 +14,14 @@ class Box extends Model
     protected $fillable = [
         'name_ar', 'name_en', 'slug', 'description_ar', 'description_en',
         'brand_id', 'skin_type_id', 'image', 'packaging_price', 'is_active', 'sort_order',
+        'gift_name', 'card_color', 'gift_group', 'display_steps',
     ];
 
     protected $casts = [
         'packaging_price' => 'float',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
+        'display_steps' => 'array',
     ];
 
     public function items()

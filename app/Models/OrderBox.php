@@ -8,7 +8,7 @@ class OrderBox extends Model
 {
     protected $fillable = [
         'order_id', 'box_id', 'box_name', 'packaging_price', 'packaging_cost',
-        'card_from', 'card_to', 'card_message', 'needed_by', 'ships_to_recipient', 'recipient_phone',
+        'card_from', 'card_to', 'card_message', 'needed_by', 'ships_to_recipient', 'recipient_phone', 'gift_page_slug',
     ];
 
     // Never leaves the shop by accident: only admin resources name it explicitly.

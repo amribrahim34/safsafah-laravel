@@ -8,7 +8,7 @@ class CartBox extends Model
 {
     protected $fillable = [
         'cart_id', 'box_id', 'card_from', 'card_to', 'card_message',
-        'needed_by', 'ships_to_recipient', 'recipient_phone',
+        'needed_by', 'ships_to_recipient', 'recipient_phone', 'gift_page_slug',
     ];
 
     protected $casts = [
@@ -32,6 +32,7 @@ class CartBox extends Model
             'neededBy' => $this->needed_by->format('Y-m-d'),
             'shipsToRecipient' => $this->ships_to_recipient,
             'recipientPhone' => $this->recipient_phone,
+            'giftPageSlug' => $this->gift_page_slug,
         ];
     }
 }
