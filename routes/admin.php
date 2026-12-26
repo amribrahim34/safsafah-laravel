@@ -112,6 +112,14 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('boxes/products', [\App\Http\Controllers\Admin\BoxController::class, 'products']);
         Route::put('boxes/order', [\App\Http\Controllers\Admin\BoxController::class, 'reorder']);
         Route::apiResource('boxes', \App\Http\Controllers\Admin\BoxController::class)->whereNumber('box');
+
+        // Gift pages. The fixed paths come before {giftPage}.
+        Route::post('gift-pages/images', [\App\Http\Controllers\Admin\GiftPageController::class, 'upload']);
+        Route::put('gift-pages/order', [\App\Http\Controllers\Admin\GiftPageController::class, 'reorder']);
+        Route::apiResource('gift-pages', \App\Http\Controllers\Admin\GiftPageController::class)
+            ->parameters(['gift-pages' => 'giftPage'])->whereNumber('giftPage');
+        Route::post('settings/gift-wrapped-image', [\App\Http\Controllers\Admin\GiftPageController::class, 'setWrappedImage']);
+        Route::delete('settings/gift-wrapped-image', [\App\Http\Controllers\Admin\GiftPageController::class, 'removeWrappedImage']);
         Route::apiResource('beauty-profiles', BeautyProfileController::class);
         Route::get('pending-orders/sourcing', [SupplierSourcingController::class, 'pendingOrders']);
         Route::get('orders/{order}/supplier-availability', [SupplierSourcingController::class, 'order']);

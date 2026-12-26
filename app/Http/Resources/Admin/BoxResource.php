@@ -24,6 +24,13 @@ class BoxResource extends JsonResource
             'image' => $this->image_url,
             'packaging_price' => $this->packaging_price,
             'is_active' => $this->is_active,
+            'gift_name' => $this->gift_name,
+            'card_color' => $this->card_color,
+            'gift_group' => $this->gift_group,
+            'display_steps' => array_map(
+                fn (array $step) => ['label' => $step['label']] + (\App\Support\GiftPages::picture($step) ?? []),
+                $this->display_steps ?? [],
+            ),
             'sort_order' => $this->sort_order,
             'available' => $this->resource->isAvailable(),
             'products_total' => $this->resource->productsTotal(),

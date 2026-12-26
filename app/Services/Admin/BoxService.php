@@ -6,6 +6,7 @@ use App\Models\Box;
 use App\Models\Product;
 use App\Models\ProductSupplierPrice;
 use App\Services\FileUploadService;
+use App\Support\GiftPages;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -92,6 +93,16 @@ class BoxService
             $data['image'] = $this->uploads->upload($image, 'boxes', $data['name_en'] ?? $box->name_en);
         } elseif ($removeImage) {
             $data['image'] = null;
+        }
+
+        // The columns arrive with the gift pages migration; saving a box must work before it.
+        if (! GiftPages::ready()) {
+            $data = array_diff_key($data, array_flip(['gift_name', 'card_color', 'gift_group', 'display_steps']));
+        } elseif (! empty($data['display_steps'])) {
+            $data['display_steps'] = array_map(
+                fn (array $step) => ['label' => $step['label'], ...GiftPages::sized($step['image'], (int) $step['height'])],
+                array_values($data['display_steps']),
+            );
         }
 
         $box->fill($data);

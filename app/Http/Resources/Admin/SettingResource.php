@@ -26,6 +26,7 @@ class SettingResource extends JsonResource
             'gift_packaging_price' => (float) ($this->gift_packaging_price ?? 140),
             'gift_packaging_cost'  => (float) ($this->gift_packaging_cost ?? 100),
             'gift_prepay_details'  => $this->gift_prepay_details,
+            'gift_wrapped_image'   => \App\Support\GiftPages::picture($this->gift_wrapped_image),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -54,7 +54,7 @@ class OrderResource extends JsonResource
             'packaging' => round((float) $this->boxes->sum('packaging_price'), 2),
             'packaging_cost' => round((float) $this->boxes->sum('packaging_cost'), 2),
             'boxes' => $this->boxes->map(fn ($b) => [
-                ...$b->only(['id', 'box_id', 'box_name', 'packaging_price', 'card_from', 'card_to', 'card_message', 'ships_to_recipient', 'recipient_phone']),
+                ...$b->only(['id', 'box_id', 'box_name', 'packaging_price', 'card_from', 'card_to', 'card_message', 'ships_to_recipient', 'recipient_phone', 'gift_page_slug']),
                 'needed_by' => $b->needed_by?->format('Y-m-d'),
             ])->all(),
         ];
