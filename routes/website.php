@@ -63,6 +63,9 @@ Route::get('routines/{slug}', [RoutineController::class, 'show']);
 Route::get('boxes', [BoxController::class, 'index']);
 Route::get('boxes/{slug}', [BoxController::class, 'show']);
 
+Route::get('gift-pages', [\App\Http\Controllers\Website\GiftPageController::class, 'index']);
+Route::get('gift-pages/{slug}', [\App\Http\Controllers\Website\GiftPageController::class, 'show']);
+
 // Public: the quiz questions are the same for everyone, so guests can take the skin/hair quiz.
 // Only saving the answers (beauty-profile, below) needs an account.
 Route::get('beauty-questionnaire', [BeautyQuestionnaireController::class, 'index']);

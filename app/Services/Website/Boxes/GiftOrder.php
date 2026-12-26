@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Support\EgyptianMobile;
 use App\Support\GiftBoxes;
+use App\Support\GiftPages;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -107,6 +108,7 @@ class GiftOrder
             'needed_by' => $row['neededBy'],
             'ships_to_recipient' => $toRecipient,
             'recipient_phone' => $phone,
+            ...GiftPages::ready() ? ['gift_page_slug' => GiftPages::knownSlug($row['giftPageSlug'] ?? null)] : [],
         ];
     }
 

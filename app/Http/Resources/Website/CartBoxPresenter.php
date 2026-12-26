@@ -20,6 +20,7 @@ final class CartBoxPresenter
             'neededBy' => $cartBox->needed_by->format('Y-m-d'),
             'shipsToRecipient' => $cartBox->ships_to_recipient,
             'recipientPhone' => $cartBox->recipient_phone,
+            'giftPageSlug' => $cartBox->gift_page_slug,
         ];
     }
 }

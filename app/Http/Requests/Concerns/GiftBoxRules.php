@@ -17,6 +17,8 @@ trait GiftBoxRules
             $prefix.'neededBy' => "$required|date_format:Y-m-d",
             $prefix.'shipsToRecipient' => 'sometimes|boolean',
             $prefix.'recipientPhone' => 'nullable|string|max:20',
+            // Which gift page brought the shopper. Deliberately unchecked here: an unknown value is dropped, not refused.
+            $prefix.'giftPageSlug' => 'nullable',
             // Prices are the server's to decide: a request that names one is refused.
             $prefix.'price' => 'prohibited',
             $prefix.'packagingPrice' => 'prohibited',

@@ -192,6 +192,7 @@ class CartService
             'needed_by'          => $data['neededBy'],
             'ships_to_recipient' => $toRecipient,
             'recipient_phone'    => $toRecipient ? \App\Support\EgyptianMobile::normalize($data['recipientPhone'] ?? null) : null,
+            ...\App\Support\GiftPages::ready() ? ['gift_page_slug' => \App\Support\GiftPages::knownSlug($data['giftPageSlug'] ?? null)] : [],
         ];
     }
 
