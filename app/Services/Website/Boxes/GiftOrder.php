@@ -41,7 +41,7 @@ class GiftOrder
         }
 
         $settings = GiftBoxes::settings();
-        $earliest = GiftBoxes::earliestDate($settings['min_lead_days']);
+        $today = GiftBoxes::today();
         $boxes = Box::query()->active()->with('items')->findMany(array_column($rows, 'boxId'))->keyBy('id');
         $products = Product::query()
             ->whereIn('id', $boxes->flatMap->items->pluck('product_id')->filter()->unique())
@@ -59,10 +59,8 @@ class GiftOrder
                 throw ValidationException::withMessages(["boxes.$i.boxId" => __('messages.gift_box_unavailable')]);
             }
 
-            if ($row['neededBy'] < $earliest) {
-                throw ValidationException::withMessages([
-                    "boxes.$i.neededBy" => __('messages.gift_date_too_early', ['days' => $settings['min_lead_days']]),
-                ]);
+            if ($row['neededBy'] < $today) {
+                throw ValidationException::withMessages(["boxes.$i.neededBy" => __('messages.gift_date_passed')]);
             }
 
             $resolved[] = [

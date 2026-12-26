@@ -25,7 +25,7 @@ final class GiftBoxes
         self::$ready = null;
     }
 
-    /** @return array{packaging_price: float, packaging_cost: float, min_lead_days: int, prepay_details: ?string} */
+    /** @return array{packaging_price: float, packaging_cost: float, prepay_details: ?string} */
     public static function settings(): array
     {
         $setting = Setting::query()->first();
@@ -33,16 +33,13 @@ final class GiftBoxes
         return [
             'packaging_price' => (float) ($setting?->gift_packaging_price ?? 140),
             'packaging_cost' => (float) ($setting?->gift_packaging_cost ?? 100),
-            'min_lead_days' => (int) ($setting?->gift_min_lead_days ?? 10),
             'prepay_details' => filled($setting?->gift_prepay_details) ? trim($setting->gift_prepay_details) : null,
         ];
     }
 
-    /** The soonest date a gift can be asked for, as a day in Cairo. */
-    public static function earliestDate(?int $leadDays = null): string
+    /** Today in Cairo: a gift can be asked for any day that has not passed. */
+    public static function today(): string
     {
-        return CarbonImmutable::now('Africa/Cairo')
-            ->addDays($leadDays ?? self::settings()['min_lead_days'])
-            ->toDateString();
+        return CarbonImmutable::now('Africa/Cairo')->toDateString();
     }
 }

@@ -44,12 +44,13 @@ class BoxController extends Controller
         ]);
     }
 
-    /** What the box form needs: how soon it can be delivered and whether it can go to their address. */
+    /** What the box form needs: today's date in Cairo and whether it can go to their address. */
     private function meta(?array $settings): array
     {
         return [
-            'minLeadDays' => $settings['min_lead_days'] ?? 10,
-            'earliestDate' => GiftBoxes::earliestDate($settings['min_lead_days'] ?? 10),
+            // Installed app builds still read this, and assume a waiting period when it is missing.
+            'minLeadDays' => 0,
+            'earliestDate' => GiftBoxes::today(),
             'prepayDetails' => $settings['prepay_details'] ?? null,
         ];
     }

@@ -25,7 +25,6 @@ class SettingResource extends JsonResource
             'gift_wheel_enabled' => (bool) ($this->gift_wheel_enabled ?? true),
             'gift_packaging_price' => (float) ($this->gift_packaging_price ?? 140),
             'gift_packaging_cost'  => (float) ($this->gift_packaging_cost ?? 100),
-            'gift_min_lead_days'   => (int) ($this->gift_min_lead_days ?? 10),
             'gift_prepay_details'  => $this->gift_prepay_details,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

@@ -108,7 +108,7 @@ return [
 
     'gift_unavailable' => 'Gift boxes are not available right now.',
     'gift_box_unavailable' => 'This box is not available right now.',
-    'gift_date_too_early' => 'Choose a date at least :days days from today.',
+    'gift_date_passed' => 'That date has passed. Choose today or later.',
     'gift_one_address' => 'All boxes in one order must go to the same address.',
     'gift_recipient_phone' => 'Enter a valid Egyptian mobile number for the person receiving the gift.',
     'gift_ship_to_recipient_off' => 'Sending to their address is not available right now.',

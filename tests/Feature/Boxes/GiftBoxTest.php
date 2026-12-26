@@ -192,7 +192,7 @@ test('bad box requests are refused', function (array $change, string $field) {
 
     expect(Order::count())->toBe(0);
 })->with([
-    'date too early' => [['neededBy' => '2026-12-10'], 'boxes.0.neededBy'],
+    'date in the past' => [['neededBy' => '2026-11-30'], 'boxes.0.neededBy'],
     'message too long' => [['cardMessage' => str_repeat('م', 151)], 'boxes.0.cardMessage'],
     'anonymous gift' => [['cardFrom' => '  '], 'boxes.0.cardFrom'],
     'name too long' => [['cardTo' => str_repeat('a', 41)], 'boxes.0.cardTo'],
@@ -202,13 +202,13 @@ test('bad box requests are refused', function (array $change, string $field) {
     'cash on her doorstep' => [['shipsToRecipient' => true, 'recipientPhone' => '01098765432'], 'paymentType'],
 ]);
 
-test('the earliest date is counted in Cairo', function () {
+test('today is allowed and is counted in Cairo', function () {
     // 23:30 UTC on 1 Dec is already 2 Dec in Cairo.
     $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-01 23:30', 'UTC'));
     $box = giftBox();
 
-    postJson('/api/orders/guest', guestGift([card($box, ['neededBy' => '2026-12-11'])]))->assertStatus(422);
-    postJson('/api/orders/guest', guestGift([card($box, ['neededBy' => '2026-12-12'])]))->assertCreated();
+    postJson('/api/orders/guest', guestGift([card($box, ['neededBy' => '2026-12-01'])]))->assertStatus(422);
+    postJson('/api/orders/guest', guestGift([card($box, ['neededBy' => '2026-12-02'])]))->assertCreated();
 });
 
 test('sending to their address needs transfer details, is prepaid and keeps the buyer as the contact', function () {
@@ -260,7 +260,7 @@ test('a signed-in shopper keeps a box in the cart, edits the card and orders it'
     Sanctum::actingAs($user = User::factory()->create(), ['*']);
     $box = giftBox();
 
-    postJson('/api/cart/boxes', card($box, ['neededBy' => '2026-12-05']))->assertStatus(422)->assertJsonValidationErrorFor('neededBy');
+    postJson('/api/cart/boxes', card($box, ['neededBy' => '2026-11-30']))->assertStatus(422)->assertJsonValidationErrorFor('neededBy');
 
     $id = postJson('/api/cart/boxes', card($box))->assertSuccessful()
         ->assertJsonPath('data.subtotal', 1000)->assertJsonPath('data.packaging', 140)->assertJsonPath('data.finalPrice', 1140)
@@ -358,10 +358,10 @@ test('gift orders can be listed by nearest date', function () {
         ->assertJsonPath('data.0.gift.needed_by', '2026-12-15');
 });
 
-test('the four gift settings are saved and the cost stays private', function () {
+test('the three gift settings are saved and the cost stays private', function () {
     Sanctum::actingAs(Admin::factory()->create(), ['*']);
-    putJson('/api/admin/settings', ['gift_packaging_price' => 160, 'gift_packaging_cost' => 90, 'gift_min_lead_days' => 7, 'gift_prepay_details' => 'x'])
-        ->assertOk()->assertJsonPath('data.gift_min_lead_days', 7);
+    putJson('/api/admin/settings', ['gift_packaging_price' => 160, 'gift_packaging_cost' => 90, 'gift_prepay_details' => 'x'])
+        ->assertOk()->assertJsonPath('data.gift_packaging_price', 160);
 
     expect(getJson('/api/settings')->getContent())->not->toContain('gift_packaging_cost');
 });

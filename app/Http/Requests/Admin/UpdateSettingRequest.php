@@ -31,7 +31,6 @@ class UpdateSettingRequest extends FormRequest
             'gift_wheel_enabled' => 'sometimes|boolean',
             'gift_packaging_price' => 'sometimes|required|numeric|min:0|max:100000',
             'gift_packaging_cost'  => 'sometimes|required|numeric|min:0|max:100000',
-            'gift_min_lead_days'   => 'sometimes|required|integer|min:0|max:120',
             'gift_prepay_details'  => 'sometimes|nullable|string|max:1000',
         ];
     }
