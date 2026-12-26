@@ -87,3 +87,15 @@ test('an update that omits the FAQs keeps them, and the present marker clears th
         ->assertJsonPath('data.faqs_en', [])
         ->assertJsonPath('data.faqs_ar', $faqs);
 });
+
+test('the app gets the FAQs on a product and not in lists', function () {
+    $faqs = [['question' => 'Q', 'answer' => 'A']];
+    $product = Product::factory()->create(['faqs_en' => $faqs]);
+
+    $this->getJson("/api/app/products/{$product->id}")
+        ->assertOk()
+        ->assertJsonPath('data.faqsEn', $faqs)
+        ->assertJsonPath('data.faqsAr', []);
+
+    expect($this->getJson('/api/app/products')->assertOk()->json('data.0'))->not->toHaveKeys(['faqsAr', 'faqsEn']);
+});
